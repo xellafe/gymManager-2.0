@@ -127,6 +127,9 @@ const api: ElectronAPI = {
     get(id: number): Promise<ClienteRow | null> {
       return ipcRenderer.invoke('clienti:get', id)
     },
+    tutelati(tutoreId: number): Promise<ClienteRow[]> {
+      return ipcRenderer.invoke('clienti:tutelati', tutoreId)
+    },
     create(data: CreateClienteInput): Promise<ClienteRow> {
       return ipcRenderer.invoke('clienti:create', data)
     },

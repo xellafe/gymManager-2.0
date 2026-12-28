@@ -606,6 +606,7 @@ export interface ElectronAPI {
   clienti: {
     list: (filters?: ClientiFilters) => Promise<ClienteRow[]>
     get: (id: number) => Promise<ClienteRow | null>
+    tutelati: (tutoreId: number) => Promise<ClienteRow[]>
     create: (data: CreateClienteInput) => Promise<ClienteRow>
     update: (id: number, data: UpdateClienteInput) => Promise<ClienteRow>
     anonimizza: (id: number) => Promise<void>

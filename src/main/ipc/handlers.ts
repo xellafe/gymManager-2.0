@@ -78,7 +78,8 @@ import {
   getTuttiCodiciFiscali,
   getTutteTessere,
   importClienti,
-  contaClientiAttivi
+  contaClientiAttivi,
+  listTutelati
 } from '../db/clients-repository'
 import { parseCsvClienti, analizzaImport } from '../domain/import-clienti'
 import { addCertificato, listCertificati } from '../db/certificates-repository'
@@ -522,6 +523,18 @@ export function registerIpcHandlers(): void {
       } catch (err) {
         log.error('[ipc] clienti:get errore:', err)
         throw err instanceof Error ? err : new Error('Errore nel recupero cliente')
+      }
+    }
+  )
+
+  ipcMain.handle(
+    'clienti:tutelati',
+    (_event, tutoreId: number): ClienteRow[] => {
+      try {
+        return listTutelati(tutoreId)
+      } catch (err) {
+        log.error('[ipc] clienti:tutelati errore:', err)
+        throw err instanceof Error ? err : new Error('Errore nel recupero dei tutelati')
       }
     }
   )

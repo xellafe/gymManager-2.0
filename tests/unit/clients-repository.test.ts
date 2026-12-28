@@ -25,7 +25,8 @@ import {
   createCliente,
   getCliente,
   updateCliente,
-  getNextNumeroTessera
+  getNextNumeroTessera,
+  listTutelati
 } from '../../src/main/db/clients-repository'
 
 function creaCliente(db: Database.Database, cf: string): number {
@@ -266,5 +267,22 @@ describe('B7 — tutore_id: campi derivati via JOIN e validazioni', () => {
       codice_fiscale: 'BLLLRT80A01H501W'
     })
     expect(() => updateCliente(c.id, { tutore_id: c.id })).toThrow('TUTORE_SE_STESSO')
+  })
+
+  it('listTutelati restituisce i soli clienti collegati al tutore, ordinati per cognome e nome', () => {
+    const tutore = createCliente({ nome: 'Mario', cognome: 'Rossi', codice_fiscale: 'RSSMRA80A01H501U' })
+    const altro = createCliente({ nome: 'Anna', cognome: 'Neri', codice_fiscale: 'NRENNA80A41H501X' })
+    const zeta = createCliente({
+      nome: 'Zoe', cognome: 'Verdi', codice_fiscale: 'VRDZOE15A41H501B', tutore_id: tutore.id
+    })
+    const alfa = createCliente({
+      nome: 'Luca', cognome: 'Bianchi', codice_fiscale: 'BNCLCU15A01H501C', tutore_id: tutore.id
+    })
+    createCliente({
+      nome: 'Ugo', cognome: 'Gialli', codice_fiscale: 'GLLUGO15A01H501D', tutore_id: altro.id
+    })
+
+    expect(listTutelati(tutore.id).map((c) => c.id)).toEqual([alfa.id, zeta.id])
+    expect(listTutelati(zeta.id)).toEqual([])
   })
 })

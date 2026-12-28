@@ -118,6 +118,15 @@ export function getCliente(id: number): ClienteRow | null {
   return (row as ClienteRow) ?? null
 }
 
+/** Clienti di cui `tutoreId` è tutore legale, ordinati per cognome e nome. */
+export function listTutelati(tutoreId: number): ClienteRow[] {
+  const db = getDatabase()
+  const rows = db
+    .prepare(`${SELECT_CLIENTE} WHERE c.tutore_id = ? ORDER BY c.cognome, c.nome`)
+    .all(tutoreId)
+  return rows as ClienteRow[]
+}
+
 export function getClienteByCodiceFiscale(cf: string): ClienteRow | null {
   const db = getDatabase()
   const row = db.prepare(`${SELECT_CLIENTE} WHERE c.codice_fiscale = ?`).get(cf)
