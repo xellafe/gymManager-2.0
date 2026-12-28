@@ -1,4 +1,4 @@
-import { app, BrowserWindow, session, shell } from 'electron'
+import { app, BrowserWindow, screen, session, shell } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import log from 'electron-log'
@@ -12,15 +12,31 @@ import { stopBackupScheduler } from './backup/backup-scheduler'
 import { initAutoUpdater } from './updater/auto-updater'
 import { initSyncService, upload as syncUpload } from './sync/sync-service'
 import { loadSyncState, isLocalDirty } from './sync/sync-state'
+import {
+  calcolaBoundsIniziali,
+  caricaStatoFinestra,
+  salvaStatoFinestra,
+  DIMENSIONE_MINIMA
+} from './window-state'
 
 function createWindow(): BrowserWindow {
   const preloadPath = join(__dirname, '../preload/index.js')
 
+  // Dimensione e posizione: ripristina quelle dell'ultima chiusura, se ancora su uno schermo.
+  const percorsoStatoFinestra = join(app.getPath('userData'), 'window-state.json')
+  const bounds = calcolaBoundsIniziali(
+    caricaStatoFinestra(percorsoStatoFinestra),
+    screen.getAllDisplays().map((d) => d.workArea),
+    screen.getPrimaryDisplay().workArea
+  )
+
   const mainWindow = new BrowserWindow({
-    width: 1280,
-    height: 800,
-    minWidth: 1024,
-    minHeight: 600,
+    x: bounds.x,
+    y: bounds.y,
+    width: bounds.width,
+    height: bounds.height,
+    minWidth: DIMENSIONE_MINIMA.width,
+    minHeight: DIMENSIONE_MINIMA.height,
     show: false,
     autoHideMenuBar: true,
     webPreferences: {
@@ -34,7 +50,16 @@ function createWindow(): BrowserWindow {
     }
   })
 
+  // Alla chiusura salva la dimensione "normale" (non ingrandita) e se era ingrandita.
+  mainWindow.on('close', () => {
+    const { x, y, width, height } = mainWindow.getNormalBounds()
+    if (!salvaStatoFinestra(percorsoStatoFinestra, { x, y, width, height, maximized: mainWindow.isMaximized() })) {
+      log.warn('[main] Salvataggio dimensione/posizione finestra non riuscito (non bloccante)')
+    }
+  })
+
   mainWindow.on('ready-to-show', () => {
+    if (bounds.maximized) mainWindow.maximize()
     mainWindow.show()
     // Inizializza l'auto-updater dopo che la finestra è visibile
     initAutoUpdater(mainWindow)
