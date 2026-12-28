@@ -10,6 +10,7 @@ import type {
 } from '../../../../types/shared'
 import { calcolaIntestatario, indirizzoIntestatarioCompleto, minoreSenzaTutore } from '../../utils/dominio'
 import { apriPdfBase64 } from '../../utils/pdf'
+import { formatData, formatValuta } from '../../utils/formato'
 
 interface EmittiRicevutaFormProps {
   clienteId: number
@@ -42,18 +43,6 @@ const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 m
 /** Ritorna la data odierna in formato YYYY-MM-DD */
 function oggi(): string {
   return new Date().toISOString().split('T')[0]
-}
-
-/** Formatta una data YYYY-MM-DD in formato italiano gg/mm/aaaa */
-function formatData(ymd: string | null | undefined): string {
-  if (!ymd) return '—'
-  const [y, m, d] = ymd.split('-')
-  return `${d}/${m}/${y}`
-}
-
-/** Formatta un numero come valuta italiana */
-function formatValuta(n: number): string {
-  return new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(n)
 }
 
 let rigaLibId = 0

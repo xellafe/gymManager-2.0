@@ -3,18 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { ClienteRow, RicevutaRow } from '../../../types/shared'
 import Badge from '../components/ui/Badge'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
-
-/** Formatta una data YYYY-MM-DD in formato italiano gg/mm/aaaa */
-function formatData(ymd: string | null | undefined): string {
-  if (!ymd) return '—'
-  const [y, m, d] = ymd.split('-')
-  return `${d}/${m}/${y}`
-}
-
-/** Formatta un numero come valuta italiana */
-function formatValuta(n: number): string {
-  return new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(n)
-}
+import { formatData, formatValuta } from '../utils/formato'
 
 /** Apre un PDF (stringa base64) in una nuova finestra */
 function apriPdf(base64: string): void {

@@ -7,13 +7,9 @@ import ConfirmDialog from '../components/ui/ConfirmDialog'
 import SearchInput from '../components/ui/SearchInput'
 import TipoIscrizioneForm from '../components/catalog/TipoIscrizioneForm'
 import TipoAbbonamentoForm from '../components/catalog/TipoAbbonamentoForm'
+import { formatValuta } from '../utils/formato'
 
 type Tab = 'iscrizioni' | 'abbonamenti'
-
-/** Formatta un prezzo in valuta italiana */
-function formatValuta(v: number): string {
-  return new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(v)
-}
 
 // ── Icone ─────────────────────────────────────────────────────────────────────
 

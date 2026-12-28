@@ -2,6 +2,7 @@ import React, { useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { IscrizioneClienteRow, TipoIscrizioneRow } from '../../../../types/shared'
 import { useModalDirty } from '../ui/Modal'
+import { formatData } from '../../utils/formato'
 
 interface AssegnaIscrizioneFormProps {
   clienteId: number
@@ -24,12 +25,6 @@ function aggiungiMesi(dataInizio: string, mesi: number): string {
 /** Ritorna la data odierna in formato YYYY-MM-DD */
 function oggi(): string {
   return new Date().toISOString().split('T')[0]
-}
-
-/** Formatta una data YYYY-MM-DD in formato italiano gg/mm/aaaa */
-function formatData(ymd: string): string {
-  const [y, m, d] = ymd.split('-')
-  return `${d}/${m}/${y}`
 }
 
 const inputClass = [

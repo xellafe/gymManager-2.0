@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { ClienteInScadenza } from '../../../../types/shared'
 import Badge from '../ui/Badge'
 import { formatNomeCliente } from '../../utils/dominio'
+import { formatData } from '../../utils/formato'
 
 interface ScadenzeWidgetProps {
   voci: ClienteInScadenza[]
@@ -12,11 +13,6 @@ interface ScadenzeWidgetProps {
 }
 
 const MAX_VISIBILI = 10
-
-function formatData(iso: string): string {
-  const [year, month, day] = iso.split('-')
-  return `${day}/${month}/${year}`
-}
 
 export default function ScadenzeWidget({
   voci,
