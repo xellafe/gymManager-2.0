@@ -160,9 +160,11 @@ export default function ClientsPage({ initialFilter, onFilterConsumed }: Clients
   if (view === 'detail' && selectedClienteId !== null) {
     return (
       <ClientDetail
+        key={selectedClienteId}
         clienteId={selectedClienteId}
         onBack={handleBack}
         onClienteUpdated={handleClienteUpdated}
+        onOpenCliente={setSelectedClienteId}
       />
     )
   }

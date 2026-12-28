@@ -17,6 +17,48 @@ export function isMinorenne(dataNascita: string | null | undefined): boolean {
   return nascita > anni18fa
 }
 
+/** Età in anni compiuti alla data `oggi`; null se la data di nascita manca o non è valida. */
+export function calcolaEta(
+  dataNascita: string | null | undefined,
+  oggi: Date = new Date(),
+): number | null {
+  if (!dataNascita) return null
+  const [y, m, d] = dataNascita.split('T')[0].split('-').map(Number)
+  if (!y || !m || !d) return null
+  let eta = oggi.getFullYear() - y
+  const mese = oggi.getMonth() + 1
+  if (mese < m || (mese === m && oggi.getDate() < d)) eta--
+  return eta >= 0 ? eta : null
+}
+
+/** Indirizzo su una riga, es. "Via Roma 1, 00100 Roma (RM)"; null se non c'è nessun dato. */
+export function formatIndirizzo(c: {
+  via: string | null
+  civico: string | null
+  cap: string | null
+  citta: string | null
+  provincia: string | null
+}): string | null {
+  const strada = [c.via, c.civico].filter(Boolean).join(' ')
+  const localita = [c.cap, c.citta].filter(Boolean).join(' ')
+  const provincia = c.provincia ? `(${c.provincia})` : ''
+  const seconda = [localita, provincia].filter(Boolean).join(' ')
+  const indirizzo = [strada, seconda].filter(Boolean).join(', ')
+  return indirizzo || null
+}
+
+/**
+ * Somma degli importi ancora da incassare su iscrizioni e abbonamenti del cliente.
+ * Le voci invalidate non contano (non sono più dovute).
+ */
+export function totaleDaIncassare(
+  voci: { prezzo: number; stato: string; stato_pagamento: 'pagato' | 'da_incassare' }[],
+): number {
+  return voci
+    .filter((v) => v.stato_pagamento === 'da_incassare' && v.stato !== 'invalidata' && v.stato !== 'invalidato')
+    .reduce((somma, v) => somma + v.prezzo, 0)
+}
+
 /** Mappa dei codici mese del CF (A=gennaio … T=dicembre). */
 const CF_MESI: Record<string, number> = {
   A: 1, B: 2, C: 3, D: 4, E: 5, H: 6,
