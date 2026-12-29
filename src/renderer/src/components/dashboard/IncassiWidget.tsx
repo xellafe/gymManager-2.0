@@ -1,16 +1,13 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import type { IncassiPeriodo } from '../../../../types/shared'
+import { formatValuta } from '../../utils/formato'
 
 interface IncassiWidgetProps {
   data: IncassiPeriodo | null
   isLoading: boolean
   hasError: boolean
   onNavigateDaIncassare?: () => void
-}
-
-function formatEuro(importo: number): string {
-  return new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(importo)
 }
 
 interface RigaValoreProps {
@@ -106,14 +103,14 @@ export default function IncassiWidget({
             <div className="divide-y divide-gray-100 dark:divide-gray-800">
               <RigaValore
                 label={t('dashboard.incassi.pagato')}
-                value={data ? formatEuro(data.totale_pagato) : '—'}
+                value={data ? formatValuta(data.totale_pagato) : '—'}
                 dotColor="bg-green-500"
                 isLoading={isLoading}
               />
               {/* Riga "da incassare" con drill-down verso voci non saldate */}
               <RigaValore
                 label={t('dashboard.incassi.da_incassare')}
-                value={data ? formatEuro(data.totale_da_incassare) : '—'}
+                value={data ? formatValuta(data.totale_da_incassare) : '—'}
                 dotColor="bg-orange-400"
                 isLoading={isLoading}
                 onClick={onNavigateDaIncassare}
@@ -134,7 +131,7 @@ export default function IncassiWidget({
                 {t('dashboard.incassi.totale')}
               </span>
               <span className={['text-xs font-medium', isLoading ? 'text-gray-300 dark:text-gray-600' : 'text-gray-700 dark:text-gray-300'].join(' ')}>
-                {isLoading ? '—' : (data ? formatEuro(data.totale_ricevute) : '—')}
+                {isLoading ? '—' : (data ? formatValuta(data.totale_ricevute) : '—')}
               </span>
             </div>
           </>

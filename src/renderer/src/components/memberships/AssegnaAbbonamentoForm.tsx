@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import type { AbbonamentoClienteRow, IscrizioneClienteRow, TipoAbbonamentoRow } from '../../../../types/shared'
 import { useModalDirty } from '../ui/Modal'
 import { formatData } from '../../utils/formato'
+import Button from '../ui/Button'
+import { inputClass, labelClass, checkboxClass, alertErrorClass } from '../ui/form-classes'
 
 interface AssegnaAbbonamentoFormProps {
   clienteId: number
@@ -27,16 +29,6 @@ function oggi(): string {
   return new Date().toISOString().split('T')[0]
 }
 
-const inputClass = [
-  'px-3 py-2 text-sm rounded-lg border w-full',
-  'border-gray-300 dark:border-gray-600',
-  'bg-white dark:bg-gray-800',
-  'text-gray-900 dark:text-gray-100',
-  'focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent',
-  'disabled:opacity-50 disabled:cursor-not-allowed',
-].join(' ')
-
-const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1'
 
 export default function AssegnaAbbonamentoForm({
   clienteId,
@@ -141,17 +133,12 @@ export default function AssegnaAbbonamentoForm({
           {t('abbonamenti.no_iscrizione_attiva')}
         </div>
         <div className="flex justify-end">
-          <button
-            type="button"
+          <Button
+            variant="secondary"
             onClick={onCancel}
-            className={[
-              'px-4 py-2 text-sm font-medium rounded-lg border transition-colors',
-              'border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200',
-              'bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700',
-            ].join(' ')}
           >
             {t('common.cancel')}
-          </button>
+          </Button>
         </div>
       </div>
     )
@@ -177,7 +164,7 @@ export default function AssegnaAbbonamentoForm({
         <div
           data-testid="errore-salvataggio"
           role="alert"
-          className="px-4 py-3 rounded-lg bg-red-50 dark:bg-red-900/20 text-sm text-red-700 dark:text-red-300 border border-red-200 dark:border-red-700"
+          className={alertErrorClass}
         >
           {t('abbonamenti.errore_salvataggio')}
         </div>
@@ -328,7 +315,7 @@ export default function AssegnaAbbonamentoForm({
           id="assegna-abb-ricevuta"
           checked={emettiRicevuta}
           onChange={(e) => { setEmettiRicevuta(e.target.checked); setTouched(true) }}
-          className="w-4 h-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+          className={checkboxClass}
         />
         <label htmlFor="assegna-abb-ricevuta" className="text-sm text-gray-700 dark:text-gray-300">
           {t('abbonamenti.form.emetti_ricevuta')}
@@ -337,31 +324,21 @@ export default function AssegnaAbbonamentoForm({
 
       {/* Azioni */}
       <div className="flex justify-end gap-3 pt-2">
-        <button
-          type="button"
+        <Button
+          variant="secondary"
           onClick={onCancel}
           disabled={isSubmitting}
-          className={[
-            'px-4 py-2 text-sm font-medium rounded-lg border transition-colors',
-            'border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200',
-            'bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700',
-            'disabled:opacity-50 disabled:cursor-not-allowed',
-          ].join(' ')}
         >
           {t('common.cancel')}
-        </button>
-        <button
+        </Button>
+        <Button
           data-testid="btn-salva-abbonamento"
           type="submit"
+          variant="primary"
           disabled={isSubmitting}
-          className={[
-            'px-4 py-2 text-sm font-medium rounded-lg transition-colors',
-            'bg-primary-600 hover:bg-primary-700 text-white',
-            'disabled:opacity-50 disabled:cursor-not-allowed',
-          ].join(' ')}
         >
           {isSubmitting ? t('common.loading') : t('common.save')}
-        </button>
+        </Button>
       </div>
     </form>
   )

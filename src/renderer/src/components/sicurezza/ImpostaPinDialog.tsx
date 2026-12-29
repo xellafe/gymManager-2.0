@@ -2,13 +2,9 @@ import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Modal from '../ui/Modal'
 import PinInput from './PinInput'
-import {
-  CLASSE_BOTTONE_PRIMARIO,
-  CLASSE_BOTTONE_SECONDARIO,
-  CLASSE_ERRORE,
-  CLASSE_INPUT,
-  PIN_REGEX
-} from './pin'
+import Button from '../ui/Button'
+import { inputClass, alertErrorClass } from '../ui/form-classes'
+import { PIN_REGEX } from './pin'
 
 interface ImpostaPinDialogProps {
   isOpen: boolean
@@ -125,7 +121,7 @@ export default function ImpostaPinDialog({
               setError(null)
             }}
             disabled={isLoading}
-            className={CLASSE_INPUT}
+            className={inputClass}
           />
         </div>
         <div>
@@ -170,22 +166,20 @@ export default function ImpostaPinDialog({
           />
         </div>
         {error !== null && (
-          <div role="alert" className={CLASSE_ERRORE}>
+          <div role="alert" className={alertErrorClass}>
             {error}
           </div>
         )}
         <div className="flex justify-end gap-3">
-          <button
-            type="button"
+          <Button
             onClick={handleClose}
             disabled={isLoading}
-            className={CLASSE_BOTTONE_SECONDARIO}
           >
             {t('common.cancel')}
-          </button>
-          <button type="submit" disabled={isLoading} className={CLASSE_BOTTONE_PRIMARIO}>
+          </Button>
+          <Button variant="primary" type="submit" disabled={isLoading}>
             {isLoading ? t('common.loading') : t('sicurezza.pin_imposta')}
-          </button>
+          </Button>
         </div>
       </form>
     </Modal>

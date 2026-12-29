@@ -1,6 +1,8 @@
 import React, { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import Modal from './Modal'
+import Button from './Button'
+import { alertErrorClass } from './form-classes'
 
 interface ConfirmDialogProps {
   isOpen: boolean
@@ -40,41 +42,19 @@ export default function ConfirmDialog({
         {errorMessage && (
           <div
             role="alert"
-            className="rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-3 py-2 text-sm text-red-700 dark:text-red-400"
+            className={alertErrorClass}
           >
             {errorMessage}
           </div>
         )}
 
         <div className="flex justify-end gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={isLoading}
-            className={[
-              'px-4 py-2 text-sm font-medium rounded-lg border transition-colors',
-              'border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200',
-              'bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700',
-              'disabled:opacity-50 disabled:cursor-not-allowed',
-            ].join(' ')}
-          >
+          <Button onClick={onClose} disabled={isLoading}>
             {cancelLabel ?? t('common.cancel')}
-          </button>
-
-          <button
-            type="button"
-            onClick={onConfirm}
-            disabled={isLoading}
-            className={[
-              'px-4 py-2 text-sm font-medium rounded-lg transition-colors',
-              'disabled:opacity-50 disabled:cursor-not-allowed',
-              variant === 'danger'
-                ? 'bg-red-600 hover:bg-red-700 text-white'
-                : 'bg-primary-600 hover:bg-primary-700 text-white',
-            ].join(' ')}
-          >
+          </Button>
+          <Button variant={variant === 'danger' ? 'dangerSolid' : 'primary'} onClick={onConfirm} disabled={isLoading}>
             {isLoading ? t('common.loading') : (confirmLabel ?? t('common.confirm'))}
-          </button>
+          </Button>
         </div>
       </div>
     </Modal>

@@ -11,6 +11,9 @@ import ChangePasswordDialog from '../components/backup/ChangePasswordDialog'
 import DriveRestoreDialog from '../components/backup/DriveRestoreDialog'
 import SicurezzaSezione from '../components/sicurezza/SicurezzaSezione'
 import { ridimensionaLogo } from '../utils/logo'
+import Section from '../components/ui/Section'
+import Button from '../components/ui/Button'
+import { inputClass, inputBase, labelClass, checkboxClass, alertErrorClass } from '../components/ui/form-classes'
 
 // ── Colori preset ─────────────────────────────────────────────────────────────
 
@@ -643,19 +646,14 @@ export default function SettingsPage(): React.JSX.Element {
   return (
     <div className="max-w-2xl mx-auto">
       <form onSubmit={(e) => { void handleSubmit(e) }} noValidate>
+        <div className="space-y-6">
 
         {/* ── Sezione Dati attività ────────────────────────────────────────── */}
-        <section className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 mb-6">
-          <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-5">
-            {t('impostazioni.sezione_dati_attivita')}
-          </h3>
+        <Section title={t('impostazioni.sezione_dati_attivita')}>
 
           {/* Ragione sociale */}
           <div className="mb-5">
-            <label
-              htmlFor="settings-ragione-sociale"
-              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
-            >
+            <label htmlFor="settings-ragione-sociale" className={labelClass}>
               {t('impostazioni.ragione_sociale')}
             </label>
             <input
@@ -663,16 +661,13 @@ export default function SettingsPage(): React.JSX.Element {
               type="text"
               value={form.ragione_sociale}
               onChange={handleRagioneSocialeChange}
-              className="block w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className={inputClass}
             />
           </div>
 
           {/* Indirizzo attività */}
           <div className="mb-5">
-            <label
-              htmlFor="settings-indirizzo"
-              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
-            >
+            <label htmlFor="settings-indirizzo" className={labelClass}>
               {t('impostazioni.indirizzo_attivita')}
             </label>
             <input
@@ -680,16 +675,13 @@ export default function SettingsPage(): React.JSX.Element {
               type="text"
               value={form.indirizzo_attivita}
               onChange={handleIndirizzoChange}
-              className="block w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className={inputClass}
             />
           </div>
 
           {/* Codice fiscale / P.IVA */}
           <div className="mb-5">
-            <label
-              htmlFor="settings-cf-piva"
-              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
-            >
+            <label htmlFor="settings-cf-piva" className={labelClass}>
               {t('impostazioni.codice_fiscale_piva')}
             </label>
             <input
@@ -697,7 +689,7 @@ export default function SettingsPage(): React.JSX.Element {
               type="text"
               value={form.codice_fiscale_piva}
               onChange={handleCodFiscalePivaChange}
-              className="block w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className={inputClass}
             />
           </div>
 
@@ -718,13 +710,14 @@ export default function SettingsPage(): React.JSX.Element {
                     className="h-16 max-w-[200px] object-contain rounded border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-1"
                   />
                 </div>
-                <button
-                  type="button"
+                <Button
+                  variant="danger"
+                  size="sm"
                   onClick={handleLogoRimuovi}
-                  className="mt-6 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-300 dark:border-red-700 text-red-600 dark:text-red-400 text-xs font-medium hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                  className="mt-6"
                 >
                   {t('impostazioni.logo_rimuovi')}
-                </button>
+                </Button>
               </div>
             ) : null}
             <label
@@ -749,27 +742,21 @@ export default function SettingsPage(): React.JSX.Element {
               </p>
             ) : null}
           </div>
-        </section>
+        </Section>
 
         {/* ── Sezione Aspetto ──────────────────────────────────────────────── */}
-        <section className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 mb-6">
-          <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-5">
-            {t('impostazioni.sezione_aspetto')}
-          </h3>
+        <Section title={t('impostazioni.sezione_aspetto')}>
 
           {/* Tema */}
           <div className="mb-5">
-            <label
-              htmlFor="settings-theme"
-              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
-            >
+            <label htmlFor="settings-theme" className={labelClass}>
               {t('impostazioni.tema')}
             </label>
             <select
               id="settings-theme"
               value={form.theme}
               onChange={handleThemeChange}
-              className="block w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className={inputClass}
             >
               <option value="system">{t('impostazioni.tema_sistema')}</option>
               <option value="light">{t('impostazioni.tema_chiaro')}</option>
@@ -779,17 +766,14 @@ export default function SettingsPage(): React.JSX.Element {
 
           {/* Lingua */}
           <div className="mb-5">
-            <label
-              htmlFor="settings-language"
-              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
-            >
+            <label htmlFor="settings-language" className={labelClass}>
               {t('impostazioni.lingua')}
             </label>
             <select
               id="settings-language"
               value={form.language}
               onChange={handleLanguageChange}
-              className="block w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className={inputClass}
             >
               <option value="it">{t('impostazioni.lingua_it')}</option>
               <option value="en">{t('impostazioni.lingua_en')}</option>
@@ -798,10 +782,7 @@ export default function SettingsPage(): React.JSX.Element {
 
           {/* Colore primario */}
           <div>
-            <label
-              htmlFor="settings-color"
-              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
-            >
+            <label htmlFor="settings-color" className={labelClass}>
               {t('impostazioni.colore_primario')}
             </label>
 
@@ -852,20 +833,14 @@ export default function SettingsPage(): React.JSX.Element {
               </span>
             </div>
           </div>
-        </section>
+        </Section>
 
         {/* ── Sezione Ricevute ─────────────────────────────────────────────── */}
-        <section className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 mb-6">
-          <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-5">
-            {t('impostazioni.sezione_ricevute')}
-          </h3>
+        <Section title={t('impostazioni.sezione_ricevute')}>
 
           {/* Dicitura piè di ricevuta */}
           <div className="mb-5">
-            <label
-              htmlFor="settings-dicitura"
-              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
-            >
+            <label htmlFor="settings-dicitura" className={labelClass}>
               {t('impostazioni.dicitura_pie')}
             </label>
             <textarea
@@ -874,7 +849,7 @@ export default function SettingsPage(): React.JSX.Element {
               onChange={handleDizituraChange}
               rows={3}
               maxLength={200}
-              className="block w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent resize-none"
+              className={`${inputClass} resize-none`}
             />
             <p className="mt-1 text-xs text-gray-400 dark:text-gray-500 text-right">
               {form.dicitura_pie.length}/200
@@ -883,10 +858,7 @@ export default function SettingsPage(): React.JSX.Element {
 
           {/* Cartella di salvataggio ricevute */}
           <div className="mb-5">
-            <label
-              htmlFor="settings-receipt-dir"
-              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
-            >
+            <label htmlFor="settings-receipt-dir" className={labelClass}>
               {t('impostazioni.cartella_ricevute_label')}
             </label>
             <div className="flex items-center gap-2">
@@ -897,23 +869,21 @@ export default function SettingsPage(): React.JSX.Element {
                 value={form.receipt_download_dir}
                 placeholder={t('impostazioni.cartella_ricevute_placeholder')}
                 aria-describedby="settings-receipt-dir-help"
-                className="block flex-1 rounded-lg border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm"
+                className={`flex-1 ${inputBase} bg-gray-50 dark:bg-gray-800`}
               />
-              <button
+              <Button
                 type="button"
                 onClick={() => { void handleSfogliaCartellaRicevute() }}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
               >
                 {t('backup.cartella_sfoglia')}
-              </button>
+              </Button>
               {form.receipt_download_dir.trim().length > 0 && (
-                <button
+                <Button
                   type="button"
                   onClick={() => setForm((prev) => ({ ...prev, receipt_download_dir: '' }))}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
                 >
                   {t('backup.cartella_reset')}
-                </button>
+                </Button>
               )}
             </div>
             <p
@@ -926,10 +896,7 @@ export default function SettingsPage(): React.JSX.Element {
 
           {/* Numero iniziale ricevute */}
           <div>
-            <label
-              htmlFor="settings-start-number"
-              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
-            >
+            <label htmlFor="settings-start-number" className={labelClass}>
               {t('impostazioni.numero_iniziale_ricevute')}
             </label>
             <input
@@ -940,10 +907,8 @@ export default function SettingsPage(): React.JSX.Element {
               value={form.receipt_start_number}
               onChange={handleStartNumberChange}
               className={[
-                'block w-full rounded-lg border bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent',
-                errors.receipt_start_number
-                  ? 'border-red-400 dark:border-red-500'
-                  : 'border-gray-300 dark:border-gray-700',
+                inputClass,
+                errors.receipt_start_number ? 'border-red-400 dark:border-red-500' : '',
               ].join(' ')}
               aria-describedby={
                 errors.receipt_start_number
@@ -969,20 +934,14 @@ export default function SettingsPage(): React.JSX.Element {
               </p>
             )}
           </div>
-        </section>
+        </Section>
 
         {/* ── Sezione Scadenze ─────────────────────────────────────────────── */}
-        <section className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 mb-6">
-          <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-5">
-            {t('impostazioni.sezione_scadenze')}
-          </h3>
+        <Section title={t('impostazioni.sezione_scadenze')}>
 
           {/* Preavviso certificati */}
           <div className="mb-5">
-            <label
-              htmlFor="settings-warning-days-cert"
-              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
-            >
+            <label htmlFor="settings-warning-days-cert" className={labelClass}>
               {t('impostazioni.preavviso_certificati')}
             </label>
             <div className="flex items-center gap-2">
@@ -995,10 +954,8 @@ export default function SettingsPage(): React.JSX.Element {
                 value={form.expiry_warning_days_certificates}
                 onChange={handleWarningDaysChange('expiry_warning_days_certificates')}
                 className={[
-                  'block w-32 rounded-lg border bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent',
-                  errors.expiry_warning_days_certificates
-                    ? 'border-red-400 dark:border-red-500'
-                    : 'border-gray-300 dark:border-gray-700',
+                  `block w-32 ${inputBase}`,
+                  errors.expiry_warning_days_certificates ? 'border-red-400 dark:border-red-500' : '',
                 ].join(' ')}
                 aria-describedby={
                   errors.expiry_warning_days_certificates
@@ -1024,10 +981,7 @@ export default function SettingsPage(): React.JSX.Element {
 
           {/* Preavviso iscrizioni */}
           <div className="mb-5">
-            <label
-              htmlFor="settings-warning-days-isc"
-              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
-            >
+            <label htmlFor="settings-warning-days-isc" className={labelClass}>
               {t('impostazioni.preavviso_iscrizioni')}
             </label>
             <div className="flex items-center gap-2">
@@ -1040,10 +994,8 @@ export default function SettingsPage(): React.JSX.Element {
                 value={form.expiry_warning_days_memberships}
                 onChange={handleWarningDaysChange('expiry_warning_days_memberships')}
                 className={[
-                  'block w-32 rounded-lg border bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent',
-                  errors.expiry_warning_days_memberships
-                    ? 'border-red-400 dark:border-red-500'
-                    : 'border-gray-300 dark:border-gray-700',
+                  `block w-32 ${inputBase}`,
+                  errors.expiry_warning_days_memberships ? 'border-red-400 dark:border-red-500' : '',
                 ].join(' ')}
                 aria-describedby={
                   errors.expiry_warning_days_memberships
@@ -1069,10 +1021,7 @@ export default function SettingsPage(): React.JSX.Element {
 
           {/* Preavviso abbonamenti */}
           <div>
-            <label
-              htmlFor="settings-warning-days-abb"
-              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
-            >
+            <label htmlFor="settings-warning-days-abb" className={labelClass}>
               {t('impostazioni.preavviso_abbonamenti')}
             </label>
             <div className="flex items-center gap-2">
@@ -1085,10 +1034,8 @@ export default function SettingsPage(): React.JSX.Element {
                 value={form.expiry_warning_days_subscriptions}
                 onChange={handleWarningDaysChange('expiry_warning_days_subscriptions')}
                 className={[
-                  'block w-32 rounded-lg border bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent',
-                  errors.expiry_warning_days_subscriptions
-                    ? 'border-red-400 dark:border-red-500'
-                    : 'border-gray-300 dark:border-gray-700',
+                  `block w-32 ${inputBase}`,
+                  errors.expiry_warning_days_subscriptions ? 'border-red-400 dark:border-red-500' : '',
                 ].join(' ')}
                 aria-describedby={
                   errors.expiry_warning_days_subscriptions
@@ -1111,13 +1058,10 @@ export default function SettingsPage(): React.JSX.Element {
               </p>
             )}
           </div>
-        </section>
+        </Section>
 
         {/* ── Sezione Dashboard ─────────────────────────────────────────────── */}
-        <section className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 mb-6">
-          <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-5">
-            {t('impostazioni.sezione_dashboard')}
-          </h3>
+        <Section title={t('impostazioni.sezione_dashboard')}>
 
           <fieldset>
             <legend className="sr-only">{t('impostazioni.sezione_dashboard')}</legend>
@@ -1133,7 +1077,7 @@ export default function SettingsPage(): React.JSX.Element {
                       type="checkbox"
                       checked={isChecked}
                       onChange={() => handleWidgetToggle(widget.id)}
-                      className="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500 focus:ring-2 cursor-pointer"
+                      className={checkboxClass}
                     />
                     <span className="text-sm text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-gray-100 transition-colors select-none">
                       {t(widget.labelKey)}
@@ -1143,13 +1087,10 @@ export default function SettingsPage(): React.JSX.Element {
               })}
             </div>
           </fieldset>
-        </section>
+        </Section>
 
         {/* ── Sezione Backup e sicurezza ───────────────────────────────────── */}
-        <section data-testid="tab-backup" className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 mb-6">
-          <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-5">
-            {t('backup.titolo')}
-          </h3>
+        <Section title={t('backup.titolo')} data-testid="tab-backup">
 
           {/* Backup locale */}
           <div className="mb-6">
@@ -1162,10 +1103,7 @@ export default function SettingsPage(): React.JSX.Element {
 
             {/* Cartella di destinazione */}
             <div className="mb-4">
-              <label
-                htmlFor="settings-backup-dir"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
-              >
+              <label htmlFor="settings-backup-dir" className={labelClass}>
                 {t('backup.cartella_label')}
               </label>
               <div className="flex items-center gap-2">
@@ -1175,23 +1113,21 @@ export default function SettingsPage(): React.JSX.Element {
                   readOnly
                   value={form.backup_dir}
                   placeholder={t('backup.cartella_predefinita')}
-                  className="block flex-1 rounded-lg border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm"
+                  className={`flex-1 ${inputBase} bg-gray-50 dark:bg-gray-800`}
                 />
-                <button
+                <Button
                   type="button"
                   onClick={() => { void handleSfogliaCartella() }}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
                 >
                   {t('backup.cartella_sfoglia')}
-                </button>
+                </Button>
                 {form.backup_dir.trim().length > 0 && (
-                  <button
+                  <Button
                     type="button"
                     onClick={() => setForm((prev) => ({ ...prev, backup_dir: '' }))}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
                   >
                     {t('backup.cartella_reset')}
-                  </button>
+                  </Button>
                 )}
               </div>
               <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
@@ -1205,7 +1141,7 @@ export default function SettingsPage(): React.JSX.Element {
                 type="checkbox"
                 checked={form.backup_on_close}
                 onChange={handleBackupOnCloseChange}
-                className="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500 focus:ring-2 cursor-pointer"
+                className={checkboxClass}
               />
               <span className="text-sm text-gray-700 dark:text-gray-300 select-none">
                 {t('impostazioni.backup_on_close')}
@@ -1220,7 +1156,7 @@ export default function SettingsPage(): React.JSX.Element {
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, backup_periodic_enabled: e.target.checked }))
                 }
-                className="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500 focus:ring-2 cursor-pointer"
+                className={checkboxClass}
               />
               <span className="text-sm text-gray-700 dark:text-gray-300 select-none">
                 {t('backup.periodico_label')}
@@ -1243,7 +1179,7 @@ export default function SettingsPage(): React.JSX.Element {
                       backup_periodic_hours: Math.min(168, Math.max(1, Number(e.target.value) || 1)),
                     }))
                   }
-                  className="block w-24 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  className={`block w-24 ${inputBase}`}
                 />
                 <span className="text-sm text-gray-600 dark:text-gray-400">
                   {t('backup.periodico_ore')}
@@ -1272,7 +1208,7 @@ export default function SettingsPage(): React.JSX.Element {
                     backup_retention: Math.min(100, Math.max(1, Number(e.target.value) || 1)),
                   }))
                 }
-                className="block w-24 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className={`block w-24 ${inputBase}`}
               />
               <span className="text-sm text-gray-600 dark:text-gray-400">
                 {t('backup.retention_unita')}
@@ -1297,22 +1233,21 @@ export default function SettingsPage(): React.JSX.Element {
             )}
 
             <div className="flex flex-wrap gap-3">
-              <button
+              <Button
                 data-testid="btn-backup-locale"
+                variant="primary"
                 type="button"
                 onClick={() => { void handleBackupNow() }}
                 disabled={isBackingUp}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary-600 hover:bg-primary-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
               >
                 {isBackingUp ? t('common.loading') : t('backup.backup_ora')}
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 onClick={() => setShowRestoreDialog(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
               >
                 {t('backup.ripristina_pulsante')}
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -1341,23 +1276,20 @@ export default function SettingsPage(): React.JSX.Element {
               <>
                 {/* Messaggio di errore Drive */}
                 {driveError !== null && (
-                  <div
-                    role="alert"
-                    className="mb-3 text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg px-3 py-2"
-                  >
+                  <div role="alert" className={`mb-3 ${alertErrorClass}`}>
                     {driveError}
                   </div>
                 )}
 
                 {/* Pulsante Connetti */}
-                <button
+                <Button
+                  variant="primary"
                   type="button"
                   onClick={() => { void handleDriveConnect() }}
                   disabled={isConnectingDrive}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary-600 hover:bg-primary-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
                 >
                   {isConnectingDrive ? t('backup.drive_connessione_in_corso') : t('backup.drive_connetti')}
-                </button>
+                </Button>
               </>
             )}
 
@@ -1370,28 +1302,26 @@ export default function SettingsPage(): React.JSX.Element {
                   <span className="text-xs text-red-600 dark:text-red-400">{driveError}</span>
                 )}
                 <div className="flex flex-wrap items-center gap-3">
-                  <button
+                  <Button
+                    variant="primary"
                     type="button"
                     onClick={() => { void handleDriveBackup() }}
                     disabled={isDriveBacking}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary-600 hover:bg-primary-700 disabled:opacity-60 text-white text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
                   >
                     {isDriveBacking ? t('backup.drive_backup_in_corso') : t('backup.drive_backup_ora')}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
                     onClick={() => setShowDriveRestore(true)}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
                   >
                     {t('backup.drive_ripristina_pulsante')}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
                     onClick={() => { void handleDriveDisconnect() }}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
                   >
                     {t('backup.drive_disconnetti')}
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
@@ -1403,13 +1333,13 @@ export default function SettingsPage(): React.JSX.Element {
               {t('backup.cambia_password_titolo')}
             </h4>
             <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">{t('backup.cambia_password_descrizione')}</p>
-            <button
+            <Button
+              variant="primary"
               type="button"
               onClick={() => setShowChangePasswordDialog(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
             >
               {t('backup.cambia_password_pulsante')}
-            </button>
+            </Button>
           </div>
 
           {/* Sicurezza — Chiave di recupero e PIN */}
@@ -1420,21 +1350,18 @@ export default function SettingsPage(): React.JSX.Element {
             <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
               {t('backup.reset_titolo')}
             </h4>
-            <button
+            <Button
+              variant="dangerSolid"
               type="button"
               onClick={() => setShowResetPasswordDialog(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2"
             >
               {t('backup.reset_pulsante')}
-            </button>
+            </Button>
           </div>
-        </section>
+        </Section>
 
         {/* ── Sezione Sincronizzazione ─────────────────────────────────────── */}
-        <section className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 mb-6">
-          <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-1">
-            {t('sync.titolo')}
-          </h3>
+        <Section title={t('sync.titolo')}>
           <p className="text-xs text-gray-500 dark:text-gray-400 mb-5">
             {t('sync.descrizione')}
           </p>
@@ -1448,7 +1375,7 @@ export default function SettingsPage(): React.JSX.Element {
               {syncError !== null && (
                 <div
                   role="alert"
-                  className="flex items-start justify-between gap-2 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-3 py-2 text-sm text-red-700 dark:text-red-400"
+                  className={`flex items-start justify-between gap-2 ${alertErrorClass}`}
                 >
                   <span className="min-w-0 break-words">{syncError}</span>
                   <button
@@ -1528,29 +1455,26 @@ export default function SettingsPage(): React.JSX.Element {
                         {t('sync.sincronizza_errore')}
                       </p>
                     )}
-                    <button
+                    <Button
+                      variant="primary"
                       type="button"
                       onClick={() => { void handleSyncNow() }}
                       disabled={isSyncNow}
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary-600 hover:bg-primary-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
                     >
                       {isSyncNow ? t('sync.sincronizzazione_in_corso') : t('sync.sincronizza_ora')}
-                    </button>
+                    </Button>
                   </div>
 
                   {/* Selettore intervallo polling */}
                   <div>
-                    <label
-                      htmlFor="settings-sync-polling"
-                      className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
-                    >
+                    <label htmlFor="settings-sync-polling" className={labelClass}>
                       {t('sync.intervallo_polling')}
                     </label>
                     <select
                       id="settings-sync-polling"
                       value={syncStatus.pollingSec ?? 60}
                       onChange={(e) => { void handleSyncSetPolling(parseInt(e.target.value, 10)) }}
-                      className="block w-48 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                      className={`block w-48 ${inputBase}`}
                     >
                       <option value={30}>30 {t('sync.secondi')}</option>
                       <option value={60}>60 {t('sync.secondi')}</option>
@@ -1561,15 +1485,13 @@ export default function SettingsPage(): React.JSX.Element {
               )}
             </div>
           )}
-        </section>
+        </Section>
+        </div>
 
         {/* ── Feedback globale e submit ─────────────────────────────────────── */}
 
         {saveError !== null && (
-          <div
-            role="alert"
-            className="mb-4 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-400"
-          >
+          <div role="alert" className={`mt-6 ${alertErrorClass}`}>
             {saveError}
           </div>
         )}
@@ -1585,22 +1507,20 @@ export default function SettingsPage(): React.JSX.Element {
           </div>
         )}
 
-        <div className="flex justify-end">
-          <button
+        <div className="mt-6 flex justify-end">
+          <Button
+            variant="primary"
+            size="lg"
             type="submit"
             disabled={isSaving}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary-600 hover:bg-primary-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
           >
             {isSaving ? t('common.loading') : t('impostazioni.salva')}
-          </button>
+          </Button>
         </div>
       </form>
 
       {/* ── Sezione Informazioni app (fuori dal form — non salvabile) ──────── */}
-      <section className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 mt-6">
-        <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-5">
-          {t('impostazioni.sezione_info')}
-        </h3>
+      <Section title={t('impostazioni.sezione_info')} className="mt-6">
 
         <div className="flex items-center justify-between gap-4">
           <div>
@@ -1621,14 +1541,13 @@ export default function SettingsPage(): React.JSX.Element {
             )}
           </div>
 
-          <button
+          <Button
             type="button"
             onClick={handleCheckUpdate}
             disabled={isCheckingUpdate}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-60 disabled:cursor-not-allowed text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
           >
             {isCheckingUpdate ? t('aggiornamento.controllo') : t('aggiornamento.controlla_pulsante')}
-          </button>
+          </Button>
         </div>
 
         {updateCheckResult === 'errore' && (
@@ -1656,7 +1575,7 @@ export default function SettingsPage(): React.JSX.Element {
             </button>
           </div>
         )}
-      </section>
+      </Section>
 
       {/* Dialogs backup — fuori dal form per non interferire con il submit */}
       <RestoreDialog

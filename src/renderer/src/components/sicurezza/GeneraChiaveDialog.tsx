@@ -2,12 +2,8 @@ import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Modal from '../ui/Modal'
 import ChiaveRecuperoModal from './ChiaveRecuperoModal'
-import {
-  CLASSE_BOTTONE_PRIMARIO,
-  CLASSE_BOTTONE_SECONDARIO,
-  CLASSE_ERRORE,
-  CLASSE_INPUT
-} from './pin'
+import Button from '../ui/Button'
+import { inputClass, alertErrorClass } from '../ui/form-classes'
 
 export type VarianteGeneraChiave = 'invito' | 'genera' | 'rigenera'
 
@@ -125,32 +121,30 @@ export default function GeneraChiaveDialog({
               setError(null)
             }}
             disabled={isLoading}
-            className={CLASSE_INPUT}
+            className={inputClass}
           />
         </div>
         {error !== null && (
-          <div role="alert" className={CLASSE_ERRORE}>
+          <div role="alert" className={alertErrorClass}>
             {error}
           </div>
         )}
         <div className="flex justify-end gap-3">
-          <button
-            type="button"
+          <Button
             data-testid={variante === 'invito' ? 'invito-chiave-dopo' : undefined}
             onClick={handleClose}
             disabled={isLoading}
-            className={CLASSE_BOTTONE_SECONDARIO}
           >
             {variante === 'invito' ? t('sicurezza.invito_dopo') : t('common.cancel')}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="primary"
             type="submit"
             data-testid={`${prefisso}-genera`}
             disabled={isLoading}
-            className={CLASSE_BOTTONE_PRIMARIO}
           >
             {isLoading ? t('common.loading') : t('sicurezza.genera_pulsante')}
-          </button>
+          </Button>
         </div>
       </form>
     </Modal>

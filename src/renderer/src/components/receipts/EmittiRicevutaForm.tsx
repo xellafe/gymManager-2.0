@@ -11,6 +11,9 @@ import type {
 import { calcolaIntestatario, indirizzoIntestatarioCompleto, minoreSenzaTutore } from '../../utils/dominio'
 import { apriPdfBase64 } from '../../utils/pdf'
 import { formatData, formatValuta } from '../../utils/formato'
+import Button from '../ui/Button'
+import Spinner from '../ui/Spinner'
+import { inputClass, labelClass, alertErrorClass, checkboxClass } from '../ui/form-classes'
 
 interface EmittiRicevutaFormProps {
   clienteId: number
@@ -28,17 +31,6 @@ interface RigaLibera {
   descrizione: string
   prezzo: string
 }
-
-const inputClass = [
-  'px-3 py-2 text-sm rounded-lg border w-full',
-  'border-gray-300 dark:border-gray-600',
-  'bg-white dark:bg-gray-800',
-  'text-gray-900 dark:text-gray-100',
-  'focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent',
-  'disabled:opacity-50 disabled:cursor-not-allowed',
-].join(' ')
-
-const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1'
 
 /** Ritorna la data odierna in formato YYYY-MM-DD */
 function oggi(): string {
@@ -243,32 +235,19 @@ export default function EmittiRicevutaForm({
           </p>
         )}
         <div className="flex justify-end gap-3">
-          <button
-            type="button"
-            onClick={() => void handleVisualizza()}
-            className="px-4 py-2 text-sm font-medium rounded-lg border border-primary-300 dark:border-primary-700 text-primary-700 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors"
-          >
+          <Button variant="secondary" onClick={() => void handleVisualizza()}>
             {t('ricevute.form.visualizza_pdf')}
-          </button>
-          <button
-            type="button"
-            onClick={() => onSuccess(ricevutaEmessa)}
-            className="px-4 py-2 text-sm font-medium rounded-lg bg-primary-600 hover:bg-primary-700 text-white transition-colors"
-          >
+          </Button>
+          <Button variant="primary" onClick={() => onSuccess(ricevutaEmessa)}>
             {t('ricevute.form.chiudi')}
-          </button>
+          </Button>
         </div>
       </div>
     )
   }
 
   if (submitState === 'loading') {
-    return (
-      <div className="flex items-center justify-center py-10 gap-3 text-gray-600 dark:text-gray-400" role="status" aria-live="polite">
-        <div className="w-5 h-5 rounded-full border-2 border-gray-300 border-t-primary-600 animate-spin" aria-hidden="true" />
-        <span className="text-sm">{t('common.loading')}</span>
-      </div>
-    )
+    return <Spinner className="justify-center py-10" />
   }
 
   // Errore al caricamento iniziale (prima del primo fetch riuscito)
@@ -276,13 +255,9 @@ export default function EmittiRicevutaForm({
     return (
       <div className="flex flex-col items-center justify-center py-10 gap-4">
         <p className="text-sm text-red-600 dark:text-red-400">{t('ricevute.errore_caricamento')}</p>
-        <button
-          type="button"
-          onClick={() => void loadVoci()}
-          className="text-sm text-primary-600 dark:text-primary-400 hover:underline"
-        >
+        <Button variant="ghost" onClick={() => void loadVoci()}>
           {t('common.riprova')}
-        </button>
+        </Button>
       </div>
     )
   }
@@ -313,20 +288,14 @@ export default function EmittiRicevutaForm({
 
       {/* Errore di submit */}
       {submitState === 'error' && vociPagabili.length > 0 && (
-        <div
-          role="alert"
-          className="px-4 py-3 rounded-lg bg-red-50 dark:bg-red-900/20 text-sm text-red-700 dark:text-red-300 border border-red-200 dark:border-red-700"
-        >
+        <div role="alert" className={alertErrorClass}>
           {t('ricevute.form.errore_salvataggio')}
         </div>
       )}
 
       {/* Errore di validazione */}
       {validationError && (
-        <div
-          role="alert"
-          className="px-4 py-3 rounded-lg bg-red-50 dark:bg-red-900/20 text-sm text-red-700 dark:text-red-300 border border-red-200 dark:border-red-700"
-        >
+        <div role="alert" className={alertErrorClass}>
           {validationError}
         </div>
       )}
@@ -357,7 +326,7 @@ export default function EmittiRicevutaForm({
                   checked={vociSelezionate.has(idx)}
                   onChange={() => toggleVoce(idx)}
                   disabled={submitState === 'submitting'}
-                  className="mt-0.5 w-4 h-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500 disabled:opacity-50"
+                  className={`mt-0.5 ${checkboxClass}`}
                 />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
@@ -367,7 +336,7 @@ export default function EmittiRicevutaForm({
                     {formatData(voce.dataInizio)} → {formatData(voce.dataFine)}
                   </p>
                 </div>
-                <span className="text-sm font-semibold text-gray-900 dark:text-gray-100 shrink-0">
+                <span className="text-sm font-semibold tabular-nums text-gray-900 dark:text-gray-100 shrink-0">
                   {formatValuta(voce.prezzo)}
                 </span>
               </label>
@@ -410,7 +379,7 @@ export default function EmittiRicevutaForm({
               onClick={() => rimuoviRigaLibera(riga.id)}
               disabled={submitState === 'submitting'}
               aria-label={t('common.delete')}
-              className="mt-0.5 p-1.5 rounded-md text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors disabled:opacity-50"
+              className="mt-0.5 p-1.5 rounded-md text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
             >
               <svg
                 className="w-4 h-4"
@@ -425,11 +394,11 @@ export default function EmittiRicevutaForm({
             </button>
           </div>
         ))}
-        <button
+        <Button
           type="button"
+          variant="ghost"
           onClick={aggiungiRigaLibera}
           disabled={submitState === 'submitting'}
-          className="inline-flex items-center gap-1.5 text-sm text-primary-600 dark:text-primary-400 hover:underline disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <svg
             className="w-4 h-4"
@@ -442,7 +411,7 @@ export default function EmittiRicevutaForm({
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
           </svg>
           {t('ricevute.form.riga_libera')}
-        </button>
+        </Button>
       </div>
 
       {/* Totale anteprima */}
@@ -450,7 +419,7 @@ export default function EmittiRicevutaForm({
         <span className="text-sm font-medium text-primary-700 dark:text-primary-300">
           {t('ricevute.form.totale')}
         </span>
-        <span className="text-lg font-bold text-primary-700 dark:text-primary-300">
+        <span className="text-lg font-bold tabular-nums text-primary-700 dark:text-primary-300">
           {formatValuta(totale)}
         </span>
       </div>
@@ -518,37 +487,23 @@ export default function EmittiRicevutaForm({
           onChange={(e) => { setDictPie(e.target.value); setTouched(true) }}
           disabled={submitState === 'submitting'}
           rows={3}
-          className={[inputClass, 'resize-y'].join(' ')}
+          className={`${inputClass} resize-y`}
         />
       </div>
 
       {/* Azioni */}
       <div className="flex justify-end gap-3 pt-2">
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={submitState === 'submitting'}
-          className={[
-            'px-4 py-2 text-sm font-medium rounded-lg border transition-colors',
-            'border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200',
-            'bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700',
-            'disabled:opacity-50 disabled:cursor-not-allowed',
-          ].join(' ')}
-        >
+        <Button type="button" onClick={onCancel} disabled={submitState === 'submitting'}>
           {t('common.cancel')}
-        </button>
-        <button
+        </Button>
+        <Button
           data-testid="btn-emetti-ricevuta"
           type="submit"
+          variant="primary"
           disabled={submitState === 'submitting' || tutoreMancante || !indirizzoOk}
-          className={[
-            'px-4 py-2 text-sm font-medium rounded-lg transition-colors',
-            'bg-primary-600 hover:bg-primary-700 text-white',
-            'disabled:opacity-50 disabled:cursor-not-allowed',
-          ].join(' ')}
         >
           {submitState === 'submitting' ? t('common.loading') : t('ricevute.form.emetti')}
-        </button>
+        </Button>
       </div>
     </form>
   )

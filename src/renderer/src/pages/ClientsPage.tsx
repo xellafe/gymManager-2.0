@@ -6,6 +6,8 @@ import ClientDetail from '../components/clients/ClientDetail'
 import ClientForm from '../components/clients/ClientForm'
 import ImportClientiDialog from '../components/clients/ImportClientiDialog'
 import Modal from '../components/ui/Modal'
+import Button from '../components/ui/Button'
+import { inputBase, alertErrorClass } from '../components/ui/form-classes'
 
 type View = 'list' | 'detail'
 
@@ -179,22 +181,17 @@ export default function ClientsPage({ initialFilter, onFilterConsumed }: Clients
           {t('clienti.titolo')}
         </h2>
         <div className="flex items-center gap-2">
-          <button
-            type="button"
+          <Button
+            variant="secondary"
             data-testid="btn-importa-csv"
             onClick={() => setShowImportModal(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
           >
             {t('clienti.import.pulsante')}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="primary"
             data-testid="btn-nuovo-cliente"
             onClick={() => setShowNewModal(true)}
-            className={[
-              'inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg',
-              'bg-primary-600 hover:bg-primary-700 text-white transition-colors',
-            ].join(' ')}
           >
             <svg
               className="w-4 h-4"
@@ -207,7 +204,7 @@ export default function ClientsPage({ initialFilter, onFilterConsumed }: Clients
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
             {t('clienti.nuovo')}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -225,7 +222,7 @@ export default function ClientsPage({ initialFilter, onFilterConsumed }: Clients
             id="filtro-stato-iscrizione"
             value={filtroIscrizione}
             onChange={(e) => handleFiltroIscrizioneChange(e.target.value as StatoIscrizioneFilter)}
-            className="px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500"
+            className={inputBase}
           >
             <option value="">{t('clienti.filtri.tutti')}</option>
             <option value="attiva">{t('clienti.filtri.iscrizione_attiva')}</option>
@@ -248,7 +245,7 @@ export default function ClientsPage({ initialFilter, onFilterConsumed }: Clients
             onChange={(e) =>
               handleFiltroCertificatoChange(e.target.value as StatoCertificatoFilter)
             }
-            className="px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500"
+            className={inputBase}
           >
             <option value="">{t('clienti.filtri.tutti')}</option>
             <option value="valido">{t('clienti.filtri.cert_valido')}</option>
@@ -270,7 +267,7 @@ export default function ClientsPage({ initialFilter, onFilterConsumed }: Clients
             id="filtro-tipo-abbonamento"
             value={filtroTipoAbbonamento ? String(filtroTipoAbbonamento.id) : ''}
             onChange={(e) => handleFiltroTipoAbbonamentoChange(e.target.value)}
-            className="px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500"
+            className={inputBase}
           >
             <option value="">{t('clienti.filtri.tutti')}</option>
             {tipiAbbonamento.map((tipo) => (
@@ -293,7 +290,7 @@ export default function ClientsPage({ initialFilter, onFilterConsumed }: Clients
             id="filtro-eta"
             value={filtroEta}
             onChange={(e) => handleFiltroEtaChange(e.target.value as EtaFilter)}
-            className="px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500"
+            className={inputBase}
           >
             <option value="">{t('clienti.filtri.tutti')}</option>
             <option value="minorenne">{t('clienti.filtri.eta_minorenni')}</option>
@@ -304,10 +301,7 @@ export default function ClientsPage({ initialFilter, onFilterConsumed }: Clients
 
       {/* Stato errore */}
       {loadError && !isLoading && (
-        <div
-          className="px-4 py-3 rounded-lg bg-red-50 dark:bg-red-900/20 text-sm text-red-700 dark:text-red-300 border border-red-200 dark:border-red-700"
-          role="alert"
-        >
+        <div className={alertErrorClass} role="alert">
           {t('clienti.errore_caricamento')}
         </div>
       )}

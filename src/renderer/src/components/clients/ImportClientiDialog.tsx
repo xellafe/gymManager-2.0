@@ -2,6 +2,8 @@ import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ImportPreview } from '../../../../types/shared'
 import Modal from '../ui/Modal'
+import Button from '../ui/Button'
+import { theadClass, thClass, alertErrorClass } from '../ui/form-classes'
 
 interface ImportClientiDialogProps {
   isOpen: boolean
@@ -98,7 +100,7 @@ export default function ImportClientiDialog({
     <Modal isOpen={isOpen} onClose={handleClose} title={t('clienti.import.titolo')} maxWidth="max-w-2xl">
       <div className="space-y-4">
         {errore && (
-          <div className="px-4 py-3 rounded-lg bg-red-50 dark:bg-red-900/20 text-sm text-red-700 dark:text-red-300 border border-red-200 dark:border-red-700" role="alert">
+          <div className={alertErrorClass} role="alert">
             {errore}
           </div>
         )}
@@ -109,21 +111,19 @@ export default function ImportClientiDialog({
               {t('clienti.import.riepilogo')}
             </p>
             <div className="flex flex-wrap gap-3">
-              <button
-                type="button"
+              <Button
+                variant="primary"
                 disabled={busy}
                 onClick={handleScegliFile}
-                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-primary-600 hover:bg-primary-700 text-white transition-colors disabled:opacity-50"
               >
                 {busy ? t('clienti.import.analisi_in_corso') : t('clienti.import.seleziona_file')}
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="secondary"
                 onClick={handleScaricaModello}
-                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
               >
                 {t('clienti.import.scarica_modello')}
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -142,13 +142,13 @@ export default function ImportClientiDialog({
                 <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-2">
                   {t('clienti.import.dettaglio_scarti')}
                 </h3>
-                <div className="max-h-60 overflow-y-auto border border-gray-200 dark:border-gray-700 rounded-lg">
+                <div className="max-h-60 overflow-y-auto rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 overflow-hidden">
                   <table className="w-full text-sm">
-                    <thead className="bg-gray-50 dark:bg-gray-800 sticky top-0">
+                    <thead className={`${theadClass} sticky top-0`}>
                       <tr>
-                        <th className="px-3 py-2 text-left font-medium text-gray-600 dark:text-gray-400">{t('clienti.import.colonna_riga')}</th>
-                        <th className="px-3 py-2 text-left font-medium text-gray-600 dark:text-gray-400">{t('clienti.import.colonna_cf')}</th>
-                        <th className="px-3 py-2 text-left font-medium text-gray-600 dark:text-gray-400">{t('clienti.import.colonna_motivo')}</th>
+                        <th scope="col" className={thClass}>{t('clienti.import.colonna_riga')}</th>
+                        <th scope="col" className={thClass}>{t('clienti.import.colonna_cf')}</th>
+                        <th scope="col" className={thClass}>{t('clienti.import.colonna_motivo')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -168,25 +168,23 @@ export default function ImportClientiDialog({
             )}
 
             <div className="flex justify-end gap-3 pt-2">
-              <button
-                type="button"
+              <Button
+                variant="secondary"
                 onClick={handleClose}
-                className="px-4 py-2 text-sm font-medium rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
               >
                 {t('clienti.import.annulla')}
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="primary"
                 disabled={busy || preview.nuovi === 0}
                 onClick={handleConferma}
-                className="px-4 py-2 text-sm font-medium rounded-lg bg-primary-600 hover:bg-primary-700 text-white transition-colors disabled:opacity-50"
               >
                 {preview.nuovi === 0
                   ? t('clienti.import.nessun_nuovo')
                   : busy
                     ? t('clienti.import.import_in_corso')
                     : t('clienti.import.conferma_import', { count: preview.nuovi })}
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -202,13 +200,12 @@ export default function ImportClientiDialog({
               <li>{t('clienti.import.esito_errori', { count: report.errori })}</li>
             </ul>
             <div className="flex justify-end pt-2">
-              <button
-                type="button"
+              <Button
+                variant="primary"
                 onClick={handleClose}
-                className="px-4 py-2 text-sm font-medium rounded-lg bg-primary-600 hover:bg-primary-700 text-white transition-colors"
               >
                 {t('clienti.import.chiudi')}
-              </button>
+              </Button>
             </div>
           </div>
         )}

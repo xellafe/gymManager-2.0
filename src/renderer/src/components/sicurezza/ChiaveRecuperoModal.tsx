@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CLASSE_BOTTONE_PRIMARIO, CLASSE_BOTTONE_SECONDARIO, CLASSE_ERRORE } from './pin'
+import Button from '../ui/Button'
+import { alertErrorClass } from '../ui/form-classes'
 
 interface ChiaveRecuperoModalProps {
   chiave: string
@@ -82,26 +83,18 @@ export default function ChiaveRecuperoModal({
           </div>
 
           <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
+            <Button
               data-testid="chiave-recupero-copia"
-              onClick={() => {
-                void copia()
-              }}
-              className={CLASSE_BOTTONE_SECONDARIO}
+              onClick={() => { void copia() }}
             >
               {copiata ? t('sicurezza.chiave_copiata') : t('sicurezza.chiave_copia')}
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
               data-testid="chiave-recupero-salva"
-              onClick={() => {
-                void salvaFile()
-              }}
-              className={CLASSE_BOTTONE_SECONDARIO}
+              onClick={() => { void salvaFile() }}
             >
               {t('sicurezza.chiave_salva_file')}
-            </button>
+            </Button>
           </div>
 
           {esitoSalva === 'ok' && (
@@ -110,12 +103,12 @@ export default function ChiaveRecuperoModal({
             </p>
           )}
           {esitoSalva === 'errore' && (
-            <div role="alert" className={CLASSE_ERRORE}>
+            <div role="alert" className={alertErrorClass}>
               {t('sicurezza.chiave_file_errore')}
             </div>
           )}
           {erroreCopia && (
-            <div role="alert" className={CLASSE_ERRORE}>
+            <div role="alert" className={alertErrorClass}>
               {t('sicurezza.chiave_copia_errore')}
             </div>
           )}
@@ -132,15 +125,14 @@ export default function ChiaveRecuperoModal({
           </label>
 
           <div className="flex justify-end">
-            <button
-              type="button"
+            <Button
+              variant="primary"
               data-testid="chiave-recupero-chiudi"
               disabled={!confermata}
               onClick={onClose}
-              className={CLASSE_BOTTONE_PRIMARIO}
             >
               {t('common.close')}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

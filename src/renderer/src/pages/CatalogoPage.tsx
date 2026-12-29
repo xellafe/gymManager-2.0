@@ -2,12 +2,15 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TipoIscrizioneRow, TipoAbbonamentoRow } from '../../../types/shared'
 import Badge from '../components/ui/Badge'
+import Button from '../components/ui/Button'
 import Modal from '../components/ui/Modal'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
 import SearchInput from '../components/ui/SearchInput'
+import Spinner from '../components/ui/Spinner'
 import TipoIscrizioneForm from '../components/catalog/TipoIscrizioneForm'
 import TipoAbbonamentoForm from '../components/catalog/TipoAbbonamentoForm'
 import { formatValuta } from '../utils/formato'
+import { theadClass, thClass, checkboxClass } from '../components/ui/form-classes'
 
 type Tab = 'iscrizioni' | 'abbonamenti'
 
@@ -141,25 +144,16 @@ function TipiIscrizioneTab({ showNonValidi, searchTipo }: TipiIscrizioneTabProps
   }
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-12 gap-3 text-gray-600 dark:text-gray-400" role="status" aria-live="polite">
-        <div className="w-5 h-5 rounded-full border-2 border-gray-300 border-t-primary-600 animate-spin" aria-hidden="true" />
-        <span className="text-sm">{t('common.loading')}</span>
-      </div>
-    )
+    return <Spinner className="justify-center py-12" />
   }
 
   if (loadError) {
     return (
       <div className="py-8 text-center">
         <p className="text-sm text-red-600 dark:text-red-400">{t('common.error_generic')}</p>
-        <button
-          type="button"
-          onClick={() => void loadTipi()}
-          className="mt-2 text-sm text-primary-600 dark:text-primary-400 hover:underline"
-        >
+        <Button variant="ghost" className="mt-2" onClick={() => void loadTipi()}>
           {t('common.riprova')}
-        </button>
+        </Button>
       </div>
     )
   }
@@ -173,14 +167,10 @@ function TipiIscrizioneTab({ showNonValidi, searchTipo }: TipiIscrizioneTabProps
   return (
     <>
       <div className="flex justify-end mb-4">
-        <button
-          type="button"
-          onClick={handleNuovo}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-primary-600 hover:bg-primary-700 text-white transition-colors"
-        >
+        <Button variant="primary" onClick={handleNuovo}>
           <PlusIcon />
           {t('catalogo.nuovo_tipo_iscrizione')}
-        </button>
+        </Button>
       </div>
 
       {displayed.length === 0 ? (
@@ -188,24 +178,24 @@ function TipiIscrizioneTab({ showNonValidi, searchTipo }: TipiIscrizioneTabProps
           {t('catalogo.nessun_tipo')}
         </div>
       ) : (
-        <div className="rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 overflow-hidden">
           <table className="w-full text-sm">
             <caption className="sr-only">{t('common.tabella_tipi_iscrizione')}</caption>
-            <thead className="bg-gray-50 dark:bg-gray-800/60">
+            <thead className={theadClass}>
               <tr>
-                <th scope="col" className="px-4 py-3 text-left font-medium text-gray-600 dark:text-gray-300">
+                <th scope="col" className={thClass}>
                   {t('catalogo.colonne.nome')}
                 </th>
-                <th scope="col" className="px-4 py-3 text-left font-medium text-gray-600 dark:text-gray-300">
+                <th scope="col" className={thClass}>
                   {t('catalogo.colonne.durata')}
                 </th>
-                <th scope="col" className="px-4 py-3 text-left font-medium text-gray-600 dark:text-gray-300">
+                <th scope="col" className={`${thClass} text-right`}>
                   {t('catalogo.colonne.prezzo')}
                 </th>
-                <th scope="col" className="px-4 py-3 text-left font-medium text-gray-600 dark:text-gray-300">
+                <th scope="col" className={thClass}>
                   {t('catalogo.colonne.stato')}
                 </th>
-                <th scope="col" className="px-4 py-3 text-right font-medium text-gray-600 dark:text-gray-300">
+                <th scope="col" className={`${thClass} text-right`}>
                   {t('common.actions')}
                 </th>
               </tr>
@@ -297,10 +287,10 @@ function TipoIscrizioneRow({
           <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{tipo.descrizione}</p>
         )}
       </td>
-      <td className="px-4 py-3 text-gray-700 dark:text-gray-300">
+      <td className="px-4 py-3 tabular-nums text-gray-700 dark:text-gray-300">
         {tipo.durata_mesi} {tipo.durata_mesi === 1 ? t('common.mese') : t('common.mesi')}
       </td>
-      <td className="px-4 py-3 text-gray-700 dark:text-gray-300">
+      <td className="px-4 py-3 text-right tabular-nums text-gray-700 dark:text-gray-300">
         {formatValuta(tipo.prezzo_default)}
       </td>
       <td className="px-4 py-3">
@@ -314,7 +304,7 @@ function TipoIscrizioneRow({
             type="button"
             onClick={onModifica}
             title={t('catalogo.azioni.modifica')}
-            className="p-1.5 rounded-md text-gray-500 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+            className="p-1.5 rounded-md text-gray-500 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
           >
             <PencilIcon />
             <span className="sr-only">{t('catalogo.azioni.modifica')}</span>
@@ -324,7 +314,7 @@ function TipoIscrizioneRow({
               type="button"
               onClick={onInvalida}
               title={t('catalogo.azioni.invalida')}
-              className="p-1.5 rounded-md text-gray-500 hover:text-yellow-600 dark:hover:text-yellow-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              className="p-1.5 rounded-md text-gray-500 hover:text-yellow-600 dark:hover:text-yellow-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
             >
               <BanIcon />
               <span className="sr-only">{t('catalogo.azioni.invalida')}</span>
@@ -339,7 +329,7 @@ function TipoIscrizioneRow({
                 ? t('catalogo.elimina_non_consentito', { count: tipo.assegnati_count })
                 : t('catalogo.azioni.elimina')
             }
-            className="p-1.5 rounded-md text-gray-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-gray-500 disabled:hover:bg-transparent"
+            className="p-1.5 rounded-md text-gray-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-gray-500 disabled:hover:bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
           >
             <TrashIcon />
             <span className="sr-only">{t('catalogo.azioni.elimina')}</span>
@@ -443,12 +433,7 @@ function TipiAbbonamentoTab({ showNonValidi, searchTipo }: TipiAbbonamentoTabPro
   }
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-12 gap-3 text-gray-600 dark:text-gray-400" role="status" aria-live="polite">
-        <div className="w-5 h-5 rounded-full border-2 border-gray-300 border-t-primary-600 animate-spin" aria-hidden="true" />
-        <span className="text-sm">{t('common.loading')}</span>
-      </div>
-    )
+    return <Spinner className="justify-center py-12" />
   }
 
   if (loadError) {
@@ -468,14 +453,10 @@ function TipiAbbonamentoTab({ showNonValidi, searchTipo }: TipiAbbonamentoTabPro
   return (
     <>
       <div className="flex justify-end mb-4">
-        <button
-          type="button"
-          onClick={handleNuovo}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-primary-600 hover:bg-primary-700 text-white transition-colors"
-        >
+        <Button variant="primary" onClick={handleNuovo}>
           <PlusIcon />
           {t('catalogo.nuovo_tipo_abbonamento')}
-        </button>
+        </Button>
       </div>
 
       {displayed.length === 0 ? (
@@ -483,27 +464,27 @@ function TipiAbbonamentoTab({ showNonValidi, searchTipo }: TipiAbbonamentoTabPro
           {t('catalogo.nessun_tipo')}
         </div>
       ) : (
-        <div className="rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 overflow-hidden">
           <table className="w-full text-sm">
             <caption className="sr-only">{t('common.tabella_tipi_abbonamento')}</caption>
-            <thead className="bg-gray-50 dark:bg-gray-800/60">
+            <thead className={theadClass}>
               <tr>
-                <th scope="col" className="px-4 py-3 text-left font-medium text-gray-600 dark:text-gray-300">
+                <th scope="col" className={thClass}>
                   {t('catalogo.colonne.nome')}
                 </th>
-                <th scope="col" className="px-4 py-3 text-left font-medium text-gray-600 dark:text-gray-300">
+                <th scope="col" className={thClass}>
                   {t('catalogo.colonne.categoria')}
                 </th>
-                <th scope="col" className="px-4 py-3 text-left font-medium text-gray-600 dark:text-gray-300">
+                <th scope="col" className={thClass}>
                   {t('catalogo.colonne.durata')}
                 </th>
-                <th scope="col" className="px-4 py-3 text-left font-medium text-gray-600 dark:text-gray-300">
+                <th scope="col" className={`${thClass} text-right`}>
                   {t('catalogo.colonne.prezzo')}
                 </th>
-                <th scope="col" className="px-4 py-3 text-left font-medium text-gray-600 dark:text-gray-300">
+                <th scope="col" className={thClass}>
                   {t('catalogo.colonne.stato')}
                 </th>
-                <th scope="col" className="px-4 py-3 text-right font-medium text-gray-600 dark:text-gray-300">
+                <th scope="col" className={`${thClass} text-right`}>
                   {t('common.actions')}
                 </th>
               </tr>
@@ -604,10 +585,10 @@ function TipoAbbonamentoRow({
       <td className="px-4 py-3 text-gray-700 dark:text-gray-300">
         {tipo.categoria ?? '—'}
       </td>
-      <td className="px-4 py-3 text-gray-700 dark:text-gray-300">
+      <td className="px-4 py-3 tabular-nums text-gray-700 dark:text-gray-300">
         {tipo.durata_mesi} {tipo.durata_mesi === 1 ? t('common.mese') : t('common.mesi')}
       </td>
-      <td className="px-4 py-3 text-gray-700 dark:text-gray-300">
+      <td className="px-4 py-3 text-right tabular-nums text-gray-700 dark:text-gray-300">
         {formatValuta(tipo.prezzo_default)}
       </td>
       <td className="px-4 py-3">
@@ -621,7 +602,7 @@ function TipoAbbonamentoRow({
             type="button"
             onClick={onModifica}
             title={t('catalogo.azioni.modifica')}
-            className="p-1.5 rounded-md text-gray-500 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+            className="p-1.5 rounded-md text-gray-500 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
           >
             <PencilIcon />
             <span className="sr-only">{t('catalogo.azioni.modifica')}</span>
@@ -631,7 +612,7 @@ function TipoAbbonamentoRow({
               type="button"
               onClick={onInvalida}
               title={t('catalogo.azioni.invalida')}
-              className="p-1.5 rounded-md text-gray-500 hover:text-yellow-600 dark:hover:text-yellow-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              className="p-1.5 rounded-md text-gray-500 hover:text-yellow-600 dark:hover:text-yellow-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
             >
               <BanIcon />
               <span className="sr-only">{t('catalogo.azioni.invalida')}</span>
@@ -646,7 +627,7 @@ function TipoAbbonamentoRow({
                 ? t('catalogo.elimina_non_consentito', { count: tipo.assegnati_count })
                 : t('catalogo.azioni.elimina')
             }
-            className="p-1.5 rounded-md text-gray-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-gray-500 disabled:hover:bg-transparent"
+            className="p-1.5 rounded-md text-gray-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-gray-500 disabled:hover:bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
           >
             <TrashIcon />
             <span className="sr-only">{t('catalogo.azioni.elimina')}</span>
@@ -706,7 +687,7 @@ export default function CatalogoPage(): React.JSX.Element {
             type="checkbox"
             checked={showNonValidi}
             onChange={(e) => setShowNonValidi(e.target.checked)}
-            className="w-4 h-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+            className={checkboxClass}
           />
           {t('catalogo.mostra_non_validi')}
         </label>

@@ -4,8 +4,11 @@ import type { ClienteRow } from '../../../../types/shared'
 import { useSettings } from '../../context/SettingsContext'
 import SearchInput from '../ui/SearchInput'
 import Badge from '../ui/Badge'
+import Spinner from '../ui/Spinner'
+import { theadClass, thClass } from '../ui/form-classes'
 import ClientBadge, { getStatoCert } from './ClientBadge'
 import { formatNomeCliente } from '../../utils/dominio'
+import { formatData } from '../../utils/formato'
 
 interface ClientListProps {
   clienti: ClienteRow[]
@@ -26,9 +29,7 @@ function IscrizioneBadge({ stato, scadenza }: IscrizioneBadgeProps): React.JSX.E
     return <Badge variant="neutral">{t('iscrizioni.stato.assente')}</Badge>
   }
 
-  const formatted = scadenza
-    ? new Intl.DateTimeFormat('it-IT').format(new Date(scadenza))
-    : null
+  const formatted = scadenza ? formatData(scadenza) : null
 
   if (stato === 'attiva') {
     return (
@@ -107,35 +108,35 @@ export default function ClientList({
       {/* Tabella */}
       <div className="rounded-xl border border-gray-200 dark:border-gray-700 overflow-x-auto">
         <table data-testid="client-list-table" className="w-full min-w-[640px] text-sm">
-          <thead>
-            <tr className="bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+          <thead className={theadClass}>
+            <tr>
               <th
                 scope="col"
-                className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap"
+                className={`${thClass} whitespace-nowrap`}
               >
                 {t('clienti.colonne.tessera')}
               </th>
               <th
                 scope="col"
-                className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400"
+                className={thClass}
               >
                 {t('clienti.colonne.nome')}
               </th>
               <th
                 scope="col"
-                className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap"
+                className={`${thClass} whitespace-nowrap`}
               >
                 {t('clienti.colonne.iscrizione')}
               </th>
               <th
                 scope="col"
-                className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap"
+                className={`${thClass} whitespace-nowrap`}
               >
                 {t('clienti.colonne.certificato')}
               </th>
               <th
                 scope="col"
-                className="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap"
+                className={`${thClass} whitespace-nowrap`}
               >
                 {t('clienti.colonne.abbonamenti')}
               </th>
@@ -148,10 +149,7 @@ export default function ClientList({
             {isLoading ? (
               <tr>
                 <td colSpan={6} className="px-4 py-10 text-center">
-                  <div className="flex items-center justify-center gap-2 text-gray-600 dark:text-gray-400" role="status" aria-live="polite">
-                    <div className="w-5 h-5 rounded-full border-2 border-gray-300 border-t-primary-600 animate-spin" aria-hidden="true" />
-                    <span>{t('common.loading')}</span>
-                  </div>
+                  <Spinner className="justify-center" />
                 </td>
               </tr>
             ) : clienti.length === 0 ? (
@@ -198,7 +196,7 @@ export default function ClientList({
                         type="button"
                         onClick={() => onSelectCliente(cliente)}
                         aria-label={t('clienti.dettaglio.vedi_dettaglio')}
-                        className="inline-flex items-center justify-center p-1.5 rounded-md text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors"
+                        className="inline-flex items-center justify-center p-1.5 rounded-md text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
                       >
                         <ChevronRightIcon />
                       </button>

@@ -1,18 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { useTranslation } from 'react-i18next'
 import i18n from './i18n'
 import { applyTheme, applyPrimaryColor } from './theme'
 import SetupPage from './pages/Setup'
 import UnlockPage from './pages/Unlock'
 import NuovaPasswordRecuperoPage from './pages/NuovaPasswordRecupero'
 import ShellPage from './pages/Shell'
+import Spinner from './components/ui/Spinner'
 import SyncBanner from './components/sync/SyncBanner'
 import SyncConflictDialog from './components/sync/SyncConflictDialog'
 
 type AppState = 'loading' | 'firstRun' | 'locked' | 'ready' | 'recupero'
 
 export default function App(): React.JSX.Element {
-  const { t } = useTranslation()
   const [appState, setAppState] = useState<AppState>('loading')
   const pollingTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
@@ -133,13 +132,8 @@ export default function App(): React.JSX.Element {
 
   if (appState === 'loading') {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-surface gap-4">
-        <div
-          className="w-10 h-10 rounded-full border-4 border-primary-200 border-t-primary-600 animate-spin"
-          role="status"
-          aria-label={t('app.loading')}
-        />
-        <span className="text-sm text-gray-500 dark:text-gray-400">{t('app.loading')}</span>
+      <div className="min-h-screen flex items-center justify-center bg-surface">
+        <Spinner size="lg" />
       </div>
     )
   }

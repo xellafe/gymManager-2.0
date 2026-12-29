@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import Button from '../ui/Button'
 import Modal from '../ui/Modal'
 
 interface ChangePasswordDialogProps {
@@ -71,13 +72,9 @@ export default function ChangePasswordDialog({
             {t('backup.cambia_password_completato')}
           </div>
           <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={handleClose}
-              className="px-4 py-2 text-sm font-medium rounded-lg bg-primary-600 hover:bg-primary-700 text-white transition-colors"
-            >
+            <Button variant="primary" onClick={handleClose}>
               {t('common.close')}
-            </button>
+            </Button>
           </div>
         </div>
       ) : (
@@ -134,21 +131,12 @@ export default function ChangePasswordDialog({
             </div>
           )}
           <div className="flex justify-end gap-3">
-            <button
-              type="button"
-              onClick={handleClose}
-              disabled={isLoading}
-              className="px-4 py-2 text-sm font-medium rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50"
-            >
+            <Button variant="secondary" onClick={handleClose} disabled={isLoading}>
               {t('common.cancel')}
-            </button>
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="px-4 py-2 text-sm font-medium rounded-lg bg-primary-600 hover:bg-primary-700 text-white transition-colors disabled:opacity-50"
-            >
+            </Button>
+            <Button variant="primary" type="submit" disabled={isLoading}>
               {isLoading ? t('common.loading') : t('backup.cambia_password_pulsante')}
-            </button>
+            </Button>
           </div>
         </form>
       )}

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import Button from './Button'
 
 interface ModalDirtyContextValue {
   setDirty: (dirty: boolean) => void
@@ -189,12 +190,12 @@ export default function Modal({
               <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t('common.modifiche_non_salvate')}</h3>
               <p className="text-sm text-gray-600 dark:text-gray-300">{t('common.scarta_modifiche_msg')}</p>
               <div className="flex justify-end gap-3">
-                <button type="button" onClick={() => setShowDiscard(false)} className="px-4 py-2 text-sm font-medium rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
+                <Button variant="secondary" onClick={() => setShowDiscard(false)}>
                   {t('common.continua_modifica')}
-                </button>
-                <button type="button" onClick={() => { setShowDiscard(false); onClose() }} className="px-4 py-2 text-sm font-medium rounded-lg bg-red-600 hover:bg-red-700 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500">
+                </Button>
+                <Button variant="dangerSolid" onClick={() => { setShowDiscard(false); onClose() }}>
                   {t('common.scarta')}
-                </button>
+                </Button>
               </div>
             </div>
           </div>

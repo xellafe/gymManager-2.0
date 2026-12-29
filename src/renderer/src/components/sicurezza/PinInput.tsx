@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CLASSE_INPUT } from './pin'
+import { inputBase } from '../ui/form-classes'
 import {
   PIN_LUNGHEZZA,
   applicaBackspace,
@@ -103,7 +103,7 @@ export default function PinInput({
             e.preventDefault()
             applica(applicaIncolla(value, e.clipboardData.getData('text')))
           }}
-          className={`${CLASSE_INPUT} !w-10 !px-0 text-center font-mono`}
+          className={`block !w-10 !px-0 text-center font-mono ${inputBase}`}
         />
       ))}
     </div>

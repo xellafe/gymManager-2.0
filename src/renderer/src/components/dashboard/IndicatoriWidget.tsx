@@ -1,6 +1,7 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import type { WidgetIndicatori } from '../../../../types/shared'
+import { formatValuta } from '../../utils/formato'
 
 interface IndicatoriWidgetProps {
   data: WidgetIndicatori | null
@@ -64,10 +65,6 @@ function StatCard({
   return <div className={baseClasses}>{content}</div>
 }
 
-function formatEuro(importo: number): string {
-  return new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(importo)
-}
-
 export default function IndicatoriWidget({
   data,
   isLoading,
@@ -129,7 +126,7 @@ export default function IndicatoriWidget({
       />
       <StatCard
         label={t('dashboard.indicatori.incassi')}
-        value={data ? formatEuro(data.incassi_pagati) : '—'}
+        value={data ? formatValuta(data.incassi_pagati) : '—'}
         colorClasses="bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-700 text-green-900 dark:text-green-100"
         isLoading={isLoading}
       />

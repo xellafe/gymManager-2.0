@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import Button from '../ui/Button'
 import Modal from '../ui/Modal'
 
 interface ResetPasswordDialogProps {
@@ -125,21 +126,12 @@ export default function ResetPasswordDialog({
 
           {/* Azioni */}
           <div className="flex justify-end gap-3 pt-1">
-            <button
-              type="button"
-              onClick={handleClose}
-              className="px-4 py-2 text-sm font-medium rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-            >
+            <Button variant="secondary" onClick={handleClose}>
               {t('common.cancel')}
-            </button>
-            <button
-              type="button"
-              onClick={handleContinua}
-              disabled={!checkboxConfirmed}
-              className="px-4 py-2 text-sm font-medium rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed text-white transition-colors"
-            >
+            </Button>
+            <Button variant="dangerSolid" onClick={handleContinua} disabled={!checkboxConfirmed}>
               {t('backup.reset_step1_continua')}
-            </button>
+            </Button>
           </div>
         </div>
       ) : (
@@ -205,21 +197,12 @@ export default function ResetPasswordDialog({
 
             {/* Azioni */}
             <div className="flex justify-end gap-3 pt-1">
-              <button
-                type="button"
-                onClick={handleClose}
-                disabled={isLoading}
-                className="px-4 py-2 text-sm font-medium rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-              >
+              <Button variant="secondary" onClick={handleClose} disabled={isLoading}>
                 {t('common.cancel')}
-              </button>
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="px-4 py-2 text-sm font-medium rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed text-white transition-colors"
-              >
+              </Button>
+              <Button variant="dangerSolid" type="submit" disabled={isLoading}>
                 {isLoading ? t('common.loading') : t('backup.reset_step2_conferma_btn')}
-              </button>
+              </Button>
             </div>
           </div>
         </form>

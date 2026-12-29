@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import Button from '../ui/Button'
 import Modal from '../ui/Modal'
 
 type Scelta = 'remoto' | 'locale' | 'copia'
@@ -88,30 +89,33 @@ export default function SyncConflictDialog(): React.JSX.Element | null {
         )}
 
         <div className="flex flex-col gap-2">
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="lg"
+            className="w-full justify-start"
             onClick={() => { void handleResolve('remoto') }}
             disabled={isResolving}
-            className="w-full px-4 py-2.5 text-sm font-medium rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 text-left"
           >
             {t('sync.conflitto_ricarica')}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="secondary"
+            size="lg"
+            className="w-full justify-start"
             onClick={() => { void handleResolve('locale') }}
             disabled={isResolving}
-            className="w-full px-4 py-2.5 text-sm font-medium rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 text-left"
           >
             {t('sync.conflitto_sovrascrivi')}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="secondary"
+            size="lg"
+            className="w-full justify-start"
             onClick={() => { void handleResolve('copia') }}
             disabled={isResolving}
-            className="w-full px-4 py-2.5 text-sm font-medium rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 text-left"
           >
             {t('sync.conflitto_copia')}
-          </button>
+          </Button>
         </div>
 
         {isResolving && (
@@ -122,13 +126,9 @@ export default function SyncConflictDialog(): React.JSX.Element | null {
 
         {canClose && (
           <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={handleClose}
-              className="px-4 py-2 text-sm font-medium rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-            >
+            <Button variant="secondary" onClick={handleClose}>
               {t('common.close')}
-            </button>
+            </Button>
           </div>
         )}
       </div>

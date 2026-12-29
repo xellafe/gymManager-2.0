@@ -1,6 +1,6 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { CLASSE_INPUT } from './pin'
+import { inputClass } from '../ui/form-classes'
 import type { CredenzialiRipristino } from '../../../../types/shared'
 
 export type ModoCredenziale = 'password' | 'chiave'
@@ -65,7 +65,7 @@ export function CredenzialeRipristinoCampi({
             value={password}
             onChange={(e) => onPassword(e.target.value)}
             disabled={disabled}
-            className={CLASSE_INPUT}
+            className={inputClass}
           />
         </div>
       ) : (
@@ -85,7 +85,7 @@ export function CredenzialeRipristinoCampi({
             onChange={(e) => onChiave(e.target.value)}
             disabled={disabled}
             placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"
-            className={`${CLASSE_INPUT} font-mono`}
+            className={`${inputClass} font-mono`}
           />
           <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
             {t('backup.ripristina_chiave_hint')}

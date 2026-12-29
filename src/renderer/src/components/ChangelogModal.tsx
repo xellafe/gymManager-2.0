@@ -1,5 +1,6 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
+import Button from './ui/Button'
 import Modal from './ui/Modal'
 import type { BloccoChangelog, SegmentoChangelog, VoceChangelog } from '../../../types/shared'
 
@@ -104,13 +105,9 @@ export default function ChangelogModal({
         ))}
       </div>
       <div className="flex justify-end mt-5">
-        <button
-          type="button"
-          onClick={onClose}
-          className="px-4 py-2 text-sm font-medium rounded-lg bg-primary-600 hover:bg-primary-700 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
-        >
+        <Button variant="primary" onClick={onClose}>
           {t('changelog.chiudi')}
-        </button>
+        </Button>
       </div>
     </Modal>
   )

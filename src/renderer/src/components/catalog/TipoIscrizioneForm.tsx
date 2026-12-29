@@ -5,6 +5,8 @@ import type {
   CreateTipoIscrizioneInput,
   UpdateTipoIscrizioneInput,
 } from '../../../../types/shared'
+import Button from '../ui/Button'
+import { inputClass, labelClass, alertErrorClass } from '../ui/form-classes'
 
 interface TipoIscrizioneFormProps {
   /** Se fornito, siamo in modalità modifica */
@@ -14,18 +16,6 @@ interface TipoIscrizioneFormProps {
 }
 
 type SubmitState = 'idle' | 'submitting' | 'error'
-
-const inputClass = [
-  'px-3 py-2 text-sm rounded-lg border w-full',
-  'border-gray-300 dark:border-gray-600',
-  'bg-white dark:bg-gray-800',
-  'text-gray-900 dark:text-gray-100',
-  'placeholder-gray-400 dark:placeholder-gray-500',
-  'focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent',
-  'disabled:opacity-50 disabled:cursor-not-allowed',
-].join(' ')
-
-const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1'
 
 export default function TipoIscrizioneForm({
   initialData,
@@ -112,10 +102,7 @@ export default function TipoIscrizioneForm({
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5">
       {submitState === 'error' && (
-        <div
-          role="alert"
-          className="px-4 py-3 rounded-lg bg-red-50 dark:bg-red-900/20 text-sm text-red-700 dark:text-red-300 border border-red-200 dark:border-red-700"
-        >
+        <div role="alert" className={alertErrorClass}>
           {t('catalogo.form.errore_salvataggio')}
         </div>
       )}
@@ -208,30 +195,12 @@ export default function TipoIscrizioneForm({
 
       {/* Azioni */}
       <div className="flex justify-end gap-3 pt-2">
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={isSubmitting}
-          className={[
-            'px-4 py-2 text-sm font-medium rounded-lg border transition-colors',
-            'border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200',
-            'bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700',
-            'disabled:opacity-50 disabled:cursor-not-allowed',
-          ].join(' ')}
-        >
+        <Button type="button" onClick={onCancel} disabled={isSubmitting}>
           {t('catalogo.form.annulla')}
-        </button>
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className={[
-            'px-4 py-2 text-sm font-medium rounded-lg transition-colors',
-            'bg-primary-600 hover:bg-primary-700 text-white',
-            'disabled:opacity-50 disabled:cursor-not-allowed',
-          ].join(' ')}
-        >
+        </Button>
+        <Button type="submit" variant="primary" disabled={isSubmitting}>
           {isSubmitting ? t('common.loading') : t('catalogo.form.salva')}
-        </button>
+        </Button>
       </div>
     </form>
   )

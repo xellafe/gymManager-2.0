@@ -22,6 +22,8 @@ import {
 import { formatData, formatValuta } from '../../utils/formato'
 import Badge, { type BadgeVariant } from '../ui/Badge'
 import Button from '../ui/Button'
+import Section from '../ui/Section'
+import Spinner from '../ui/Spinner'
 import Modal from '../ui/Modal'
 import ConfirmDialog from '../ui/ConfirmDialog'
 import ClientBadge, { getStatoCert } from './ClientBadge'
@@ -59,31 +61,6 @@ const ICONA_DOCUMENTO =
 
 // ── Componenti di presentazione ──────────────────────────────────────────────
 
-interface SectionProps {
-  title: string
-  /** Azioni mostrate a destra nell'intestazione della sezione. */
-  actions?: React.ReactNode
-  children: React.ReactNode
-  /** Il contenuto occupa tutta la larghezza (liste a righe), senza padding interno. */
-  flush?: boolean
-  'data-testid'?: string
-}
-
-function Section({ title, actions, children, flush = false, 'data-testid': dataTestId }: SectionProps): React.JSX.Element {
-  return (
-    <section
-      className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 overflow-hidden"
-      data-testid={dataTestId}
-    >
-      <div className="flex items-center justify-between gap-3 px-5 py-3 bg-gray-50 dark:bg-gray-800/60 border-b border-gray-200 dark:border-gray-700">
-        <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-200">{title}</h3>
-        {actions && <div className="flex items-center gap-2">{actions}</div>}
-      </div>
-      <div className={flush ? '' : 'px-5 py-4'}>{children}</div>
-    </section>
-  )
-}
-
 interface InfoRowProps {
   label: string
   value?: string | null
@@ -106,16 +83,6 @@ function PagamentoBadge({ stato }: { stato: 'pagato' | 'da_incassare' }): React.
     <Badge variant={stato === 'pagato' ? 'success' : 'warning'}>
       {t(`iscrizioni.pagamento.${stato}`)}
     </Badge>
-  )
-}
-
-function Spinner(): React.JSX.Element {
-  const { t } = useTranslation()
-  return (
-    <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400 text-sm" role="status" aria-live="polite">
-      <div className="w-4 h-4 rounded-full border-2 border-gray-300 border-t-primary-600 animate-spin" aria-hidden="true" />
-      {t('common.loading')}
-    </div>
   )
 }
 

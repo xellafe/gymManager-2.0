@@ -5,7 +5,7 @@ import ConfirmDialog from '../ui/ConfirmDialog'
 import GeneraChiaveDialog from './GeneraChiaveDialog'
 import ImpostaPinDialog from './ImpostaPinDialog'
 import type { StatoSblocco } from '../../../../types/shared'
-import { CLASSE_BOTTONE_PRIMARIO, CLASSE_BOTTONE_SECONDARIO } from './pin'
+import Button from '../ui/Button'
 
 /** Impostazioni → Sicurezza: chiave di recupero e PIN di sblocco. */
 export default function SicurezzaSezione(): React.JSX.Element | null {
@@ -89,16 +89,15 @@ export default function SicurezzaSezione(): React.JSX.Element | null {
             ? t('sicurezza.chiave_stato_attiva')
             : t('sicurezza.chiave_stato_assente')}
         </p>
-        <button
-          type="button"
+        <Button
+          variant="primary"
           data-testid="btn-genera-chiave"
           onClick={() => setMostraChiave(true)}
-          className={CLASSE_BOTTONE_PRIMARIO}
         >
           {stato.recuperoAttivo
             ? t('sicurezza.rigenera_pulsante')
             : t('sicurezza.genera_pulsante_sezione')}
-        </button>
+        </Button>
       </div>
 
       {/* PIN */}
@@ -155,26 +154,23 @@ export default function SicurezzaSezione(): React.JSX.Element | null {
         )}
         {stato.pinDisponibile && (
           <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
+            <Button
+              variant="primary"
               data-testid="btn-pin-imposta"
               onClick={() => setMostraPin(true)}
-              className={CLASSE_BOTTONE_PRIMARIO}
             >
               {stato.pinAttivo ? t('sicurezza.pin_cambia') : t('sicurezza.pin_attiva')}
-            </button>
+            </Button>
             {stato.pinAttivo && (
-              <button
-                type="button"
+              <Button
                 data-testid="btn-pin-disattiva"
                 onClick={() => {
                   setDisattivaErrore(null)
                   setMostraDisattiva(true)
                 }}
-                className={CLASSE_BOTTONE_SECONDARIO}
               >
                 {t('sicurezza.pin_disattiva')}
-              </button>
+              </Button>
             )}
           </div>
         )}

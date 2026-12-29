@@ -2,8 +2,11 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ClienteRow, RicevutaRow } from '../../../types/shared'
 import Badge from '../components/ui/Badge'
+import Button from '../components/ui/Button'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
+import Spinner from '../components/ui/Spinner'
 import { formatData, formatValuta } from '../utils/formato'
+import { inputBase, inputClass, labelClass, theadClass, thClass } from '../components/ui/form-classes'
 
 /** Apre un PDF (stringa base64) in una nuova finestra */
 function apriPdf(base64: string): void {
@@ -184,7 +187,7 @@ export default function ReceiptsPage({ initialFilter }: ReceiptsPageProps = {}):
         <div>
           <label
             htmlFor="ricevute-filtro-anno"
-            className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1"
+            className={labelClass}
           >
             {t('ricevute.filtri.anno')}
           </label>
@@ -192,7 +195,7 @@ export default function ReceiptsPage({ initialFilter }: ReceiptsPageProps = {}):
             id="ricevute-filtro-anno"
             value={filtroAnno}
             onChange={(e) => setFiltroAnno(Number(e.target.value))}
-            className="pl-3 pr-10 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500"
+            className={`${inputBase} pr-10`}
           >
             {anni.map((a) => (
               <option key={a} value={a}>
@@ -206,7 +209,7 @@ export default function ReceiptsPage({ initialFilter }: ReceiptsPageProps = {}):
         <div>
           <label
             htmlFor="ricevute-filtro-stato"
-            className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1"
+            className={labelClass}
           >
             {t('ricevute.filtri.stato')}
           </label>
@@ -214,7 +217,7 @@ export default function ReceiptsPage({ initialFilter }: ReceiptsPageProps = {}):
             id="ricevute-filtro-stato"
             value={filtroStato}
             onChange={(e) => setFiltroStato(e.target.value)}
-            className="pl-3 pr-10 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500"
+            className={`${inputBase} pr-10`}
           >
             <option value="">{t('ricevute.filtri.tutti_stati')}</option>
             <option value="emessa">{t('ricevute.stato.emessa')}</option>
@@ -226,7 +229,7 @@ export default function ReceiptsPage({ initialFilter }: ReceiptsPageProps = {}):
         <div>
           <label
             htmlFor="ricevute-filtro-pagamento"
-            className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1"
+            className={labelClass}
           >
             {t('ricevute.filtri.stato_pagamento')}
           </label>
@@ -234,7 +237,7 @@ export default function ReceiptsPage({ initialFilter }: ReceiptsPageProps = {}):
             id="ricevute-filtro-pagamento"
             value={filtroPagamento}
             onChange={(e) => setFiltroPagamento(e.target.value)}
-            className="pl-3 pr-10 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500"
+            className={`${inputBase} pr-10`}
           >
             <option value="">{t('ricevute.filtri.tutti_stati')}</option>
             <option value="pagato">{t('iscrizioni.pagamento.pagato')}</option>
@@ -246,7 +249,7 @@ export default function ReceiptsPage({ initialFilter }: ReceiptsPageProps = {}):
         <div className="relative min-w-[200px]">
           <label
             htmlFor="ricevute-filtro-cliente"
-            className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1"
+            className={labelClass}
           >
             {t('ricevute.filtri.cliente')}
           </label>
@@ -272,7 +275,7 @@ export default function ReceiptsPage({ initialFilter }: ReceiptsPageProps = {}):
                 value={clienteQuery}
                 onChange={(e) => setClienteQuery(e.target.value)}
                 placeholder={t('ricevute.filtri.cliente_cerca')}
-                className="px-3 py-2 text-sm rounded-lg border w-full border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className={inputClass}
               />
               {clienteRisultati.length > 0 && (
                 <ul className="absolute z-10 mt-1 w-full max-h-48 overflow-auto rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg">
@@ -298,7 +301,7 @@ export default function ReceiptsPage({ initialFilter }: ReceiptsPageProps = {}):
         <div className="flex-1 min-w-[200px]">
           <label
             htmlFor="ricevute-search"
-            className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1"
+            className={labelClass}
           >
             {t('ricevute.filtri.cerca')}
           </label>
@@ -308,173 +311,173 @@ export default function ReceiptsPage({ initialFilter }: ReceiptsPageProps = {}):
             value={filtroSearch}
             onChange={(e) => setFiltroSearch(e.target.value)}
             placeholder={t('ricevute.filtri.cerca')}
-            className="px-3 py-2 text-sm rounded-lg border w-full border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500"
+            className={inputClass}
           />
         </div>
       </div>
 
       {/* Stati loading / error / empty */}
       {isLoading ? (
-        <div className="flex items-center justify-center py-20 gap-3 text-gray-600 dark:text-gray-400" role="status" aria-live="polite">
-          <div className="w-6 h-6 rounded-full border-2 border-gray-300 border-t-primary-600 animate-spin" aria-hidden="true" />
-          <span className="text-sm">{t('common.loading')}</span>
+        <div className="flex items-center justify-center py-20">
+          <Spinner size="lg" />
         </div>
       ) : loadError ? (
         <div className="flex flex-col items-center justify-center py-20 gap-4">
           <p className="text-sm text-red-600 dark:text-red-400">{t('ricevute.errore_caricamento')}</p>
-          <button
-            type="button"
-            onClick={() => void loadRicevute()}
-            className="text-sm text-primary-600 dark:text-primary-400 hover:underline"
-          >
+          <Button variant="ghost" onClick={() => void loadRicevute()}>
             {t('common.riprova')}
-          </button>
+          </Button>
         </div>
       ) : ricevuteFiltrate.length === 0 ? (
         <div className="flex items-center justify-center py-20">
           <p className="text-sm text-gray-500 dark:text-gray-400">{t('ricevute.nessuna')}</p>
         </div>
       ) : (
-        <div className="rounded-xl border border-gray-200 dark:border-gray-700 overflow-x-auto">
+        <div className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 overflow-x-auto">
           <table className="w-full min-w-[820px] text-sm">
             <caption className="sr-only">{t('common.tabella_ricevute')}</caption>
-            <thead className="bg-gray-50 dark:bg-gray-800/60">
+            <thead className={theadClass}>
               <tr>
-                <th scope="col" className="px-4 py-3 text-left font-medium text-gray-600 dark:text-gray-300">
+                <th scope="col" className={thClass}>
                   {t('ricevute.colonne.numero')}
                 </th>
-                <th scope="col" className="px-4 py-3 text-left font-medium text-gray-600 dark:text-gray-300">
+                <th scope="col" className={thClass}>
                   {t('ricevute.colonne.data')}
                 </th>
-                <th scope="col" className="px-4 py-3 text-left font-medium text-gray-600 dark:text-gray-300">
+                <th scope="col" className={thClass}>
                   {t('ricevute.colonne.cliente')}
                 </th>
-                <th scope="col" className="px-4 py-3 text-right font-medium text-gray-600 dark:text-gray-300">
+                <th scope="col" className={`${thClass} text-right`}>
                   {t('ricevute.colonne.importo')}
                 </th>
-                <th scope="col" className="px-4 py-3 text-left font-medium text-gray-600 dark:text-gray-300">
+                <th scope="col" className={thClass}>
                   {t('ricevute.colonne.metodo')}
                 </th>
-                <th scope="col" className="px-4 py-3 text-left font-medium text-gray-600 dark:text-gray-300">
+                <th scope="col" className={thClass}>
                   {t('ricevute.colonne.stato_pagamento')}
                 </th>
-                <th scope="col" className="px-4 py-3 text-left font-medium text-gray-600 dark:text-gray-300">
+                <th scope="col" className={thClass}>
                   {t('ricevute.colonne.stato')}
                 </th>
-                <th scope="col" className="px-4 py-3 text-right font-medium text-gray-600 dark:text-gray-300">
+                <th scope="col" className={`${thClass} text-right`}>
                   {t('common.actions')}
                 </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-              {ricevuteFiltrate.map((r) => (
-                <tr
-                  key={r.id}
-                  className={[
-                    'bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800/40 transition-colors',
-                    r.stato === 'annullata' ? 'opacity-60' : '',
-                  ].join(' ')}
-                >
-                  {/* Numero */}
-                  <td className="px-4 py-3 font-mono text-gray-700 dark:text-gray-300">
-                    {r.anno}-{r.numero}
-                  </td>
+              {ricevuteFiltrate.map((r) => {
+                const annullata = r.stato === 'annullata'
+                return (
+                  <tr
+                    key={r.id}
+                    className="bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800/40 transition-colors"
+                  >
+                    {/* Numero */}
+                    <td className="px-4 py-3 tabular-nums font-medium text-gray-700 dark:text-gray-300">
+                      {r.anno}-{r.numero}
+                    </td>
 
-                  {/* Data */}
-                  <td className="px-4 py-3 text-gray-700 dark:text-gray-300">
-                    {formatData(r.data_emissione)}
-                  </td>
+                    {/* Data */}
+                    <td className="px-4 py-3 tabular-nums text-gray-700 dark:text-gray-300">
+                      {formatData(r.data_emissione)}
+                    </td>
 
-                  {/* Cliente */}
-                  <td className="px-4 py-3 text-gray-900 dark:text-gray-100">
-                    {r.intestatario_cognome} {r.intestatario_nome}
-                  </td>
+                    {/* Cliente */}
+                    <td className="px-4 py-3 text-gray-900 dark:text-gray-100">
+                      {r.intestatario_cognome} {r.intestatario_nome}
+                    </td>
 
-                  {/* Importo */}
-                  <td className="px-4 py-3 text-right font-medium text-gray-900 dark:text-gray-100">
-                    {formatValuta(r.totale)}
-                  </td>
+                    {/* Importo */}
+                    <td
+                      className={[
+                        'px-4 py-3 text-right tabular-nums font-medium',
+                        annullata ? 'line-through text-gray-500 dark:text-gray-400' : 'text-gray-900 dark:text-gray-100',
+                      ].join(' ')}
+                    >
+                      {formatValuta(r.totale)}
+                    </td>
 
-                  {/* Metodo */}
-                  <td className="px-4 py-3 text-gray-500 dark:text-gray-400 capitalize">
-                    {r.metodo_pagamento}
-                  </td>
+                    {/* Metodo */}
+                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
+                      {t(`iscrizioni.metodo.${r.metodo_pagamento}`, { defaultValue: r.metodo_pagamento })}
+                    </td>
 
-                  {/* Stato pagamento */}
-                  <td className="px-4 py-3">
-                    <Badge variant={r.stato_pagamento === 'pagato' ? 'success' : 'warning'}>
-                      {t(`iscrizioni.pagamento.${r.stato_pagamento}`)}
-                    </Badge>
-                  </td>
+                    {/* Stato pagamento */}
+                    <td className="px-4 py-3">
+                      <Badge variant={r.stato_pagamento === 'pagato' ? 'success' : 'warning'}>
+                        {t(`iscrizioni.pagamento.${r.stato_pagamento}`)}
+                      </Badge>
+                    </td>
 
-                  {/* Stato ricevuta */}
-                  <td className="px-4 py-3">
-                    <Badge variant={r.stato === 'emessa' ? 'neutral' : 'danger'}>
-                      {t(`ricevute.stato.${r.stato}`)}
-                    </Badge>
-                  </td>
+                    {/* Stato ricevuta */}
+                    <td className="px-4 py-3">
+                      <Badge variant={r.stato === 'emessa' ? 'neutral' : 'danger'}>
+                        {t(`ricevute.stato.${r.stato}`)}
+                      </Badge>
+                    </td>
 
-                  {/* Azioni */}
-                  <td className="px-4 py-3">
-                    <div className="flex items-center justify-end gap-1.5">
-                      {/* Errore PDF */}
-                      {pdfError === r.id && (
-                        <span className="text-xs text-red-500 dark:text-red-400 mr-1">
-                          {t('ricevute.errore_pdf')}
-                        </span>
-                      )}
-
-                      {/* Visualizza PDF */}
-                      <button
-                        type="button"
-                        onClick={() => void handleVisualizzaPdf(r)}
-                        disabled={pdfLoading === r.id}
-                        title={t('ricevute.azioni.visualizza')}
-                        className="p-1.5 rounded-md text-gray-500 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors disabled:opacity-50"
-                        aria-label={`${t('ricevute.azioni.visualizza')} ${t('common.apre_nuova_finestra')}`}
-                      >
-                        {pdfLoading === r.id ? (
-                          <div className="w-4 h-4 rounded-full border-2 border-gray-300 border-t-primary-600 animate-spin" />
-                        ) : (
-                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                          </svg>
+                    {/* Azioni */}
+                    <td className="px-4 py-3">
+                      <div className="flex items-center justify-end gap-1.5">
+                        {/* Errore PDF */}
+                        {pdfError === r.id && (
+                          <span className="text-xs text-red-500 dark:text-red-400 mr-1">
+                            {t('ricevute.errore_pdf')}
+                          </span>
                         )}
-                      </button>
 
-                      {/* Scarica PDF */}
-                      <button
-                        type="button"
-                        onClick={() => void handleScaricaPdf(r)}
-                        disabled={pdfLoading === r.id}
-                        title={t('ricevute.azioni.scarica')}
-                        className="p-1.5 rounded-md text-gray-500 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors disabled:opacity-50"
-                        aria-label={t('ricevute.azioni.scarica')}
-                      >
-                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-                        </svg>
-                      </button>
-
-                      {/* Annulla — solo se emessa */}
-                      {r.stato === 'emessa' && (
+                        {/* Visualizza PDF */}
                         <button
                           type="button"
-                          onClick={() => setAnnullaTarget(r)}
-                          title={t('ricevute.azioni.annulla')}
-                          className="p-1.5 rounded-md text-gray-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
-                          aria-label={t('ricevute.azioni.annulla')}
+                          onClick={() => void handleVisualizzaPdf(r)}
+                          disabled={pdfLoading === r.id}
+                          title={t('ricevute.azioni.visualizza')}
+                          className="p-1.5 rounded-md text-gray-500 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                          aria-label={`${t('ricevute.azioni.visualizza')} ${t('common.apre_nuova_finestra')}`}
+                        >
+                          {pdfLoading === r.id ? (
+                            <div className="w-4 h-4 rounded-full border-2 border-gray-300 border-t-primary-600 animate-spin" />
+                          ) : (
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                          )}
+                        </button>
+
+                        {/* Scarica PDF */}
+                        <button
+                          type="button"
+                          onClick={() => void handleScaricaPdf(r)}
+                          disabled={pdfLoading === r.id}
+                          title={t('ricevute.azioni.scarica')}
+                          className="p-1.5 rounded-md text-gray-500 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                          aria-label={t('ricevute.azioni.scarica')}
                         >
                           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
                           </svg>
                         </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
+
+                        {/* Annulla — solo se emessa */}
+                        {r.stato === 'emessa' && (
+                          <button
+                            type="button"
+                            onClick={() => setAnnullaTarget(r)}
+                            title={t('ricevute.azioni.annulla')}
+                            className="p-1.5 rounded-md text-gray-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                            aria-label={t('ricevute.azioni.annulla')}
+                          >
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                            </svg>
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>

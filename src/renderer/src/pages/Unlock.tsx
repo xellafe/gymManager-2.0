@@ -1,6 +1,7 @@
 import React, { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BackupLocaleInfo, StatoSblocco } from '../../../types/shared'
+import Button from '../components/ui/Button'
 import PinInput from '../components/sicurezza/PinInput'
 import { PIN_REGEX } from '../components/sicurezza/pin'
 
@@ -260,16 +261,6 @@ export default function UnlockPage({ onReady }: UnlockPageProps): React.JSX.Elem
       </div>
     ) : null
 
-  const bottoneSubmit = (testId: string, label: string, disabled = false): React.JSX.Element => (
-    <button
-      type="submit"
-      data-testid={testId}
-      disabled={isSubmitting || disabled}
-      className="w-full rounded-lg bg-primary-600 hover:bg-primary-700 disabled:bg-primary-400 text-white font-medium py-2.5 px-4 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed"
-    >
-      {isSubmitting ? t('common.loading') : label}
-    </button>
-  )
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-surface p-4">
@@ -344,7 +335,9 @@ export default function UnlockPage({ onReady }: UnlockPageProps): React.JSX.Elem
               )}
               {erroreBox}
 
-              {bottoneSubmit('unlock-pin-submit', t('unlock.submit'), pinBloccato)}
+              <Button variant="primary" size="lg" className="w-full" type="submit" data-testid="unlock-pin-submit" disabled={isSubmitting || pinBloccato}>
+                {isSubmitting ? t('common.loading') : t('unlock.submit')}
+              </Button>
 
               <div className="mt-4 flex flex-col items-center gap-2">
                 <button
@@ -399,7 +392,9 @@ export default function UnlockPage({ onReady }: UnlockPageProps): React.JSX.Elem
 
               {erroreBox}
 
-              {bottoneSubmit('unlock-submit', t('unlock.submit'))}
+              <Button variant="primary" size="lg" className="w-full" type="submit" data-testid="unlock-submit" disabled={isSubmitting}>
+                {isSubmitting ? t('common.loading') : t('unlock.submit')}
+              </Button>
 
               <div className="mt-4 flex flex-col items-center gap-2">
                 {stato?.pinAttivo && (
@@ -458,7 +453,9 @@ export default function UnlockPage({ onReady }: UnlockPageProps): React.JSX.Elem
                     />
                   </div>
                   {erroreBox}
-                  {bottoneSubmit('unlock-chiave-submit', t('unlock.chiave_submit'))}
+                  <Button variant="primary" size="lg" className="w-full" type="submit" data-testid="unlock-chiave-submit" disabled={isSubmitting}>
+                    {isSubmitting ? t('common.loading') : t('unlock.chiave_submit')}
+                  </Button>
                 </form>
               ) : (
                 <p
@@ -544,33 +541,35 @@ export default function UnlockPage({ onReady }: UnlockPageProps): React.JSX.Elem
                           ? ` · ${t('unlock.recovery_riga_versione', { versione: b.appVersion })}`
                           : ''}
                       </span>
-                      <button
-                        type="button"
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        className="ml-3 shrink-0"
                         onClick={() => {
                           void eseguiRipristino(b.path)
                         }}
                         disabled={restoring}
-                        className="ml-3 shrink-0 rounded-lg bg-primary-600 hover:bg-primary-700 disabled:bg-primary-400 text-white text-sm font-medium py-1.5 px-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed"
                       >
                         {restoring
                           ? t('unlock.recovery_in_corso')
                           : t('unlock.recovery_ripristina')}
-                      </button>
+                      </Button>
                     </li>
                   ))}
                 </ul>
               )}
 
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="lg"
+                className="w-full"
                 onClick={() => {
                   void handleSfoglia()
                 }}
                 disabled={restoring}
-                className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 text-sm font-medium py-2.5 px-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed"
               >
                 {t('unlock.recovery_sfoglia')}
-              </button>
+              </Button>
             </div>
           )}
         </div>

@@ -1,5 +1,6 @@
 import React, { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import Button from '../components/ui/Button'
 import ChiaveRecuperoModal from '../components/sicurezza/ChiaveRecuperoModal'
 import PinInput from '../components/sicurezza/PinInput'
 import { PIN_REGEX } from '../components/sicurezza/pin'
@@ -207,23 +208,27 @@ export default function SetupPage({ onReady }: SetupPageProps): React.JSX.Elemen
                 </div>
               )}
               <div className="flex gap-3">
-                <button
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  className="flex-1"
                   type="button"
                   data-testid="pin-salta"
                   onClick={onReady}
                   disabled={isSubmitting}
-                  className="flex-1 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 text-sm font-medium py-2.5 px-4 transition-colors focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed"
                 >
                   {t('sicurezza.pin_salta')}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="primary"
+                  size="lg"
+                  className="flex-1"
                   type="submit"
                   data-testid="pin-imposta"
                   disabled={isSubmitting}
-                  className="flex-1 rounded-lg bg-primary-600 hover:bg-primary-700 disabled:bg-primary-400 text-white font-medium py-2.5 px-4 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? t('common.loading') : t('sicurezza.pin_imposta')}
-                </button>
+                </Button>
               </div>
             </form>
           ) : (
@@ -284,14 +289,16 @@ export default function SetupPage({ onReady }: SetupPageProps): React.JSX.Elemen
             <p className="mb-6 text-xs text-gray-500 dark:text-gray-400">{t('setup.password_hint')}</p>
 
             {/* Bottone submit */}
-            <button
+            <Button
+              variant="primary"
+              size="lg"
+              className="w-full"
               type="submit"
               data-testid="setup-submit"
               disabled={isSubmitting}
-              className="w-full rounded-lg bg-primary-600 hover:bg-primary-700 disabled:bg-primary-400 text-white font-medium py-2.5 px-4 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed"
             >
               {isSubmitting ? t('common.loading') : t('setup.submit')}
-            </button>
+            </Button>
           </form>
           )}
         </div>

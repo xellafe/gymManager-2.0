@@ -1,5 +1,6 @@
 import React, { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import Button from '../components/ui/Button'
 import ChiaveRecuperoModal from '../components/sicurezza/ChiaveRecuperoModal'
 
 interface NuovaPasswordRecuperoProps {
@@ -116,14 +117,16 @@ export default function NuovaPasswordRecuperoPage({
               {t('setup.password_hint')}
             </p>
 
-            <button
+            <Button
+              variant="primary"
+              size="lg"
+              className="w-full"
               type="submit"
               data-testid="nuova-password-submit"
               disabled={isSubmitting || nuovaChiave !== null}
-              className="w-full rounded-lg bg-primary-600 hover:bg-primary-700 disabled:bg-primary-400 text-white font-medium py-2.5 px-4 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed"
             >
               {isSubmitting ? t('common.loading') : t('nuova_password.submit')}
-            </button>
+            </Button>
           </form>
         </div>
       </div>

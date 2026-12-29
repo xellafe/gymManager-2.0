@@ -2,6 +2,8 @@ import React, { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CertificatoRow } from '../../../../types/shared'
 import { useModalDirty } from '../ui/Modal'
+import Button from '../ui/Button'
+import { inputClass, labelClass, alertErrorClass } from '../ui/form-classes'
 
 interface CertificatoFormProps {
   clienteId: number
@@ -10,16 +12,6 @@ interface CertificatoFormProps {
 }
 
 type SubmitState = 'idle' | 'submitting' | 'error'
-
-const inputClass = [
-  'px-3 py-2 text-sm rounded-lg border w-full',
-  'border-gray-300 dark:border-gray-600',
-  'bg-white dark:bg-gray-800',
-  'text-gray-900 dark:text-gray-100',
-  'placeholder-gray-500 dark:placeholder-gray-500',
-  'focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent',
-  'disabled:opacity-50 disabled:cursor-not-allowed',
-].join(' ')
 
 export default function CertificatoForm({
   clienteId,
@@ -77,17 +69,14 @@ export default function CertificatoForm({
     <form onSubmit={handleSubmit} noValidate className="space-y-5">
       {/* Errore generico */}
       {submitState === 'error' && (
-        <div
-          className="px-4 py-3 rounded-lg bg-red-50 dark:bg-red-900/20 text-sm text-red-700 dark:text-red-300 border border-red-200 dark:border-red-700"
-          role="alert"
-        >
+        <div className={alertErrorClass} role="alert">
           {t('clienti.certificato.errore_salvataggio')}
         </div>
       )}
 
       {/* Tipo certificato */}
       <div className="flex flex-col gap-1">
-        <label htmlFor={tipoId} className="text-sm font-medium text-gray-700 dark:text-gray-300">
+        <label htmlFor={tipoId} className={labelClass}>
           {t('clienti.certificato.tipo_label')}
           <span aria-hidden="true" className="text-red-500 ml-0.5">*</span>
         </label>
@@ -114,7 +103,7 @@ export default function CertificatoForm({
 
       {/* Data di scadenza */}
       <div className="flex flex-col gap-1">
-        <label htmlFor={dataId} className="text-sm font-medium text-gray-700 dark:text-gray-300">
+        <label htmlFor={dataId} className={labelClass}>
           {t('clienti.certificato.scadenza_label')}
           <span aria-hidden="true" className="text-red-500 ml-0.5">*</span>
         </label>
@@ -154,30 +143,20 @@ export default function CertificatoForm({
 
       {/* Pulsanti */}
       <div className="flex justify-end gap-3">
-        <button
-          type="button"
+        <Button
+          variant="secondary"
           onClick={onCancel}
           disabled={isSubmitting}
-          className={[
-            'px-4 py-2 text-sm font-medium rounded-lg border transition-colors',
-            'border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200',
-            'bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700',
-            'disabled:opacity-50 disabled:cursor-not-allowed',
-          ].join(' ')}
         >
           {t('clienti.form.annulla')}
-        </button>
-        <button
+        </Button>
+        <Button
           type="submit"
+          variant="primary"
           disabled={isSubmitting}
-          className={[
-            'px-4 py-2 text-sm font-medium rounded-lg transition-colors',
-            'bg-primary-600 hover:bg-primary-700 text-white',
-            'disabled:opacity-50 disabled:cursor-not-allowed',
-          ].join(' ')}
         >
           {isSubmitting ? t('common.loading') : t('clienti.form.salva')}
-        </button>
+        </Button>
       </div>
     </form>
   )
