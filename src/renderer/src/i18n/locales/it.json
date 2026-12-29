@@ -546,7 +546,7 @@
       "quest_anno": "Quest'anno",
       "personalizzato": "Personalizzato",
       "dal": "Dal",
-      "al": "Al",
+      "al": "al",
       "intervallo": "Dal {{dal}} al {{al}}",
       "errore_intervallo": "La data di inizio deve essere uguale o precedente alla data di fine.",
       "errore_date": "Inserisci entrambe le date."
@@ -600,14 +600,14 @@
       "incassato": "Incassato",
       "incassato_dettaglio": "Pagamenti registrati nel periodo",
       "ricevute": "Ricevute emesse",
-      "ricevute_dettaglio": "Per un totale di {{importo}}",
+      "ricevute_conteggio_one": "{{count}} ricevuta",
+      "ricevute_conteggio_other": "{{count}} ricevute",
       "vedi_ricevute": "Vedi le ricevute",
       "nuove_iscrizioni": "Nuove iscrizioni",
       "nuove_iscrizioni_dettaglio": "Iscrizioni iniziate nel periodo",
       "senza_ricevuta_one": "{{importo}} senza ricevuta ({{count}} pagamento)",
       "senza_ricevuta_other": "{{importo}} senza ricevuta ({{count}} pagamenti)",
-      "vedi_senza_ricevuta": "Vedi quali",
-      "tutti_con_ricevuta": "Tutti i pagamenti hanno la ricevuta"
+      "vedi_senza_ricevuta": "Vedi quali"
     },
     "clienti": {
       "titolo": "Clienti attivi",

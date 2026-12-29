@@ -546,7 +546,7 @@
       "quest_anno": "This year",
       "personalizzato": "Custom",
       "dal": "From",
-      "al": "To",
+      "al": "to",
       "intervallo": "From {{dal}} to {{al}}",
       "errore_intervallo": "The start date must be on or before the end date.",
       "errore_date": "Enter both dates."
@@ -600,14 +600,14 @@
       "incassato": "Collected",
       "incassato_dettaglio": "Payments recorded in the period",
       "ricevute": "Receipts issued",
-      "ricevute_dettaglio": "Totalling {{importo}}",
+      "ricevute_conteggio_one": "{{count}} receipt",
+      "ricevute_conteggio_other": "{{count}} receipts",
       "vedi_ricevute": "View receipts",
       "nuove_iscrizioni": "New memberships",
       "nuove_iscrizioni_dettaglio": "Memberships started in the period",
       "senza_ricevuta_one": "{{importo}} without a receipt ({{count}} payment)",
       "senza_ricevuta_other": "{{importo}} without a receipt ({{count}} payments)",
-      "vedi_senza_ricevuta": "See which",
-      "tutti_con_ricevuta": "Every payment has a receipt"
+      "vedi_senza_ricevuta": "See which"
     },
     "clienti": {
       "titolo": "Active clients",
