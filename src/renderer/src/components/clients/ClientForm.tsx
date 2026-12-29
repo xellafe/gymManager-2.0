@@ -1,8 +1,10 @@
-import React, { useEffect, useId, useState } from 'react'
+import React, { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ClienteRow, ComuneInfo, CreateClienteInput, ValidationError } from '../../../../types/shared'
 import { isMinorenne, decodeCFBasic } from '../../utils/dominio'
 import { useModalDirty } from '../ui/Modal'
+import Button from '../ui/Button'
+import { inputClass, labelClass, alertErrorClass } from '../ui/form-classes'
 
 interface ClientFormProps {
   mode: 'create' | 'edit'
@@ -44,6 +46,11 @@ function isFormatoCFValido(cf: string): boolean {
   return /^[A-Z]{6}[0-9]{2}[A-Z][0-9]{2}[A-Z][0-9]{3}[A-Z]$/.test(upper)
 }
 
+/** Controllo di forma dell'email: qualcosa@dominio.estensione, senza spazi. */
+function isEmailValida(email: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+}
+
 function buildInitialData(initialData?: ClienteRow): FormData {
   return {
     numero_tessera: initialData?.numero_tessera ?? '',
@@ -64,16 +71,24 @@ function buildInitialData(initialData?: ClienteRow): FormData {
   }
 }
 
+const inputErrorClass = 'border-red-400 dark:border-red-500'
+const sectionTitleClass = 'text-base font-semibold text-gray-900 dark:text-gray-100'
+
 interface FieldProps {
   label: string
   error?: string
+  /** Testo d'aiuto o avviso sotto il campo, letto dagli screen reader insieme al campo. */
+  hint?: React.ReactNode
   children: React.ReactNode
   required?: boolean
+  className?: string
 }
 
-function Field({ label, error, children, required }: FieldProps): React.JSX.Element {
+function Field({ label, error, hint, children, required, className = '' }: FieldProps): React.JSX.Element {
   const id = useId()
   const errorId = `${id}-error`
+  const hintId = `${id}-hint`
+  const describedBy = [error ? errorId : null, hint ? hintId : null].filter(Boolean).join(' ') || undefined
   const childArray = React.Children.toArray(children)
   const enhanced = childArray.map((child, i) =>
     i === 0 && React.isValidElement(child)
@@ -81,19 +96,24 @@ function Field({ label, error, children, required }: FieldProps): React.JSX.Elem
           id,
           'aria-required': required ? true : undefined,
           'aria-invalid': error ? true : undefined,
-          'aria-describedby': error ? errorId : undefined,
+          'aria-describedby': describedBy,
         })
       : child,
   )
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium text-gray-700 dark:text-gray-300">
+    <div className={`flex flex-col ${className}`}>
+      <label htmlFor={id} className={labelClass}>
         {label}
         {required && <span aria-hidden="true" className="text-red-500 ml-0.5">*</span>}
       </label>
       {enhanced}
+      {hint && (
+        <div id={hintId} className="mt-1">
+          {hint}
+        </div>
+      )}
       {error && (
-        <p id={errorId} className="text-xs text-red-600 dark:text-red-400" role="alert">
+        <p id={errorId} className="mt-1 text-xs text-red-600 dark:text-red-400" role="alert">
           {error}
         </p>
       )}
@@ -101,17 +121,134 @@ function Field({ label, error, children, required }: FieldProps): React.JSX.Elem
   )
 }
 
-const inputClass = [
-  'px-3 py-2 text-sm rounded-lg border',
-  'border-gray-300 dark:border-gray-600',
-  'bg-white dark:bg-gray-800',
-  'text-gray-900 dark:text-gray-100',
-  'placeholder-gray-500 dark:placeholder-gray-500',
-  'focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent',
-  'disabled:opacity-50 disabled:cursor-not-allowed',
-].join(' ')
+interface CampoRicercaProps<T> {
+  id: string
+  label: string
+  value: string
+  onChange: (value: string) => void
+  placeholder?: string
+  disabled?: boolean
+  risultati: T[]
+  chiave: (item: T) => string
+  renderRisultato: (item: T) => React.ReactNode
+  onSeleziona: (item: T) => void
+  /** Messaggio quando la ricerca è conclusa senza risultati; null finché non c'è niente da dire. */
+  messaggioVuoto: string | null
+}
 
-const inputErrorClass = 'border-red-400 dark:border-red-500'
+/**
+ * Campo con suggerimenti (combobox ARIA): frecce per scorrere, Invio per scegliere,
+ * Esc chiude l'elenco senza chiudere il modale.
+ */
+function CampoRicerca<T>({
+  id,
+  label,
+  value,
+  onChange,
+  placeholder,
+  disabled,
+  risultati,
+  chiave,
+  renderRisultato,
+  onSeleziona,
+  messaggioVuoto,
+}: CampoRicercaProps<T>): React.JSX.Element {
+  const listId = `${id}-lista`
+  const [aperto, setAperto] = useState(false)
+  const [attivo, setAttivo] = useState(-1)
+
+  useEffect(() => setAttivo(-1), [risultati])
+
+  const mostraElenco = aperto && risultati.length > 0
+  const mostraVuoto = aperto && risultati.length === 0 && messaggioVuoto !== null
+
+  function seleziona(item: T): void {
+    onSeleziona(item)
+    setAperto(false)
+  }
+
+  function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>): void {
+    if (e.key === 'Escape' && (mostraElenco || mostraVuoto)) {
+      e.stopPropagation()
+      setAperto(false)
+    } else if (e.key === 'ArrowDown' && risultati.length > 0) {
+      e.preventDefault()
+      setAperto(true)
+      setAttivo((i) => (i + 1) % risultati.length)
+    } else if (e.key === 'ArrowUp' && risultati.length > 0) {
+      e.preventDefault()
+      setAperto(true)
+      setAttivo((i) => (i <= 0 ? risultati.length - 1 : i - 1))
+    } else if (e.key === 'Enter' && mostraElenco && attivo >= 0) {
+      e.preventDefault()
+      seleziona(risultati[attivo])
+    }
+  }
+
+  return (
+    <div className="relative">
+      <label htmlFor={id} className={labelClass}>
+        {label}
+      </label>
+      <input
+        id={id}
+        type="text"
+        role="combobox"
+        aria-expanded={mostraElenco}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        aria-activedescendant={mostraElenco && attivo >= 0 ? `${listId}-${attivo}` : undefined}
+        autoComplete="off"
+        value={value}
+        placeholder={placeholder}
+        disabled={disabled}
+        onChange={(e) => {
+          onChange(e.target.value)
+          setAperto(true)
+        }}
+        onKeyDown={handleKeyDown}
+        onBlur={() => setAperto(false)}
+        className={inputClass}
+      />
+      <ul
+        id={listId}
+        role="listbox"
+        aria-label={label}
+        hidden={!mostraElenco}
+        className="absolute z-10 mt-1 w-full max-h-56 overflow-y-auto rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg py-1"
+      >
+        {risultati.map((item, i) => (
+          <li
+            key={chiave(item)}
+            id={`${listId}-${i}`}
+            role="option"
+            aria-selected={i === attivo}
+            // mousedown + preventDefault: sceglie prima che il blur dell'input chiuda l'elenco
+            onMouseDown={(e) => {
+              e.preventDefault()
+              seleziona(item)
+            }}
+            onMouseEnter={() => setAttivo(i)}
+            className={[
+              'px-3 py-2 text-sm cursor-pointer text-gray-900 dark:text-gray-100',
+              i === attivo ? 'bg-primary-50 dark:bg-primary-900/30' : '',
+            ].join(' ')}
+          >
+            {renderRisultato(item)}
+          </li>
+        ))}
+      </ul>
+      {mostraVuoto && (
+        <p
+          role="status"
+          className="absolute z-10 mt-1 w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg px-3 py-2 text-sm text-gray-600 dark:text-gray-400"
+        >
+          {messaggioVuoto}
+        </p>
+      )}
+    </div>
+  )
+}
 
 export default function ClientForm({
   mode,
@@ -120,11 +257,15 @@ export default function ClientForm({
   onCancel,
 }: ClientFormProps): React.JSX.Element {
   const { t } = useTranslation()
+  const formRef = useRef<HTMLFormElement>(null)
   const [formData, setFormData] = useState<FormData>(() => buildInitialData(initialData))
   const [submitState, setSubmitState] = useState<SubmitState>('idle')
   const [apiErrors, setApiErrors] = useState<ValidationError[]>([])
-  const [cfFormatoWarning, setCfFormatoWarning] = useState(false)
+  /** Incrementato a ogni salvataggio respinto: porta il focus sul primo campo con errore. */
+  const [erroriMostrati, setErroriMostrati] = useState(0)
+  const [cfToccato, setCfToccato] = useState(false)
   const [comuneSuggerimenti, setComuneSuggerimenti] = useState<ComuneInfo[]>([])
+  const [comuneCercato, setComuneCercato] = useState<string | null>(null)
   const [codiceComune, setCodiceComune] = useState('')
   const [cfError, setCfError] = useState<string | null>(null)
 
@@ -141,6 +282,7 @@ export default function ClientForm({
   )
   const [tutoreQuery, setTutoreQuery] = useState('')
   const [tutoreRisultati, setTutoreRisultati] = useState<ClienteRow[]>([])
+  const [tutoreCercato, setTutoreCercato] = useState<string | null>(null)
   const [tutoreAvvisoMinorenne, setTutoreAvvisoMinorenne] = useState(false)
 
   const isDirty =
@@ -155,23 +297,19 @@ export default function ClientForm({
   useEffect(() => {
     const cf = formData.codice_fiscale.toUpperCase().trim()
     if (cf.length !== 16) return
-    try {
-      const decoded = decodeCFBasic(cf)
-      if (!decoded) return
-      const { sesso, annoNascita, meseNascita, giornoNascita } = decoded
-      // Formato YYYY-MM-DD per l'input date
-      const mm = String(meseNascita).padStart(2, '0')
-      const dd = String(giornoNascita).padStart(2, '0')
-      const dataNascita = `${annoNascita}-${mm}-${dd}`
-      setFormData((prev) => ({
-        ...prev,
-        // Precompila solo se i campi sono vuoti (non sovrascrivere la scelta esplicita dell'utente)
-        data_nascita: prev.data_nascita || dataNascita,
-        sesso: prev.sesso || sesso,
-      }))
-    } catch {
-      // Non interrompere il flusso in caso di CF non decodificabile
-    }
+    const decoded = decodeCFBasic(cf)
+    if (!decoded) return
+    const { sesso, annoNascita, meseNascita, giornoNascita } = decoded
+    // Formato YYYY-MM-DD per l'input date
+    const mm = String(meseNascita).padStart(2, '0')
+    const dd = String(giornoNascita).padStart(2, '0')
+    const dataNascita = `${annoNascita}-${mm}-${dd}`
+    setFormData((prev) => ({
+      ...prev,
+      // Precompila solo se i campi sono vuoti (non sovrascrivere la scelta esplicita dell'utente)
+      data_nascita: prev.data_nascita || dataNascita,
+      sesso: prev.sesso || sesso,
+    }))
   }, [formData.codice_fiscale])
 
   // Reset errori quando cambiano i dati
@@ -179,55 +317,98 @@ export default function ClientForm({
     setApiErrors([])
   }, [formData])
 
+  // Dopo un salvataggio respinto, porta il focus sul primo campo segnalato
+  useEffect(() => {
+    if (erroriMostrati === 0) return
+    formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+  }, [erroriMostrati])
+
   // Ricerca tutore: al cambio query (≥2 caratteri) chiama clienti.list
   useEffect(() => {
-    if (tutoreQuery.trim().length < 2) {
+    const query = tutoreQuery.trim()
+    if (query.length < 2) {
       setTutoreRisultati([])
+      setTutoreCercato(null)
       return
     }
+    let annullata = false
     void window.api.clienti
-      .list({ search: tutoreQuery.trim(), stato: 'attivo' })
+      .list({ search: query, stato: 'attivo' })
+      // Esclude il cliente corrente in modifica
+      .then((risultati) => risultati.filter((c) => c.id !== initialData?.id))
+      .catch(() => [])
       .then((risultati) => {
-        const filtrati = risultati.filter(
-          (c) =>
-            // Esclude il cliente corrente in edit
-            c.id !== initialData?.id,
-        )
-        setTutoreRisultati(filtrati)
+        if (annullata) return
+        setTutoreRisultati(risultati)
+        setTutoreCercato(query)
       })
-      .catch(() => setTutoreRisultati([]))
+    return () => {
+      annullata = true
+    }
   }, [tutoreQuery, initialData?.id])
 
   const getFieldError = (field: string): string | undefined =>
     apiErrors.find((e) => e.field === field)?.message
+
+  function mostraErrori(errori: ValidationError[]): void {
+    setApiErrors(errori)
+    setErroriMostrati((n) => n + 1)
+  }
 
   function handleChange(
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
   ): void {
     const { name, value } = e.target
     setFormData((prev) => ({ ...prev, [name]: value }))
+  }
 
-    // Validazione formato CF in tempo reale
-    if (name === 'codice_fiscale') {
-      const normalized = value.toUpperCase().trim()
-      setCfFormatoWarning(normalized.length > 0 && !isFormatoCFValido(normalized))
+  function handleComuneChange(v: string): void {
+    setFormData((prev) => ({ ...prev, comune_nascita: v }))
+    setCodiceComune('')
+    const query = v.trim()
+    if (query.length < 2) {
+      setComuneSuggerimenti([])
+      setComuneCercato(null)
+      return
     }
+    void window.api.cf
+      .cercaComuni(v)
+      .catch(() => [])
+      .then((risultati) => {
+        setComuneSuggerimenti(risultati)
+        setComuneCercato(query)
+      })
+  }
+
+  /**
+   * Codice catastale del comune di nascita: quello scelto dai suggerimenti oppure, per un
+   * comune già salvato (modifica), quello del comune con lo stesso nome.
+   */
+  async function risolviCodiceComune(): Promise<string> {
+    if (codiceComune) return codiceComune
+    const nome = formData.comune_nascita.trim().toLowerCase()
+    if (!nome) return ''
+    const risultati = await window.api.cf.cercaComuni(formData.comune_nascita.trim())
+    const trovato = risultati.find((c) => c.nome.toLowerCase() === nome)
+    if (trovato) setCodiceComune(trovato.codiceCatastale)
+    return trovato?.codiceCatastale ?? ''
   }
 
   async function handleCalcolaCF(): Promise<void> {
     setCfError(null)
-    const sesso = formData.sesso === 'M' || formData.sesso === 'F' ? (formData.sesso as 'M' | 'F') : null
-    if (!formData.nome.trim() || !formData.cognome.trim() || !formData.data_nascita || !sesso || !codiceComune) {
-      setCfError(t('clienti.form.calcola_cf_dati_mancanti'))
-      return
-    }
+    const sesso = formData.sesso === 'M' || formData.sesso === 'F' ? formData.sesso : null
     try {
+      const codice = await risolviCodiceComune()
+      if (!formData.nome.trim() || !formData.cognome.trim() || !formData.data_nascita || !sesso || !codice) {
+        setCfError(t('clienti.form.calcola_cf_dati_mancanti'))
+        return
+      }
       const cf = await window.api.cf.calcola({
         nome: formData.nome.trim(),
         cognome: formData.cognome.trim(),
         dataNascita: formData.data_nascita,
         sesso,
-        codiceComune
+        codiceComune: codice,
       })
       setFormData((prev) => ({ ...prev, codice_fiscale: cf }))
     } catch {
@@ -246,8 +427,12 @@ export default function ClientForm({
     } else if (!isFormatoCFValido(cf)) {
       erroriLocali.push({ field: 'codice_fiscale', message: t('clienti.form.cf_formato_invalido') })
     }
+    const email = formData.email.trim()
+    if (email && !isEmailValida(email)) {
+      erroriLocali.push({ field: 'email', message: t('validazione.email_non_valida') })
+    }
     if (erroriLocali.length > 0) {
-      setApiErrors(erroriLocali)
+      mostraErrori(erroriLocali)
       return
     }
     setSubmitState('submitting')
@@ -256,7 +441,7 @@ export default function ClientForm({
     const input: CreateClienteInput = {
       nome: formData.nome.trim(),
       cognome: formData.cognome.trim(),
-      codice_fiscale: formData.codice_fiscale.toUpperCase().trim(),
+      codice_fiscale: cf,
       numero_tessera: formData.numero_tessera.trim() || undefined,
       data_nascita: formData.data_nascita || null,
       sesso: formData.sesso || null,
@@ -266,7 +451,7 @@ export default function ClientForm({
       citta: formData.citta.trim() || null,
       provincia: formData.provincia.trim() || null,
       cap: formData.cap.trim() || null,
-      email: formData.email.trim() || null,
+      email: email || null,
       telefono: formData.telefono.trim() || null,
       note: formData.note.trim() || null,
       // B7 Task 5: tutore collegato tramite FK cliente
@@ -287,32 +472,34 @@ export default function ClientForm({
       // L'API può restituire errori di validazione come array
       const maybeErrors = (err as { errors?: ValidationError[] })?.errors
       if (Array.isArray(maybeErrors) && maybeErrors.length > 0) {
-        setApiErrors(maybeErrors)
         setSubmitState('idle')
+        mostraErrori(maybeErrors)
       } else {
         setSubmitState('error')
       }
     }
   }
 
+  const cfNormalizzato = formData.codice_fiscale.toUpperCase().trim()
+  const mostraAvvisoCf =
+    !getFieldError('codice_fiscale') &&
+    cfNormalizzato.length > 0 &&
+    (cfToccato || cfNormalizzato.length === 16) &&
+    !isFormatoCFValido(cfNormalizzato)
+
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-6">
+    <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-6">
       <p className="text-xs text-gray-500 dark:text-gray-400">{t('common.campi_obbligatori')}</p>
       {/* Errore generico */}
       {submitState === 'error' && (
-        <div
-          className="px-4 py-3 rounded-lg bg-red-50 dark:bg-red-900/20 text-sm text-red-700 dark:text-red-300 border border-red-200 dark:border-red-700"
-          role="alert"
-        >
+        <div className={alertErrorClass} role="alert">
           {t('clienti.form.errore_invio')}
         </div>
       )}
 
-      {/* Sezione dati anagrafici */}
-      <section>
-        <h3 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-4">
-          {t('clienti.form.sezione_anagrafica')}
-        </h3>
+      {/* Dati anagrafici: nell'ordine in cui servono per calcolare il codice fiscale */}
+      <section className="space-y-4">
+        <h3 className={sectionTitleClass}>{t('clienti.form.sezione_anagrafica')}</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Field label={t('clienti.form.nome')} error={getFieldError('nome')} required>
             <input
@@ -337,56 +524,6 @@ export default function ClientForm({
               disabled={isSubmitting}
               autoComplete="family-name"
               className={[inputClass, getFieldError('cognome') ? inputErrorClass : ''].join(' ')}
-            />
-          </Field>
-
-          <Field
-            label={t('clienti.form.cf')}
-            error={getFieldError('codice_fiscale')}
-            required
-          >
-            <input
-              data-testid="campo-codice-fiscale"
-              type="text"
-              name="codice_fiscale"
-              value={formData.codice_fiscale}
-              onChange={handleChange}
-              disabled={isSubmitting}
-              maxLength={16}
-              autoComplete="off"
-              placeholder={t('clienti.form.cf_hint')}
-              className={[
-                inputClass,
-                'uppercase',
-                getFieldError('codice_fiscale') ? inputErrorClass : '',
-              ].join(' ')}
-            />
-            {cfFormatoWarning && !getFieldError('codice_fiscale') && (
-              <p className="text-xs text-yellow-600 dark:text-yellow-400">
-                {t('clienti.form.cf_formato_invalido')}
-              </p>
-            )}
-            <div className="mt-2 flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => { void handleCalcolaCF() }}
-                className="text-sm px-3 py-1.5 rounded-lg border border-primary-300 dark:border-primary-700 text-primary-700 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors"
-              >
-                {t('clienti.form.calcola_cf')}
-              </button>
-              {cfError && <span role="alert" className="text-xs text-amber-700 dark:text-amber-400">{cfError}</span>}
-            </div>
-          </Field>
-
-          <Field label={t('clienti.form.numero_tessera')}>
-            <input
-              type="text"
-              name="numero_tessera"
-              value={formData.numero_tessera}
-              onChange={handleChange}
-              disabled={isSubmitting}
-              placeholder={t('clienti.form.numero_tessera')}
-              className={inputClass}
             />
           </Field>
 
@@ -416,150 +553,152 @@ export default function ClientForm({
             </select>
           </Field>
 
-          <div className="relative sm:col-span-2">
-            <label htmlFor="comune_nascita" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-              {t('clienti.form.comune_nascita')}
-            </label>
-            <input
+          <div className="sm:col-span-2">
+            <CampoRicerca<ComuneInfo>
               id="comune_nascita"
-              name="comune_nascita"
-              type="text"
-              autoComplete="off"
+              label={t('clienti.form.comune_nascita')}
               value={formData.comune_nascita}
+              onChange={handleComuneChange}
               placeholder={t('clienti.form.comune_nascita_placeholder')}
               disabled={isSubmitting}
-              onChange={(e) => {
-                const v = e.target.value
-                setFormData((prev) => ({ ...prev, comune_nascita: v }))
-                setCodiceComune('')
-                if (v.trim().length >= 2) {
-                  void window.api.cf.cercaComuni(v).then(setComuneSuggerimenti).catch(() => setComuneSuggerimenti([]))
-                } else {
-                  setComuneSuggerimenti([])
-                }
+              risultati={comuneSuggerimenti}
+              chiave={(c) => `${c.codiceCatastale}-${c.nome}`}
+              renderRisultato={(c) => (
+                <>
+                  {c.nome} <span className="text-xs text-gray-500 dark:text-gray-400">({c.sigla})</span>
+                </>
+              )}
+              onSeleziona={(c) => {
+                setFormData((prev) => ({ ...prev, comune_nascita: c.nome }))
+                setCodiceComune(c.codiceCatastale)
+                setComuneSuggerimenti([])
+                setComuneCercato(null)
               }}
+              messaggioVuoto={
+                comuneCercato !== null && comuneCercato === formData.comune_nascita.trim()
+                  ? t('clienti.form.comune_nessun_risultato')
+                  : null
+              }
+            />
+          </div>
+
+          <Field
+            label={t('clienti.form.cf')}
+            error={getFieldError('codice_fiscale')}
+            required
+            hint={
+              (mostraAvvisoCf || cfError) && (
+                <p role="alert" className="text-xs text-amber-700 dark:text-amber-400">
+                  {mostraAvvisoCf ? t('clienti.form.cf_formato_invalido') : cfError}
+                </p>
+              )
+            }
+          >
+            <input
+              data-testid="campo-codice-fiscale"
+              type="text"
+              name="codice_fiscale"
+              value={formData.codice_fiscale}
+              onChange={handleChange}
+              onBlur={() => setCfToccato(true)}
+              disabled={isSubmitting}
+              maxLength={16}
+              autoComplete="off"
+              spellCheck={false}
+              placeholder={t('clienti.form.cf_hint')}
+              className={[
+                inputClass,
+                'uppercase font-mono tracking-wide',
+                getFieldError('codice_fiscale') ? inputErrorClass : '',
+              ].join(' ')}
+            />
+            <div className="mt-2">
+              <Button size="sm" onClick={() => void handleCalcolaCF()} disabled={isSubmitting}>
+                {t('clienti.form.calcola_cf')}
+              </Button>
+            </div>
+          </Field>
+
+          <Field label={t('clienti.form.numero_tessera')}>
+            <input
+              type="text"
+              name="numero_tessera"
+              value={formData.numero_tessera}
+              onChange={handleChange}
+              disabled={isSubmitting}
               className={inputClass}
             />
-            {comuneSuggerimenti.length > 0 && (
-              <ul className="absolute z-10 mt-1 w-full max-h-48 overflow-y-auto rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg divide-y divide-gray-100 dark:divide-gray-800">
-                {comuneSuggerimenti.map((c) => (
-                  <li key={`${c.codiceCatastale}-${c.nome}`}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setFormData((prev) => ({ ...prev, comune_nascita: c.nome }))
-                        setCodiceComune(c.codiceCatastale)
-                        setComuneSuggerimenti([])
-                      }}
-                      className="w-full text-left px-3 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-700"
-                    >
-                      {c.nome} <span className="text-xs text-gray-400">({c.sigla})</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+          </Field>
         </div>
       </section>
 
-      {/* Sezione tutore (minorenne) — B7: ricerca/selezione cliente */}
+      {/* Tutore (solo minorenni) — B7: ricerca/selezione cliente */}
       {minorenneFlag && (
-        <section>
-          <div className="flex items-center gap-2 mb-4">
-            <h3 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">
-              {t('clienti.form.sezione_tutore')}
-            </h3>
-          </div>
-          <p className="text-xs text-yellow-700 dark:text-yellow-400 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 rounded-lg px-3 py-2 mb-4">
+        <section className="space-y-4 pt-6 border-t border-gray-200 dark:border-gray-700">
+          <h3 className={sectionTitleClass}>{t('clienti.form.sezione_tutore')}</h3>
+          <p className="text-sm text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg px-3 py-2">
             {t('clienti.form.tutore_nota')}
           </p>
 
-          {/* Campo di ricerca tutore */}
-          <div className="relative mb-3">
-            <label
-              htmlFor="tutore-search"
-              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
-            >
-              {t('clienti.form.tutore_cerca')}
-            </label>
-            <input
-              id="tutore-search"
-              type="text"
-              autoComplete="off"
-              value={tutoreQuery}
-              placeholder={t('clienti.form.tutore_cerca')}
-              disabled={isSubmitting}
-              onChange={(e) => {
-                setTutoreQuery(e.target.value)
-              }}
-              className={inputClass}
-            />
-            {tutoreRisultati.length > 0 && (
-              <ul
-                role="listbox"
-                aria-label={t('clienti.form.tutore_cerca')}
-                className="absolute z-10 mt-1 w-full max-h-48 overflow-y-auto rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg divide-y divide-gray-100 dark:divide-gray-800"
-              >
-                {tutoreRisultati.map((c) => (
-                  <li key={c.id} role="option" aria-selected={false}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setTutoreId(c.id)
-                        setTutoreInfo({
-                          nome: c.nome,
-                          cognome: c.cognome,
-                          codice_fiscale: c.codice_fiscale,
-                        })
-                        setTutoreQuery('')
-                        setTutoreRisultati([])
-                        setTutoreAvvisoMinorenne(isMinorenne(c.data_nascita))
-                      }}
-                      className="w-full text-left px-3 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-700"
-                    >
-                      {c.cognome} {c.nome}{' '}
-                      <span className="text-xs text-gray-400">({c.codice_fiscale})</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
+          <CampoRicerca<ClienteRow>
+            id="tutore-search"
+            label={t('clienti.form.tutore_cerca')}
+            value={tutoreQuery}
+            onChange={setTutoreQuery}
+            disabled={isSubmitting}
+            risultati={tutoreRisultati}
+            chiave={(c) => String(c.id)}
+            renderRisultato={(c) => (
+              <>
+                {c.cognome} {c.nome}{' '}
+                <span className="text-xs text-gray-500 dark:text-gray-400">({c.codice_fiscale})</span>
+              </>
             )}
-          </div>
+            onSeleziona={(c) => {
+              setTutoreId(c.id)
+              setTutoreInfo({ nome: c.nome, cognome: c.cognome, codice_fiscale: c.codice_fiscale })
+              setTutoreQuery('')
+              setTutoreRisultati([])
+              setTutoreAvvisoMinorenne(isMinorenne(c.data_nascita))
+            }}
+            messaggioVuoto={
+              tutoreCercato !== null && tutoreCercato === tutoreQuery.trim()
+                ? t('clienti.form.tutore_nessun_risultato')
+                : null
+            }
+          />
 
-          {/* Riquadro tutore selezionato / nessun tutore */}
+          {/* Tutore selezionato / nessun tutore */}
           {tutoreInfo ? (
-            <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-700 text-sm text-primary-800 dark:text-primary-200">
+            <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-700 text-sm text-primary-800 dark:text-primary-200">
               <span>
                 {t('clienti.form.tutore_selezionato', {
                   nome: `${tutoreInfo.cognome} ${tutoreInfo.nome}`,
                   cf: tutoreInfo.codice_fiscale,
                 })}
               </span>
-              <button
-                type="button"
+              <Button
+                size="sm"
+                variant="dangerGhost"
                 onClick={() => {
                   setTutoreId(null)
                   setTutoreInfo(null)
                   setTutoreAvvisoMinorenne(false)
                 }}
                 disabled={isSubmitting}
-                className="ml-3 text-xs font-medium text-red-600 dark:text-red-400 hover:underline disabled:opacity-50"
               >
                 {t('clienti.form.tutore_rimuovi')}
-              </button>
+              </Button>
             </div>
           ) : (
-            <p className="text-sm text-gray-500 dark:text-gray-400 italic">
-              {t('clienti.form.tutore_nessuno')}
-            </p>
+            <p className="text-sm text-gray-600 dark:text-gray-400">{t('clienti.form.tutore_nessuno')}</p>
           )}
 
           {/* Avviso non bloccante se il tutore selezionato è minorenne */}
           {tutoreAvvisoMinorenne && (
             <p
               role="alert"
-              className="mt-2 text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg px-3 py-2"
+              className="text-sm text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg px-3 py-2"
             >
               {t('clienti.form.tutore_avviso_minorenne')}
             </p>
@@ -567,13 +706,19 @@ export default function ClientForm({
         </section>
       )}
 
-      {/* Sezione contatti e indirizzo */}
-      <section>
-        <h3 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-4">
-          {t('clienti.form.sezione_contatti')}
-        </h3>
+      {/* Contatti e indirizzo */}
+      <section className="space-y-4 pt-6 border-t border-gray-200 dark:border-gray-700">
+        <div>
+          <h3 className={sectionTitleClass}>{t('clienti.form.sezione_contatti')}</h3>
+          {/* Per i minori con tutore le ricevute usano l'indirizzo del tutore */}
+          {!minorenneFlag && (
+            <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+              {t('clienti.dettaglio.indirizzo_per_ricevute')}
+            </p>
+          )}
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Field label={t('clienti.form.email')}>
+          <Field label={t('clienti.form.email')} error={getFieldError('email')}>
             <input
               type="email"
               name="email"
@@ -581,7 +726,7 @@ export default function ClientForm({
               onChange={handleChange}
               disabled={isSubmitting}
               autoComplete="email"
-              className={inputClass}
+              className={[inputClass, getFieldError('email') ? inputErrorClass : ''].join(' ')}
             />
           </Field>
 
@@ -598,19 +743,17 @@ export default function ClientForm({
           </Field>
 
           <div className="sm:col-span-2 grid grid-cols-3 gap-4">
-            <div className="col-span-2">
-              <Field label={t('clienti.form.via')}>
-                <input
-                  type="text"
-                  name="via"
-                  value={formData.via}
-                  onChange={handleChange}
-                  disabled={isSubmitting}
-                  autoComplete="street-address"
-                  className={inputClass}
-                />
-              </Field>
-            </div>
+            <Field label={t('clienti.form.via')} className="col-span-2">
+              <input
+                type="text"
+                name="via"
+                value={formData.via}
+                onChange={handleChange}
+                disabled={isSubmitting}
+                autoComplete="address-line1"
+                className={inputClass}
+              />
+            </Field>
             <Field label={t('clienti.form.civico')}>
               <input
                 type="text"
@@ -644,6 +787,7 @@ export default function ClientForm({
                 onChange={handleChange}
                 disabled={isSubmitting}
                 maxLength={2}
+                autoComplete="address-level1"
                 className={[inputClass, 'uppercase'].join(' ')}
               />
             </Field>
@@ -655,53 +799,34 @@ export default function ClientForm({
                 onChange={handleChange}
                 disabled={isSubmitting}
                 maxLength={5}
-                className={inputClass}
+                inputMode="numeric"
+                autoComplete="postal-code"
+                className={[inputClass, 'tabular-nums'].join(' ')}
               />
             </Field>
           </div>
 
-          <div className="sm:col-span-2">
-            <Field label={t('clienti.form.note')}>
-              <textarea
-                name="note"
-                value={formData.note}
-                onChange={handleChange}
-                disabled={isSubmitting}
-                rows={3}
-                className={[inputClass, 'resize-none'].join(' ')}
-              />
-            </Field>
-          </div>
+          <Field label={t('clienti.form.note')} className="sm:col-span-2">
+            <textarea
+              name="note"
+              value={formData.note}
+              onChange={handleChange}
+              disabled={isSubmitting}
+              rows={3}
+              className={[inputClass, 'resize-none'].join(' ')}
+            />
+          </Field>
         </div>
       </section>
 
       {/* Pulsanti azione */}
-      <div className="flex justify-end gap-3 pt-2 border-t border-gray-100 dark:border-gray-800">
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={isSubmitting}
-          className={[
-            'px-4 py-2 text-sm font-medium rounded-lg border transition-colors',
-            'border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200',
-            'bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700',
-            'disabled:opacity-50 disabled:cursor-not-allowed',
-          ].join(' ')}
-        >
+      <div className="flex justify-end gap-3 pt-4 border-t border-gray-200 dark:border-gray-700">
+        <Button variant="secondary" onClick={onCancel} disabled={isSubmitting}>
           {t('clienti.form.annulla')}
-        </button>
-        <button
-          data-testid="btn-salva-cliente"
-          type="submit"
-          disabled={isSubmitting}
-          className={[
-            'px-4 py-2 text-sm font-medium rounded-lg transition-colors',
-            'bg-primary-600 hover:bg-primary-700 text-white',
-            'disabled:opacity-50 disabled:cursor-not-allowed',
-          ].join(' ')}
-        >
+        </Button>
+        <Button data-testid="btn-salva-cliente" type="submit" variant="primary" disabled={isSubmitting}>
           {isSubmitting ? t('common.loading') : t('clienti.form.salva')}
-        </button>
+        </Button>
       </div>
     </form>
   )

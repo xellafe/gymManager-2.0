@@ -72,7 +72,8 @@
     "prezzo_non_valido": "Inserire un prezzo valido (≥ 0)",
     "data_obbligatoria": "Data obbligatoria",
     "durata_non_valida": "Inserire una durata valida (≥ 1 mese)",
-    "selezione_obbligatoria": "Selezione obbligatoria"
+    "selezione_obbligatoria": "Selezione obbligatoria",
+    "email_non_valida": "Indirizzo email non valido"
   },
   "common": {
     "save": "Salva",
@@ -195,7 +196,9 @@
       "cf_formato_invalido": "Codice fiscale in formato non valido",
       "salva": "Salva",
       "annulla": "Annulla",
-      "errore_invio": "Errore durante il salvataggio. Riprova."
+      "errore_invio": "Errore durante il salvataggio. Riprova.",
+      "tutore_nessun_risultato": "Nessun cliente trovato",
+      "comune_nessun_risultato": "Nessun comune trovato"
     },
     "filtri": {
       "stato_iscrizione": "Stato iscrizione",

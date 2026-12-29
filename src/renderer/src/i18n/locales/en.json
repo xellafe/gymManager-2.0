@@ -72,7 +72,8 @@
     "prezzo_non_valido": "Enter a valid price (≥ 0)",
     "data_obbligatoria": "Date required",
     "durata_non_valida": "Enter a valid duration (≥ 1 month)",
-    "selezione_obbligatoria": "Selection required"
+    "selezione_obbligatoria": "Selection required",
+    "email_non_valida": "Invalid email address"
   },
   "common": {
     "save": "Save",
@@ -195,7 +196,9 @@
       "cf_formato_invalido": "Invalid tax code format",
       "salva": "Save",
       "annulla": "Cancel",
-      "errore_invio": "Error during save. Please try again."
+      "errore_invio": "Error during save. Please try again.",
+      "tutore_nessun_risultato": "No client found",
+      "comune_nessun_risultato": "No municipality found"
     },
     "filtri": {
       "stato_iscrizione": "Membership status",

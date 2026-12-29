@@ -69,11 +69,13 @@ const CF_MESI: Record<string, number> = {
  * Decodifica le informazioni base da un codice fiscale italiano (16 caratteri).
  * Non richiede il dizionario Belfiore: restituisce data di nascita e sesso.
  *
- * Euristica anno: se le due cifre sono < 30 → 2000+xx, altrimenti 1900+xx.
+ * Anno: il CF ha solo due cifre, quindi si sceglie il secolo più recente che non cada nel
+ * futuro rispetto a `oggi` (es. nel 2026: "25" → 2025, "28" → 1928).
  * Restituisce null se il CF non ha la struttura attesa.
  */
 export function decodeCFBasic(
   cf: string,
+  oggi: Date = new Date(),
 ): { sesso: 'M' | 'F'; annoNascita: number; meseNascita: number; giornoNascita: number } | null {
   const upper = cf.toUpperCase().trim()
   // Struttura minima: XXXXXX99X99X999X
@@ -86,7 +88,9 @@ export function decodeCFBasic(
   const giornoStr = upper.slice(9, 11)
 
   const annoRaw = parseInt(annoStr, 10)
-  const annoNascita = annoRaw < 30 ? 2000 + annoRaw : 1900 + annoRaw
+  const secoloCorrente = Math.floor(oggi.getFullYear() / 100) * 100
+  const annoNascita =
+    secoloCorrente + annoRaw > oggi.getFullYear() ? secoloCorrente - 100 + annoRaw : secoloCorrente + annoRaw
 
   const meseNascita = CF_MESI[meseChar]
   if (!meseNascita) return null

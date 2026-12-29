@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   calcolaIntestatario,
+  decodeCFBasic,
   indirizzoIntestatarioCompleto,
   minoreSenzaTutore
 } from '../../src/renderer/src/utils/dominio'
@@ -137,5 +138,30 @@ describe('indirizzoIntestatarioCompleto', () => {
     minore.tutore_citta = 'Torino'
     minore.tutore_cap = '10100'
     expect(indirizzoIntestatarioCompleto(minore)).toBe(true)
+  })
+})
+
+describe('decodeCFBasic', () => {
+  const oggi = new Date(2026, 11, 29)
+
+  it('ricava data di nascita e sesso maschile', () => {
+    expect(decodeCFBasic('RSSMRA85T10H501Z', oggi)).toEqual({
+      sesso: 'M', annoNascita: 1985, meseNascita: 12, giornoNascita: 10
+    })
+  })
+
+  it('riconosce il sesso femminile dal giorno + 40', () => {
+    expect(decodeCFBasic('RSSMRA12A41H501X', oggi)).toMatchObject({ sesso: 'F', annoNascita: 2012, giornoNascita: 1 })
+  })
+
+  it("non mette mai l'anno di nascita nel futuro", () => {
+    expect(decodeCFBasic('RSSMRA28A01H501X', oggi)?.annoNascita).toBe(1928)
+    expect(decodeCFBasic('RSSMRA26A01H501X', oggi)?.annoNascita).toBe(2026)
+    expect(decodeCFBasic('RSSMRA27A01H501X', oggi)?.annoNascita).toBe(1927)
+  })
+
+  it('restituisce null per un formato non valido', () => {
+    expect(decodeCFBasic('RSSMRA', oggi)).toBeNull()
+    expect(decodeCFBasic('RSSMRA85Z10H501Z', oggi)).toBeNull()
   })
 })
