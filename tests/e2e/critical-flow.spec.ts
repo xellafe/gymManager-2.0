@@ -113,6 +113,8 @@ test.describe('Flusso critico: crea cliente → iscrizione → abbonamento → r
 
       // ── Passo 5: ri-scarica — il numero deve essere lo stesso ──────────────
       const idRicevuta = await window.locator('[data-testid="ricevuta-id"]').getAttribute('data-id')
+      // "Visualizza PDF" è nel menu azioni della riga
+      await window.locator('[data-testid="btn-azioni-ricevuta"]').first().click()
       await window.locator('[data-testid="btn-scarica-pdf"]').click()
 
       // Il numero della ricevuta non deve cambiare (ri-lettura dal DB)

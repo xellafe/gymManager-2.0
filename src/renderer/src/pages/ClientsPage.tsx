@@ -175,11 +175,9 @@ export default function ClientsPage({ initialFilter, onFilterConsumed }: Clients
 
   return (
     <div className="space-y-6">
-      {/* Intestazione con CTA */}
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-          {t('clienti.titolo')}
-        </h2>
+      {/* Azioni della pagina */}
+      {/* Il titolo "Clienti" è già nella testata della shell */}
+      <div className="flex items-center justify-end">
         <div className="flex items-center gap-2">
           <Button
             variant="secondary"

@@ -102,7 +102,8 @@
     "scarta": "Scarta",
     "modifiche_non_salvate": "Modifiche non salvate",
     "scarta_modifiche_msg": "Ci sono modifiche non salvate. Vuoi scartarle?",
-    "continua_modifica": "Continua modifica"
+    "continua_modifica": "Continua modifica",
+    "azioni_per": "Azioni: {{nome}}"
   },
   "clienti": {
     "titolo": "Clienti",
@@ -205,7 +206,7 @@
       "tutti": "Tutti",
       "iscrizione_attiva": "Attiva",
       "iscrizione_scaduta": "Scaduta",
-      "iscrizione_assente": "Assente",
+      "iscrizione_assente": "Nessuna",
       "certificato": "Certificato",
       "cert_valido": "Valido",
       "cert_in_scadenza": "In scadenza",
@@ -353,7 +354,7 @@
       "attiva": "Attiva",
       "scaduta": "Scaduta",
       "invalidata": "Invalidata",
-      "assente": "Assente"
+      "assente": "Nessuna"
     },
     "scadenza_breve": "Scade {{data}}",
     "pagamento": {

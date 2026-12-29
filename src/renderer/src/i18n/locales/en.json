@@ -102,7 +102,8 @@
     "scarta": "Discard",
     "modifiche_non_salvate": "Unsaved changes",
     "scarta_modifiche_msg": "You have unsaved changes. Discard them?",
-    "continua_modifica": "Keep editing"
+    "continua_modifica": "Keep editing",
+    "azioni_per": "Actions: {{nome}}"
   },
   "clienti": {
     "titolo": "Clients",

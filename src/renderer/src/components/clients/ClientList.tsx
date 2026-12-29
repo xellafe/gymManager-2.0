@@ -33,10 +33,10 @@ function IscrizioneBadge({ stato, scadenza }: IscrizioneBadgeProps): React.JSX.E
 
   if (stato === 'attiva') {
     return (
-      <span className="flex flex-col gap-0.5">
+      <span className="inline-flex items-center gap-2 whitespace-nowrap">
         <Badge variant="success">{t('iscrizioni.stato.attiva')}</Badge>
         {formatted && (
-          <span className="text-xs text-gray-500 dark:text-gray-400">
+          <span className="text-sm text-gray-600 dark:text-gray-400 tabular-nums">
             {t('iscrizioni.scadenza_breve', { data: formatted })}
           </span>
         )}

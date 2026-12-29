@@ -37,16 +37,13 @@ const sizeClasses: Record<ButtonSize, string> = {
 }
 
 /** Pulsante standard dell'app: varianti e dimensioni coerenti, focus visibile. */
-export default function Button({
-  variant = 'secondary',
-  size = 'md',
-  type = 'button',
-  className = '',
-  children,
-  ...rest
-}: ButtonProps): React.JSX.Element {
+const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  { variant = 'secondary', size = 'md', type = 'button', className = '', children, ...rest },
+  ref,
+) {
   return (
     <button
+      ref={ref}
       type={type}
       className={[
         'inline-flex items-center justify-center font-medium rounded-lg transition-colors whitespace-nowrap',
@@ -61,4 +58,6 @@ export default function Button({
       {children}
     </button>
   )
-}
+})
+
+export default Button

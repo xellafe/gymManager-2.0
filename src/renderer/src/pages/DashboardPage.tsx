@@ -4,7 +4,6 @@
  * I widget visibili sono configurabili dall'utente tramite settings.dashboard_widgets.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { useTranslation } from 'react-i18next'
 import { useSettings } from '../context/SettingsContext'
 import PeriodSelector from '../components/dashboard/PeriodSelector'
 import IndicatoriWidget from '../components/dashboard/IndicatoriWidget'
@@ -89,7 +88,6 @@ interface DashboardPageProps {
 }
 
 export default function DashboardPage({ onNavigate }: DashboardPageProps): React.JSX.Element {
-  const { t } = useTranslation()
   const settings = useSettings()
 
   // Periodo selezionato — default: mese corrente
@@ -172,11 +170,9 @@ export default function DashboardPage({ onNavigate }: DashboardPageProps): React
 
   return (
     <div data-testid="dashboard" className="space-y-6">
-      {/* Header con selettore periodo */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-          {t('dashboard.titolo')}
-        </h2>
+      {/* Selettore periodo */}
+      {/* Il titolo "Dashboard" è già nella testata della shell */}
+      <div className="flex flex-wrap items-center justify-end gap-3">
         <PeriodSelector periodo={periodo} onPeriodoChange={handlePeriodoChange} />
       </div>
 
