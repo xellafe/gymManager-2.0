@@ -4,7 +4,7 @@ import type { ClienteRow, ComuneInfo, CreateClienteInput, ValidationError } from
 import { isMinorenne, decodeCFBasic, isFormatoCFValido } from '../../utils/dominio'
 import { useModalDirty } from '../ui/Modal'
 import Button from '../ui/Button'
-import { inputClass, labelClass, alertErrorClass } from '../ui/form-classes'
+import { inputClass, labelClass, alertErrorClass, selectClass } from '../ui/form-classes'
 
 interface ClientFormProps {
   mode: 'create' | 'edit'
@@ -538,7 +538,7 @@ export default function ClientForm({
               value={formData.sesso}
               onChange={handleChange}
               disabled={isSubmitting}
-              className={inputClass}
+              className={selectClass}
             >
               <option value="">{t('clienti.form.sesso_seleziona')}</option>
               <option value="M">{t('clienti.form.sesso_m')}</option>

@@ -13,7 +13,7 @@ import SicurezzaSezione from '../components/sicurezza/SicurezzaSezione'
 import { ridimensionaLogo } from '../utils/logo'
 import Section from '../components/ui/Section'
 import Button from '../components/ui/Button'
-import { inputClass, inputBase, labelClass, checkboxClass, alertErrorClass } from '../components/ui/form-classes'
+import { inputClass, inputBase, labelClass, checkboxClass, alertErrorClass, selectClass, selectBase } from '../components/ui/form-classes'
 
 // ── Colori preset ─────────────────────────────────────────────────────────────
 
@@ -756,7 +756,7 @@ export default function SettingsPage(): React.JSX.Element {
               id="settings-theme"
               value={form.theme}
               onChange={handleThemeChange}
-              className={inputClass}
+              className={selectClass}
             >
               <option value="system">{t('impostazioni.tema_sistema')}</option>
               <option value="light">{t('impostazioni.tema_chiaro')}</option>
@@ -773,7 +773,7 @@ export default function SettingsPage(): React.JSX.Element {
               id="settings-language"
               value={form.language}
               onChange={handleLanguageChange}
-              className={inputClass}
+              className={selectClass}
             >
               <option value="it">{t('impostazioni.lingua_it')}</option>
               <option value="en">{t('impostazioni.lingua_en')}</option>
@@ -1474,7 +1474,7 @@ export default function SettingsPage(): React.JSX.Element {
                       id="settings-sync-polling"
                       value={syncStatus.pollingSec ?? 60}
                       onChange={(e) => { void handleSyncSetPolling(parseInt(e.target.value, 10)) }}
-                      className={`block w-48 ${inputBase}`}
+                      className={`block w-48 ${selectBase}`}
                     >
                       <option value={30}>30 {t('sync.secondi')}</option>
                       <option value={60}>60 {t('sync.secondi')}</option>

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { CertificatoRow } from '../../../../types/shared'
 import { useModalDirty } from '../ui/Modal'
 import Button from '../ui/Button'
-import { inputClass, labelClass, alertErrorClass } from '../ui/form-classes'
+import { inputClass, labelClass, alertErrorClass, selectClass } from '../ui/form-classes'
 
 interface CertificatoFormProps {
   clienteId: number
@@ -88,7 +88,7 @@ export default function CertificatoForm({
           aria-required={true}
           aria-invalid={tipoError ? true : undefined}
           aria-describedby={tipoError ? `${tipoId}-error` : undefined}
-          className={inputClass}
+          className={selectClass}
         >
           <option value="">{t('clienti.certificato.tipo_seleziona')}</option>
           <option value="non_agonistico">{t('clienti.certificato.tipo_non_agonistico')}</option>

@@ -4,7 +4,7 @@ import type { AbbonamentoClienteRow, IscrizioneClienteRow, TipoAbbonamentoRow } 
 import { useModalDirty } from '../ui/Modal'
 import { formatData } from '../../utils/formato'
 import Button from '../ui/Button'
-import { inputClass, labelClass, checkboxClass, alertErrorClass } from '../ui/form-classes'
+import { inputClass, labelClass, checkboxClass, alertErrorClass, selectClass } from '../ui/form-classes'
 
 interface AssegnaAbbonamentoFormProps {
   clienteId: number
@@ -183,7 +183,7 @@ export default function AssegnaAbbonamentoForm({
           disabled={isSubmitting}
           aria-invalid={tipoError ? true : undefined}
           aria-describedby={tipoError ? tipoErrId : undefined}
-          className={inputClass}
+          className={selectClass}
         >
           <option value="">{t('abbonamenti.form.tipo_seleziona')}</option>
           {tipiAttivi.map((tipo) => (
@@ -281,7 +281,7 @@ export default function AssegnaAbbonamentoForm({
           value={statoPagamento}
           onChange={(e) => { setStatoPagamento(e.target.value as 'da_incassare' | 'pagato'); setTouched(true) }}
           disabled={isSubmitting}
-          className={inputClass}
+          className={selectClass}
         >
           <option value="da_incassare">{t('iscrizioni.pagamento.da_incassare')}</option>
           <option value="pagato">{t('iscrizioni.pagamento.pagato')}</option>
@@ -299,7 +299,7 @@ export default function AssegnaAbbonamentoForm({
             value={metodoPagamento}
             onChange={(e) => { setMetodoPagamento(e.target.value); setTouched(true) }}
             disabled={isSubmitting}
-            className={inputClass}
+            className={selectClass}
           >
             <option value="contanti">{t('iscrizioni.metodo.contanti')}</option>
             <option value="pos">{t('iscrizioni.metodo.pos')}</option>

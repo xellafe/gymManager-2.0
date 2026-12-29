@@ -6,7 +6,7 @@ import Button from '../components/ui/Button'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
 import Spinner from '../components/ui/Spinner'
 import { formatData, formatValuta } from '../utils/formato'
-import { inputBase, inputClass, labelClass, theadClass, thClass } from '../components/ui/form-classes'
+import { inputClass, labelClass, theadClass, thClass, selectBase } from '../components/ui/form-classes'
 
 /** Apre un PDF (stringa base64) in una nuova finestra */
 function apriPdf(base64: string): void {
@@ -195,7 +195,7 @@ export default function ReceiptsPage({ initialFilter }: ReceiptsPageProps = {}):
             id="ricevute-filtro-anno"
             value={filtroAnno}
             onChange={(e) => setFiltroAnno(Number(e.target.value))}
-            className={`${inputBase} pr-10`}
+            className={selectBase}
           >
             {anni.map((a) => (
               <option key={a} value={a}>
@@ -217,7 +217,7 @@ export default function ReceiptsPage({ initialFilter }: ReceiptsPageProps = {}):
             id="ricevute-filtro-stato"
             value={filtroStato}
             onChange={(e) => setFiltroStato(e.target.value)}
-            className={`${inputBase} pr-10`}
+            className={selectBase}
           >
             <option value="">{t('ricevute.filtri.tutti_stati')}</option>
             <option value="emessa">{t('ricevute.stato.emessa')}</option>
@@ -237,7 +237,7 @@ export default function ReceiptsPage({ initialFilter }: ReceiptsPageProps = {}):
             id="ricevute-filtro-pagamento"
             value={filtroPagamento}
             onChange={(e) => setFiltroPagamento(e.target.value)}
-            className={`${inputBase} pr-10`}
+            className={selectBase}
           >
             <option value="">{t('ricevute.filtri.tutti_stati')}</option>
             <option value="pagato">{t('iscrizioni.pagamento.pagato')}</option>

@@ -13,7 +13,7 @@ import { apriPdfBase64 } from '../../utils/pdf'
 import { formatData, formatValuta } from '../../utils/formato'
 import Button from '../ui/Button'
 import Spinner from '../ui/Spinner'
-import { inputClass, labelClass, alertErrorClass, checkboxClass } from '../ui/form-classes'
+import { inputClass, labelClass, alertErrorClass, checkboxClass, selectClass } from '../ui/form-classes'
 
 interface EmittiRicevutaFormProps {
   clienteId: number
@@ -451,7 +451,7 @@ export default function EmittiRicevutaForm({
           value={metodoPagamento}
           onChange={(e) => { setMetodoPagamento(e.target.value as 'contanti' | 'pos' | 'bonifico'); setTouched(true) }}
           disabled={submitState === 'submitting'}
-          className={inputClass}
+          className={selectClass}
         >
           <option value="contanti">{t('iscrizioni.metodo.contanti')}</option>
           <option value="pos">{t('iscrizioni.metodo.pos')}</option>
@@ -469,7 +469,7 @@ export default function EmittiRicevutaForm({
           value={statoPagamento}
           onChange={(e) => { setStatoPagamento(e.target.value as 'pagato' | 'da_incassare'); setTouched(true) }}
           disabled={submitState === 'submitting'}
-          className={inputClass}
+          className={selectClass}
         >
           <option value="pagato">{t('iscrizioni.pagamento.pagato')}</option>
           <option value="da_incassare">{t('iscrizioni.pagamento.da_incassare')}</option>
