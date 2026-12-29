@@ -119,6 +119,8 @@ export function getIndicatori(
        FROM certificati_medici cm
        JOIN clienti c ON c.id = cm.cliente_id
        WHERE c.stato = 'attivo'
+         -- solo il certificato attuale (ultimo registrato), non quelli sostituiti
+         AND cm.id = (SELECT MAX(id) FROM certificati_medici WHERE cliente_id = cm.cliente_id)
          AND julianday(cm.data_scadenza) - julianday(:oggi) BETWEEN 0 AND :giorni`
     )
     .get({ oggi, giorni: giorniPreavvisoCert }) as { cnt: number }
@@ -130,6 +132,8 @@ export function getIndicatori(
        FROM certificati_medici cm
        JOIN clienti c ON c.id = cm.cliente_id
        WHERE c.stato = 'attivo'
+         -- solo il certificato attuale (ultimo registrato), non quelli sostituiti
+         AND cm.id = (SELECT MAX(id) FROM certificati_medici WHERE cliente_id = cm.cliente_id)
          AND cm.data_scadenza < :oggi`
     )
     .get({ oggi }) as { cnt: number }
@@ -231,6 +235,8 @@ export function getClientiInScadenza(
        FROM certificati_medici cm
        JOIN clienti c ON c.id = cm.cliente_id
        WHERE c.stato = 'attivo'
+         -- solo il certificato attuale (ultimo registrato), non quelli sostituiti
+         AND cm.id = (SELECT MAX(id) FROM certificati_medici WHERE cliente_id = cm.cliente_id)
          AND julianday(cm.data_scadenza) - julianday(:oggi) <= :giorni
        ORDER BY cm.data_scadenza ASC`
     )

@@ -178,6 +178,34 @@ describe('listClienti — filtro certificato in scadenza oggi (WP2: A11)', () =>
   })
 })
 
+describe('listClienti — certificato attuale = ultimo registrato', () => {
+  function inserisciCert(db: Database.Database, clienteId: number, tipo: string, scadenza: string): void {
+    db.prepare(
+      `INSERT INTO certificati_medici (cliente_id, tipo, data_scadenza) VALUES (?, ?, ?)`
+    ).run(clienteId, tipo, scadenza)
+  }
+
+  it("con la stessa scadenza mostra il tipo dell'ultimo aggiornamento", () => {
+    const db = _testDb!
+    const c = creaCliente(db, 'RSSMRA85T10H501Z')
+    inserisciCert(db, c, 'non_agonistico', '2030-01-31')
+    inserisciCert(db, c, 'agonistico', '2030-01-31')
+
+    const riga = listClienti().find((r) => r.id === c)
+    expect(riga?.cert_tipo).toBe('agonistico')
+  })
+
+  it("con una scadenza più vicina vale comunque l'ultimo aggiornamento", () => {
+    const db = _testDb!
+    const c = creaCliente(db, 'RSSMRA85T10H501Z')
+    inserisciCert(db, c, 'non_agonistico', '2031-06-30')
+    inserisciCert(db, c, 'agonistico', '2030-01-31')
+
+    const riga = listClienti().find((r) => r.id === c)
+    expect(riga).toMatchObject({ cert_tipo: 'agonistico', cert_scadenza: '2030-01-31' })
+  })
+})
+
 describe('listClienti — filtro certificato "da_gestire" (B9)', () => {
   it('include in scadenza E scaduti, esclude validi e senza certificato', () => {
     const db = _testDb!

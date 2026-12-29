@@ -245,7 +245,8 @@ export function listClienti(filters?: ClientiFilters, giorniPreavvisoCert = 30):
     FROM clienti c
     LEFT JOIN (
       SELECT cliente_id, data_scadenza, tipo,
-        ROW_NUMBER() OVER (PARTITION BY cliente_id ORDER BY data_scadenza DESC) AS rn
+        -- certificato attuale = ultimo registrato (vedi getUltimoCertificato)
+        ROW_NUMBER() OVER (PARTITION BY cliente_id ORDER BY id DESC) AS rn
       FROM certificati_medici
     ) cm ON cm.cliente_id = c.id AND cm.rn = 1
     LEFT JOIN (

@@ -27,26 +27,28 @@ export function addCertificato(data: CreateCertificatoInput): CertificatoRow {
   return created
 }
 
+/** Certificato attuale: l'ultimo registrato ("Aggiorna" sostituisce il precedente, anche a parità di scadenza). */
 export function getUltimoCertificato(clienteId: number): CertificatoRow | null {
   const db = getDatabase()
   const row = db
     .prepare(
       `SELECT * FROM certificati_medici
        WHERE cliente_id = ?
-       ORDER BY data_scadenza DESC
+       ORDER BY id DESC
        LIMIT 1`
     )
     .get(clienteId)
   return (row as CertificatoRow) ?? null
 }
 
+/** Certificati del cliente, dal più recente registrato. */
 export function listCertificati(clienteId: number): CertificatoRow[] {
   const db = getDatabase()
   const rows = db
     .prepare(
       `SELECT * FROM certificati_medici
        WHERE cliente_id = ?
-       ORDER BY data_scadenza DESC`
+       ORDER BY id DESC`
     )
     .all(clienteId)
   return rows as CertificatoRow[]

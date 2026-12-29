@@ -277,6 +277,18 @@ describe('getIndicatori: soci_attivi e da_rinnovare', () => {
     expect(result.certificati_scaduti).toBe(1)
   })
 
+  it('conta solo il certificato attuale, non quelli sostituiti da un aggiornamento', () => {
+    const db = _testDb!
+    const c1 = creaCliente(db, 'AAABBB80A01H501Z')
+
+    creaCertificato(db, c1, '2026-05-01') // vecchio, scaduto
+    creaCertificato(db, c1, '2027-05-01') // aggiornamento, valido
+
+    const result = getIndicatori('2026-06-05', 30, 30, 30, '2000-01-01', '2100-12-31')
+    expect(result.certificati_scaduti).toBe(0)
+    expect(result.certificati_in_scadenza).toBe(0)
+  })
+
   it('incassi_da_incassare somma iscrizioni e abbonamenti attivi non pagati', () => {
     const db = _testDb!
     const tipoIscId = creaTipoIscrizione(db)
