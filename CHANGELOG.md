@@ -2,6 +2,33 @@
 
 Tutte le modifiche rilevanti di GymManager 2.0. Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/); versionamento [SemVer](https://semver.org/lang/it/) (pre-1.0).
 
+## [0.1.14] — 2026-12-29
+
+### Aggiunto
+- **Scheda cliente riorganizzata**: in alto un riepilogo con iscrizione, certificato medico e pagamenti, e le azioni principali. Le azioni su iscrizione, abbonamenti e ricevute sono in un menù a fine riga. Il tutore si apre con un clic e la scheda del tutore elenca i suoi tutelati; per un minore senza tutore compare un avviso.
+- **Codici fiscali degli stranieri**: si possono registrare i clienti con codice fiscale **omocodico** (con lettere al posto di alcune cifre) e con codice **provvisorio a 11 cifre**, anche dall'import CSV.
+- **Pagamenti senza ricevuta**: nella dashboard, sotto «Incassato», un avviso indica quanto è stato pagato nel periodo senza che sia ancora stata emessa la ricevuta; «Vedi quali» apre l'elenco, e ogni nome apre la scheda del cliente.
+- **Pagina Ricevute**: filtro per stato (emesse/annullate), opzione «Tutti gli anni», scelta del cliente con suggerimenti e ricerca per numero (es. `2026-12`) o per intestatario. In alto il numero di ricevute e il totale delle emesse. Da «Vedi le ricevute» nella dashboard si apre la pagina sul periodo che si stava guardando.
+- **La finestra ricorda dimensione e posizione** tra un avvio e l'altro.
+
+### Modificato
+- **Dashboard**: in cima ciò che va gestito (certificati, iscrizioni e abbonamenti in scadenza, clienti da rinnovare, importi da incassare), poi le scadenze in ordine di urgenza, l'andamento del periodo, i clienti attivi con gli abbonamenti per tipo e i compleanni. Un clic su un cliente apre la sua scheda; un clic su un tipo di abbonamento apre l'elenco dei clienti già filtrato.
+- **«Incassato» della dashboard**: ora somma i pagamenti registrati nel periodo, anche quelli senza ricevuta, invece delle ricevute segnate pagate. Accanto c'è il totale delle ricevute emesse, per confrontarli.
+- **«Da incassare»**: comprende tutte le voci non pagate, anche quelle scadute, e si apre in un elenco di dettaglio.
+- **Ricevute nel PDF**: ragione sociale, indirizzo, CF/P.IVA e logo dell'attività restano quelli del giorno dell'emissione, anche se poi si cambiano le Impostazioni. Le ricevute annullate si stampano con la scritta «RICEVUTA ANNULLATA» e la data dell'annullamento.
+- **Emissione della ricevuta**: sono già selezionate solo le voci in corso (quelle scadute sono in un gruppo a parte); lo stato del pagamento viene proposto in base alle voci scelte; la data è obbligatoria e un avviso segnala date future o di un altro anno. Dall'elenco delle ricevute è stata tolta la colonna «Pagamento».
+- **Aspetto uniforme** in tutte le schermate: pulsanti, campi, tabelle e messaggi con lo stesso stile e il focus da tastiera sempre visibile. Gli importi da 1.000 € in su mostrano il punto delle migliaia.
+- **Form cliente**: campi nell'ordine utile al calcolo del codice fiscale; elenchi di comune e tutore usabili da tastiera.
+
+### Corretto
+- **Certificato medico**: valeva quello con la scadenza più lontana, quindi registrando un nuovo certificato con scadenza uguale o più vicina l'app continuava a mostrare il precedente. Ora vale l'ultimo registrato.
+- **«Calcola CF» in modifica di un cliente** funziona anche senza riscegliere il comune.
+- **Anno di nascita dal codice fiscale**: non cade più nel futuro (es. 1928 non diventa 2028).
+- **Date proposte per iscrizioni e abbonamenti**: in alcuni giorni risultavano spostate di un giorno.
+- **Menu a tendina**: i testi lunghi coprivano la freccia.
+- **Minore senza tutore**: all'emissione della ricevuta compare il messaggio corretto.
+- **Tema scuro**: l'icona del calendario nei campi data era quasi invisibile.
+
 ## [0.1.13] — 2026-11-02
 
 ### Aggiunto
