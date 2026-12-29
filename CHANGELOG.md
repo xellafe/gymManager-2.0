@@ -2,6 +2,18 @@
 
 Tutte le modifiche rilevanti di GymManager 2.0. Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/); versionamento [SemVer](https://semver.org/lang/it/) (pre-1.0).
 
+## [0.1.15] — 2026-12-29
+
+### Modificato
+- **Elenco clienti**: la ricerca è in cima, più grande e già pronta per scrivere; trova anche nome e cognome insieme (in qualsiasi ordine) e il numero di tessera. I filtri sono sempre visibili sotto la ricerca: quelli impostati si distinguono e «Azzera filtri» li toglie tutti. Tornando dalla scheda di un cliente, ricerca e risultati restano quelli di prima.
+- **Righe dell'elenco**: i clienti sono in ordine di cognome e nome; si apre la scheda cliccando la riga o il nome. Sotto il nome compare il codice fiscale, per distinguere gli omonimi, e i minorenni hanno l'etichetta «Minore». La colonna «Abbonamenti attivi» mostra i nomi degli abbonamenti.
+- **Stato di iscrizione e certificato nell'elenco**: chi non ha un'iscrizione attiva mostra «Scaduta il gg/mm/aaaa»; un'iscrizione vicina alla scadenza appare «In scadenza»; chi non si è mai iscritto appare «Mai iscritto». Un certificato medico mancante è segnalato come «Mancante», con un'opzione dedicata nel filtro.
+- **Elenco vuoto e conteggio**: messaggi diversi se non ci sono ancora clienti, se la ricerca non trova nessuno (con «Crea nuovo cliente» già compilato con il testo cercato) o se i filtri escludono tutti. Il conteggio dice «12 clienti su 250»; in caso di errore c'è il pulsante «Riprova».
+- **Nuova iscrizione e nuovo abbonamento**: lo stato del pagamento proposto è «Pagato».
+
+### Corretto
+- **Tema scuro**: il menu di un filtro impostato nell'elenco clienti si apriva chiaro e poco leggibile.
+
 ## [0.1.14] — 2026-12-29
 
 ### Aggiunto
