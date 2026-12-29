@@ -1,5 +1,6 @@
 import { getDatabase } from './database'
 import { isMinorenne } from '../domain/cliente'
+import type { ImpostazioniAttivitaSnapshot } from '../domain/ricevuta'
 import type {
   RicevutaRow,
   RigaRicevutaRow,
@@ -61,10 +62,15 @@ function getRighe(ricevutaId: number): RigaRicevutaRow[] {
 
 /**
  * Crea una nuova ricevuta.
- * Invariante 6: il numero progressivo è assegnato in transazione atomica,
- * snapshot intestatario copiato dal cliente, voci marchiate 'pagato' se pagato.
+ * Invariante 6: il numero progressivo è assegnato in transazione atomica.
+ * Si copiano sulla ricevuta l'intestatario e, se passati, i dati dell'attività e la dicitura
+ * effettiva, così il PDF riscaricato resta identico. Lo stato di pagamento delle voci non
+ * cambia (invariante 5: ricevuta e pagamento disaccoppiati).
  */
-export function creaRicevuta(input: CreaRicevutaInput): RicevutaConRighe {
+export function creaRicevuta(
+  input: CreaRicevutaInput,
+  attivita?: ImpostazioniAttivitaSnapshot
+): RicevutaConRighe {
   const db = getDatabase()
 
   // Legge il cliente per lo snapshot intestatario
@@ -201,7 +207,8 @@ export function creaRicevuta(input: CreaRicevutaInput): RicevutaConRighe {
           intestatario_provincia, intestatario_cap,
           tutore_nome, tutore_cognome, tutore_cf, assistito_cf,
           totale, metodo_pagamento, stato_pagamento,
-          dicitura_pie, stato
+          dicitura_pie, stato,
+          attivita_ragione_sociale, attivita_indirizzo, attivita_cf_piva, attivita_logo
         ) VALUES (
           @numero, @anno, @data_emissione, @cliente_id,
           @intestatario_nome, @intestatario_cognome, @intestatario_cf,
@@ -209,7 +216,8 @@ export function creaRicevuta(input: CreaRicevutaInput): RicevutaConRighe {
           @intestatario_provincia, @intestatario_cap,
           @tutore_nome, @tutore_cognome, @tutore_cf, @assistito_cf,
           @totale, @metodo_pagamento, @stato_pagamento,
-          @dicitura_pie, 'emessa'
+          @dicitura_pie, 'emessa',
+          @attivita_ragione_sociale, @attivita_indirizzo, @attivita_cf_piva, @attivita_logo
         )`
       )
       .run({
@@ -232,12 +240,17 @@ export function creaRicevuta(input: CreaRicevutaInput): RicevutaConRighe {
         totale,
         metodo_pagamento: input.metodo_pagamento,
         stato_pagamento: input.stato_pagamento,
-        dicitura_pie: input.dictPie ?? null
+        // Dicitura effettiva al momento dell'emissione: quella scelta, altrimenti la predefinita
+        dicitura_pie: input.dictPie ?? (attivita?.dicitura_pie_default || null),
+        attivita_ragione_sociale: attivita?.ragione_sociale ?? null,
+        attivita_indirizzo: attivita?.indirizzo ?? null,
+        attivita_cf_piva: attivita?.codice_fiscale_piva ?? null,
+        attivita_logo: attivita?.logo_base64 ?? null
       })
 
     ricevutaId = info.lastInsertRowid as number
 
-    // Inserisce le righe e aggiorna lo stato_pagamento delle voci collegate
+    // Inserisce le righe (lo stato di pagamento delle voci non si tocca: invariante 5)
     const insertRiga = db.prepare(
       `INSERT INTO righe_ricevuta (
         ricevuta_id, tipo, riferimento_id,
@@ -326,8 +339,9 @@ export function listRicevute(filters?: RicevutaFilters): RicevutaRow[] {
 
 /**
  * Annulla una ricevuta.
- * Invariante 5: imposta stato='annullata', ripristina voci a 'da_incassare',
- * non elimina nulla, il numero rimane invariato.
+ * Invariante 5: imposta stato='annullata', non elimina nulla, il numero rimane invariato.
+ * Le voci coperte tornano fatturabili (getVociPagabili considera solo le ricevute emesse);
+ * il loro stato di pagamento non cambia.
  */
 export function annullaRicevuta(id: number): RicevutaRow {
   const db = getDatabase()
@@ -345,7 +359,7 @@ export function annullaRicevuta(id: number): RicevutaRow {
   const esegui = db.transaction(() => {
     db.prepare(
       `UPDATE ricevute
-       SET stato = 'annullata', data_annullamento = datetime('now')
+       SET stato = 'annullata', data_annullamento = datetime('now', 'localtime')
        WHERE id = ?`
     ).run(id)
   })
@@ -353,6 +367,31 @@ export function annullaRicevuta(id: number): RicevutaRow {
   esegui()
 
   return db.prepare('SELECT * FROM ricevute WHERE id = ?').get(id) as RicevutaRow
+}
+
+/**
+ * Copia i dati dell'attività su una ricevuta che non li ha ancora (emessa prima della
+ * migrazione 009). Tocca solo colonne NULL: una volta salvati, i dati non cambiano più.
+ */
+export function salvaDatiAttivitaSeMancanti(id: number, attivita: ImpostazioniAttivitaSnapshot): void {
+  const db = getDatabase()
+  db.prepare(
+    `UPDATE ricevute
+     SET attivita_ragione_sociale = @ragione_sociale,
+         attivita_indirizzo = @indirizzo,
+         attivita_cf_piva = @cf_piva,
+         attivita_logo = @logo,
+         -- prima la dicitura NULL voleva dire "usa la predefinita": la si fissa ora
+         dicitura_pie = COALESCE(dicitura_pie, @dicitura)
+     WHERE id = @id AND attivita_ragione_sociale IS NULL`
+  ).run({
+    id,
+    ragione_sociale: attivita.ragione_sociale,
+    indirizzo: attivita.indirizzo,
+    cf_piva: attivita.codice_fiscale_piva,
+    logo: attivita.logo_base64 ?? null,
+    dicitura: attivita.dicitura_pie_default || null
+  })
 }
 
 /**
@@ -431,8 +470,13 @@ export function getVociPagabili(clienteId: number): VocePagabile[] {
 export function setStatoPagamentoIscrizione(id: number, stato: 'pagato' | 'da_incassare'): void {
   const db = getDatabase()
   db.prepare(
-    `UPDATE iscrizioni_cliente SET stato_pagamento = ?, data_modifica = datetime('now') WHERE id = ?`
-  ).run(stato, id)
+    `UPDATE iscrizioni_cliente
+     SET stato_pagamento = @stato,
+         -- La data resta quella del primo pagamento; torna nulla se la voce torna da incassare
+         data_pagamento = CASE WHEN @stato = 'pagato' THEN COALESCE(data_pagamento, date('now', 'localtime')) END,
+         data_modifica = datetime('now')
+     WHERE id = @id`
+  ).run({ stato, id })
 }
 
 /**
@@ -441,6 +485,11 @@ export function setStatoPagamentoIscrizione(id: number, stato: 'pagato' | 'da_in
 export function setStatoPagamentoAbbonamento(id: number, stato: 'pagato' | 'da_incassare'): void {
   const db = getDatabase()
   db.prepare(
-    `UPDATE abbonamenti_cliente SET stato_pagamento = ?, data_modifica = datetime('now') WHERE id = ?`
-  ).run(stato, id)
+    `UPDATE abbonamenti_cliente
+     SET stato_pagamento = @stato,
+         -- La data resta quella del primo pagamento; torna nulla se la voce torna da incassare
+         data_pagamento = CASE WHEN @stato = 'pagato' THEN COALESCE(data_pagamento, date('now', 'localtime')) END,
+         data_modifica = datetime('now')
+     WHERE id = @id`
+  ).run({ stato, id })
 }

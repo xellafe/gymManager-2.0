@@ -53,12 +53,12 @@ export async function generaPDFInElectron(html: string): Promise<Buffer> {
     // Guardia: oltre il limite, loadURL fallirebbe in modo opaco. Diamo un errore
     // chiaro e attribuibile (quasi sempre = logo troppo grande).
     if (dataUrl.length > PDF_DATA_URL_MAX_CHARS) {
-      throw new Error(
-        `Documento troppo grande per la generazione del PDF (${dataUrl.length} caratteri, ` +
-          `limite ${PDF_DATA_URL_MAX_CHARS}). Causa probabile: logo troppo grande. ` +
-          `Carica un logo più leggero (consigliato fino a ${LOGO_MAX_WIDTH_PX}×${LOGO_MAX_HEIGHT_PX} px).`
+      // Codice stabile per l'interfaccia (messaggio dedicato), dettagli nel log
+      log.error(
+        `[pdf] Documento troppo grande (${dataUrl.length} caratteri, limite ${PDF_DATA_URL_MAX_CHARS}). ` +
+          `Causa probabile: logo troppo grande (consigliato fino a ${LOGO_MAX_WIDTH_PX}×${LOGO_MAX_HEIGHT_PX} px).`
       )
-    }
+      throw new Error('PDF_TROPPO_GRANDE')    }
 
     await win.loadURL(dataUrl)
 

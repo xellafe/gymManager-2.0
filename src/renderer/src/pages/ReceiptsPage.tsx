@@ -4,53 +4,55 @@ import type { ClienteRow, RicevutaRow } from '../../../types/shared'
 import Badge from '../components/ui/Badge'
 import Button from '../components/ui/Button'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
+import MenuAzioni from '../components/ui/MenuAzioni'
+import Section from '../components/ui/Section'
 import Spinner from '../components/ui/Spinner'
+import CampoRicerca from '../components/ui/CampoRicerca'
 import { formatData, formatValuta } from '../utils/formato'
-import { inputClass, labelClass, theadClass, thClass, selectBase } from '../components/ui/form-classes'
+import { apriPdfBase64, scaricaPdfBase64 } from '../utils/pdf'
+import { codiceErrore } from '../utils/errori'
+import { numeroRicevuta, parametriAnnullamento } from '../utils/ricevute'
+import { formatNomeCliente } from '../utils/dominio'
+import { inputClass, labelClass, theadClass, thClass, selectBase, alertErrorClass } from '../components/ui/form-classes'
 
-/** Apre un PDF (stringa base64) in una nuova finestra */
-function apriPdf(base64: string): void {
-  const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
-  const blob = new Blob([bytes], { type: 'application/pdf' })
-  const url = URL.createObjectURL(blob)
-  window.open(url, '_blank')
-}
-
-/** Scarica un PDF (stringa base64) come file */
-function scaricaPdf(base64: string, numero: number, anno: number): void {
-  const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
-  const blob = new Blob([bytes], { type: 'application/pdf' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = `ricevuta-${anno}-${numero}.pdf`
-  a.click()
-  URL.revokeObjectURL(url)
+/** Periodo di emissione da mostrare (arriva dalla dashboard, "Vedi le ricevute"). */
+export interface ReceiptsFilter {
+  dal: string
+  al: string
 }
 
 interface ReceiptsPageProps {
-  initialFilter?: { stato_pagamento?: 'pagato' | 'da_incassare' }
+  initialFilter?: ReceiptsFilter
+}
+
+type FiltroAnno = number | 'tutti'
+
+/** La ricevuta corrisponde a quanto cercato? Numero esatto ("12" o "2026-12") o intestatario. */
+function corrispondeRicerca(r: RicevutaRow, ricerca: string): boolean {
+  const q = ricerca.trim().toLowerCase()
+  if (!q) return true
+  if (/^\d+$/.test(q)) return r.numero === Number(q)
+  const numeroCompleto = /^(\d{4})\s*[-/]\s*(\d+)$/.exec(q)
+  if (numeroCompleto) return r.anno === Number(numeroCompleto[1]) && r.numero === Number(numeroCompleto[2])
+  const cognomeNome = `${r.intestatario_cognome} ${r.intestatario_nome}`.toLowerCase()
+  const nomeCognome = `${r.intestatario_nome} ${r.intestatario_cognome}`.toLowerCase()
+  return cognomeNome.includes(q) || nomeCognome.includes(q)
 }
 
 export default function ReceiptsPage({ initialFilter }: ReceiptsPageProps = {}): React.JSX.Element {
   const { t } = useTranslation()
+  const annoCorrente = new Date().getFullYear()
 
-  const [ricevute, setRicevute] = useState<RicevutaRow[]>([])
+  const [ricevute, setRicevute] = useState<RicevutaRow[] | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
 
   // Filtri
-  const annoCorrente = new Date().getFullYear()
   const [anni, setAnni] = useState<number[]>([annoCorrente])
-  const [filtroAnno, setFiltroAnno] = useState<number>(annoCorrente)
-  const [filtroStato, setFiltroStato] = useState<string>('')
-  const [filtroPagamento, setFiltroPagamento] = useState<string>(
-    initialFilter?.stato_pagamento === 'da_incassare' ? 'da_incassare' : '',
-  )
+  const [filtroAnno, setFiltroAnno] = useState<FiltroAnno>(initialFilter ? 'tutti' : annoCorrente)
+  const [filtroStato, setFiltroStato] = useState<'' | 'emessa' | 'annullata'>('')
   const [filtroSearch, setFiltroSearch] = useState('')
-
-  // Filtro cliente
-  const [filtroClienteId, setFiltroClienteId] = useState<number | null>(null)
+  const [periodo, setPeriodo] = useState<ReceiptsFilter | null>(initialFilter ?? null)
   const [clienteSelezionato, setClienteSelezionato] = useState<ClienteRow | null>(null)
   const [clienteQuery, setClienteQuery] = useState('')
   const [clienteRisultati, setClienteRisultati] = useState<ClienteRow[]>([])
@@ -58,28 +60,25 @@ export default function ReceiptsPage({ initialFilter }: ReceiptsPageProps = {}):
   // Annullamento
   const [annullaTarget, setAnnullaTarget] = useState<RicevutaRow | null>(null)
   const [isAnnullando, setIsAnnullando] = useState(false)
+  const [annullaErrore, setAnnullaErrore] = useState<string | null>(null)
 
   // PDF
   const [pdfLoading, setPdfLoading] = useState<number | null>(null)
-  const [pdfError, setPdfError] = useState<number | null>(null)
+  const [pdfErrore, setPdfErrore] = useState<string | null>(null)
 
-  // Carica gli anni con ricevute effettive dal DB
+  // Anni con ricevute; se l'anno corrente non ne ha, si parte dal più recente
   useEffect(() => {
-    window.api.ricevute.anni()
-      .then(result => {
+    window.api.ricevute
+      .anni()
+      .then((result) => {
         const list = result.length > 0 ? result : [annoCorrente]
         setAnni(list)
-        // Se l'anno corrente non è in lista, seleziona il più recente disponibile
-        if (!list.includes(filtroAnno)) {
-          setFiltroAnno(list[0])
-        }
+        setFiltroAnno((prev) => (prev !== 'tutti' && !list.includes(prev) ? list[0] : prev))
       })
-      .catch(() => {
-        setAnni([annoCorrente])
-      })
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+      .catch(() => setAnni([annoCorrente]))
+  }, [annoCorrente])
 
+  // Suggerimenti cliente (clienti attivi: quelli anonimizzati si trovano con la ricerca per intestatario)
   useEffect(() => {
     if (clienteQuery.trim().length < 2) {
       setClienteRisultati([])
@@ -87,7 +86,7 @@ export default function ReceiptsPage({ initialFilter }: ReceiptsPageProps = {}):
     }
     void window.api.clienti
       .list({ search: clienteQuery.trim(), stato: 'attivo' })
-      .then((risultati) => setClienteRisultati(risultati))
+      .then(setClienteRisultati)
       .catch(() => setClienteRisultati([]))
   }, [clienteQuery])
 
@@ -96,9 +95,9 @@ export default function ReceiptsPage({ initialFilter }: ReceiptsPageProps = {}):
     setLoadError(false)
     try {
       const data = await window.api.ricevute.list({
-        anno: filtroAnno,
+        anno: filtroAnno === 'tutti' ? undefined : filtroAnno,
         stato: filtroStato || undefined,
-        clienteId: filtroClienteId ?? undefined,
+        clienteId: clienteSelezionato?.id,
       })
       setRicevute(data)
     } catch {
@@ -106,97 +105,204 @@ export default function ReceiptsPage({ initialFilter }: ReceiptsPageProps = {}):
     } finally {
       setIsLoading(false)
     }
-  }, [filtroAnno, filtroStato, filtroClienteId])
+  }, [filtroAnno, filtroStato, clienteSelezionato])
 
   useEffect(() => {
     void loadRicevute()
   }, [loadRicevute])
 
-  // Filtra localmente per ricerca e stato pagamento
-  const ricevuteFiltrate = ricevute.filter((r) => {
-    if (filtroPagamento && r.stato_pagamento !== filtroPagamento) return false
-    if (!filtroSearch.trim()) return true
-    const q = filtroSearch.toLowerCase()
-    const nomeCliente = `${r.intestatario_cognome} ${r.intestatario_nome}`.toLowerCase()
-    return (
-      String(r.numero).includes(q) ||
-      nomeCliente.includes(q) ||
-      `${r.anno}-${r.numero}`.toLowerCase().includes(q)
-    )
-  })
+  const ricevuteFiltrate = (ricevute ?? []).filter(
+    (r) =>
+      corrispondeRicerca(r, filtroSearch) &&
+      (!periodo || (r.data_emissione >= periodo.dal && r.data_emissione <= periodo.al)),
+  )
+  const totaleEmesse = ricevuteFiltrate
+    .filter((r) => r.stato === 'emessa')
+    .reduce((acc, r) => acc + r.totale, 0)
 
-  async function handleVisualizzaPdf(ricevuta: RicevutaRow): Promise<void> {
+  // Filtri che restringono l'elenco oltre l'anno: decidono quale stato vuoto mostrare
+  const filtriRestrittivi =
+    filtroStato !== '' || filtroSearch.trim() !== '' || periodo !== null || clienteSelezionato !== null
+  const filtriAttivi = filtriRestrittivi || filtroAnno !== (anni[0] ?? annoCorrente)
+
+  function azzeraFiltri(): void {
+    setFiltroAnno(anni[0] ?? annoCorrente)
+    setFiltroStato('')
+    setFiltroSearch('')
+    setPeriodo(null)
+    setClienteSelezionato(null)
+    setClienteQuery('')
+  }
+
+  function selezionaCliente(c: ClienteRow): void {
+    setClienteSelezionato(c)
+    setClienteQuery('')
+    setClienteRisultati([])
+    // Per un cliente servono tutte le sue ricevute, non solo quelle di un anno
+    setFiltroAnno('tutti')
+  }
+
+  async function conPdf(ricevuta: RicevutaRow, azione: (base64: string) => void): Promise<void> {
     setPdfLoading(ricevuta.id)
-    setPdfError(null)
+    setPdfErrore(null)
     try {
-      const base64 = await window.api.pdf.genera({ ricevutaId: ricevuta.id })
-      apriPdf(base64)
-    } catch {
-      setPdfError(ricevuta.id)
+      azione(await window.api.pdf.genera({ ricevutaId: ricevuta.id }))
+    } catch (err) {
+      const messaggio =
+        codiceErrore(err) === 'PDF_TROPPO_GRANDE' ? t('ricevute.errori.PDF_TROPPO_GRANDE') : t('ricevute.errore_pdf')
+      setPdfErrore(`${numeroRicevuta(ricevuta)}: ${messaggio}`)
     } finally {
       setPdfLoading(null)
     }
   }
 
-  async function handleScaricaPdf(ricevuta: RicevutaRow): Promise<void> {
-    setPdfLoading(ricevuta.id)
-    setPdfError(null)
-    try {
-      const base64 = await window.api.pdf.genera({ ricevutaId: ricevuta.id })
-      scaricaPdf(base64, ricevuta.numero, ricevuta.anno)
-    } catch {
-      setPdfError(ricevuta.id)
-    } finally {
-      setPdfLoading(null)
-    }
+  function chiudiAnnulla(): void {
+    setAnnullaTarget(null)
+    setAnnullaErrore(null)
   }
 
   async function handleAnnulla(): Promise<void> {
     if (!annullaTarget) return
     setIsAnnullando(true)
+    setAnnullaErrore(null)
     try {
-      const aggiornata = await window.api.ricevute.annulla(annullaTarget.id)
-      setRicevute((prev) => prev.map((r) => (r.id === aggiornata.id ? aggiornata : r)))
-      setAnnullaTarget(null)
-    } catch {
-      // L'errore verrà gestito visivamente rimandando l'utente al reload
+      await window.api.ricevute.annulla(annullaTarget.id)
+      chiudiAnnulla()
+      // Si ricarica: con il filtro "Emesse" la ricevuta appena annullata deve sparire
+      await loadRicevute()
+    } catch (err) {
+      setAnnullaErrore(
+        codiceErrore(err) === 'RICEVUTA_GIA_ANNULLATA'
+          ? t('ricevute.annulla_dialog.gia_annullata')
+          : t('ricevute.annulla_dialog.errore'),
+      )
     } finally {
       setIsAnnullando(false)
     }
   }
 
-  function selezionaCliente(c: ClienteRow): void {
-    setFiltroClienteId(c.id)
-    setClienteSelezionato(c)
-    setClienteQuery('')
-    setClienteRisultati([])
-  }
+  // ── Rendering ─────────────────────────────────────────────────────────────
 
-  function rimuoviCliente(): void {
-    setFiltroClienteId(null)
-    setClienteSelezionato(null)
-    setClienteQuery('')
-    setClienteRisultati([])
+  function contenutoElenco(): React.ReactNode {
+    if (ricevute === null) {
+      return loadError ? null : <Spinner className="justify-center py-16" size="md" />
+    }
+    if (ricevuteFiltrate.length === 0) {
+      return (
+        <div className="px-5 py-12 text-center space-y-2" data-testid="ricevute-vuoto">
+          {filtriRestrittivi ? (
+            <>
+              <p className="text-sm text-gray-700 dark:text-gray-200">{t('ricevute.vuoto_filtri')}</p>
+              <Button variant="secondary" size="sm" onClick={azzeraFiltri}>
+                {t('ricevute.azzera_filtri')}
+              </Button>
+            </>
+          ) : (
+            <>
+              <p className="text-sm font-medium text-gray-800 dark:text-gray-100">
+                {filtroAnno === 'tutti' ? t('ricevute.vuoto_tutte') : t('ricevute.vuoto_anno', { anno: filtroAnno })}
+              </p>
+              <p className="text-sm text-gray-600 dark:text-gray-300">{t('ricevute.vuoto_guida')}</p>
+            </>
+          )}
+        </div>
+      )
+    }
+    return (
+      <div className={`overflow-x-auto transition-opacity ${isLoading ? 'opacity-60' : ''}`} aria-busy={isLoading}>
+        <table className="w-full min-w-[760px] text-sm">
+          <caption className="sr-only">{t('common.tabella_ricevute')}</caption>
+          <thead className={theadClass}>
+            <tr>
+              <th scope="col" className={`${thClass} pl-5`}>{t('ricevute.colonne.numero')}</th>
+              <th scope="col" className={thClass}>{t('ricevute.colonne.data')}</th>
+              <th scope="col" className={thClass}>{t('ricevute.colonne.cliente')}</th>
+              <th scope="col" className={`${thClass} text-right`}>{t('ricevute.colonne.importo')}</th>
+              <th scope="col" className={thClass}>{t('ricevute.colonne.metodo')}</th>
+              <th scope="col" className={thClass}>{t('ricevute.colonne.stato')}</th>
+              <th scope="col" className={`${thClass} pr-5 text-right`}>
+                <span className="sr-only">{t('common.actions')}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+            {ricevuteFiltrate.map((r) => {
+              const annullata = r.stato === 'annullata'
+              const numero = numeroRicevuta(r)
+              return (
+                <tr key={r.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/40 transition-colors">
+                  <td className="pl-5 pr-4 py-3 tabular-nums font-medium text-gray-900 dark:text-gray-100">{numero}</td>
+                  <td className="px-4 py-3 tabular-nums text-gray-700 dark:text-gray-200">{formatData(r.data_emissione)}</td>
+                  <td className="px-4 py-3 text-gray-900 dark:text-gray-100">{formatNomeCliente({ nome: r.intestatario_nome, cognome: r.intestatario_cognome })}</td>
+                  <td
+                    className={[
+                      'px-4 py-3 text-right tabular-nums font-medium whitespace-nowrap',
+                      annullata ? 'line-through text-gray-500 dark:text-gray-400' : 'text-gray-900 dark:text-gray-100',
+                    ].join(' ')}
+                  >
+                    {formatValuta(r.totale)}
+                  </td>
+                  <td className="px-4 py-3 text-gray-700 dark:text-gray-200">
+                    {t(`iscrizioni.metodo.${r.metodo_pagamento}`, { defaultValue: r.metodo_pagamento })}
+                  </td>
+                  <td className="px-4 py-3">
+                    {annullata ? (
+                      <Badge variant="danger">
+                        {r.data_annullamento
+                          ? t('ricevute.stato.annullata_il', { data: formatData(r.data_annullamento.slice(0, 10)) })
+                          : t('ricevute.stato.annullata')}
+                      </Badge>
+                    ) : (
+                      <Badge variant="neutral">{t('ricevute.stato.emessa')}</Badge>
+                    )}
+                  </td>
+                  <td className="pl-4 pr-5 py-2 text-right">
+                    {pdfLoading === r.id ? (
+                      <Spinner label={null} className="justify-end" />
+                    ) : (
+                      <MenuAzioni
+                        etichetta={t('ricevute.azioni_per', { numero })}
+                        data-testid="btn-azioni-ricevuta-elenco"
+                        voci={[
+                          {
+                            label: `${t('ricevute.azioni.visualizza')} ${t('common.apre_nuova_finestra')}`,
+                            onClick: () => void conPdf(r, apriPdfBase64),
+                          },
+                          {
+                            label: t('ricevute.azioni.scarica'),
+                            onClick: () => void conPdf(r, (b) => scaricaPdfBase64(b, `ricevuta-${numero}.pdf`)),
+                          },
+                          ...(annullata
+                            ? []
+                            : [{ label: t('ricevute.azioni.annulla'), onClick: () => setAnnullaTarget(r), pericolosa: true }]),
+                        ]}
+                      />
+                    )}
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+    )
   }
 
   return (
     <div className="space-y-6">
-      {/* Barra filtri */}
+      {/* Filtri */}
       <div className="flex flex-wrap gap-3 items-end">
-        {/* Filtro anno */}
         <div>
-          <label
-            htmlFor="ricevute-filtro-anno"
-            className={labelClass}
-          >
+          <label htmlFor="ricevute-filtro-anno" className={labelClass}>
             {t('ricevute.filtri.anno')}
           </label>
           <select
             id="ricevute-filtro-anno"
-            value={filtroAnno}
-            onChange={(e) => setFiltroAnno(Number(e.target.value))}
+            value={String(filtroAnno)}
+            onChange={(e) => setFiltroAnno(e.target.value === 'tutti' ? 'tutti' : Number(e.target.value))}
             className={selectBase}
           >
+            <option value="tutti">{t('ricevute.filtri.tutti_anni')}</option>
             {anni.map((a) => (
               <option key={a} value={a}>
                 {a}
@@ -205,104 +311,63 @@ export default function ReceiptsPage({ initialFilter }: ReceiptsPageProps = {}):
           </select>
         </div>
 
-        {/* Filtro stato */}
         <div>
-          <label
-            htmlFor="ricevute-filtro-stato"
-            className={labelClass}
-          >
+          <label htmlFor="ricevute-filtro-stato" className={labelClass}>
             {t('ricevute.filtri.stato')}
           </label>
           <select
             id="ricevute-filtro-stato"
             value={filtroStato}
-            onChange={(e) => setFiltroStato(e.target.value)}
+            onChange={(e) => setFiltroStato(e.target.value as '' | 'emessa' | 'annullata')}
             className={selectBase}
           >
-            <option value="">{t('ricevute.filtri.tutti_stati')}</option>
-            <option value="emessa">{t('ricevute.stato.emessa')}</option>
-            <option value="annullata">{t('ricevute.stato.annullata')}</option>
+            <option value="">{t('ricevute.filtri.stato_tutte')}</option>
+            <option value="emessa">{t('ricevute.filtri.stato_emesse')}</option>
+            <option value="annullata">{t('ricevute.filtri.stato_annullate')}</option>
           </select>
         </div>
 
-        {/* Filtro stato pagamento */}
-        <div>
-          <label
-            htmlFor="ricevute-filtro-pagamento"
-            className={labelClass}
-          >
-            {t('ricevute.filtri.stato_pagamento')}
-          </label>
-          <select
-            id="ricevute-filtro-pagamento"
-            value={filtroPagamento}
-            onChange={(e) => setFiltroPagamento(e.target.value)}
-            className={selectBase}
-          >
-            <option value="">{t('ricevute.filtri.tutti_stati')}</option>
-            <option value="pagato">{t('iscrizioni.pagamento.pagato')}</option>
-            <option value="da_incassare">{t('iscrizioni.pagamento.da_incassare')}</option>
-          </select>
-        </div>
-
-        {/* Filtro cliente */}
-        <div className="relative min-w-[200px]">
-          <label
-            htmlFor="ricevute-filtro-cliente"
-            className={labelClass}
-          >
-            {t('ricevute.filtri.cliente')}
-          </label>
+        <div className="w-60">
           {clienteSelezionato ? (
-            <div className="flex items-center justify-between gap-2 px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100">
-              <span className="truncate">
-                {clienteSelezionato.cognome} {clienteSelezionato.nome}
-              </span>
-              <button
-                type="button"
-                onClick={rimuoviCliente}
-                aria-label={t('ricevute.filtri.cliente_rimuovi')}
-                className="shrink-0 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded"
-              >
-                ✕
-              </button>
-            </div>
-          ) : (
             <>
-              <input
-                id="ricevute-filtro-cliente"
-                type="search"
-                value={clienteQuery}
-                onChange={(e) => setClienteQuery(e.target.value)}
-                placeholder={t('ricevute.filtri.cliente_cerca')}
-                className={inputClass}
-              />
-              {clienteRisultati.length > 0 && (
-                <ul className="absolute z-10 mt-1 w-full max-h-48 overflow-auto rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-lg">
-                  {clienteRisultati.map((c) => (
-                    <li key={c.id}>
-                      <button
-                        type="button"
-                        onClick={() => selezionaCliente(c)}
-                        className="w-full text-left px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 focus-visible:outline-none focus-visible:bg-gray-50 dark:focus-visible:bg-gray-700"
-                      >
-                        {c.cognome} {c.nome}
-                        {c.codice_fiscale ? ` · ${c.codice_fiscale}` : ''}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <span className={labelClass}>{t('ricevute.filtri.cliente')}</span>
+              <div className="flex items-center justify-between gap-2 pl-3 pr-1 py-1 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100">
+                <span className="truncate">{formatNomeCliente(clienteSelezionato)}</span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setClienteSelezionato(null)}
+                  aria-label={t('ricevute.filtri.cliente_rimuovi')}
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </Button>
+              </div>
             </>
+          ) : (
+            <CampoRicerca<ClienteRow>
+              id="ricevute-filtro-cliente"
+              label={t('ricevute.filtri.cliente')}
+              value={clienteQuery}
+              onChange={setClienteQuery}
+              placeholder={t('ricevute.filtri.cliente_cerca')}
+              risultati={clienteRisultati}
+              chiave={(c) => String(c.id)}
+              renderRisultato={(c) => (
+                <>
+                  {formatNomeCliente(c)}
+                  {c.codice_fiscale ? <span className="text-gray-600 dark:text-gray-300"> · {c.codice_fiscale}</span> : null}
+                </>
+              )}
+              onSeleziona={selezionaCliente}
+              messaggioVuoto={clienteQuery.trim().length >= 2 ? t('ricevute.filtri.cliente_nessuno') : null}
+            />
           )}
         </div>
 
-        {/* Ricerca */}
-        <div className="flex-1 min-w-[200px]">
-          <label
-            htmlFor="ricevute-search"
-            className={labelClass}
-          >
+        <div className="flex-1 min-w-[220px]">
+          <label htmlFor="ricevute-search" className={labelClass}>
             {t('ricevute.filtri.cerca')}
           </label>
           <input
@@ -310,190 +375,71 @@ export default function ReceiptsPage({ initialFilter }: ReceiptsPageProps = {}):
             type="search"
             value={filtroSearch}
             onChange={(e) => setFiltroSearch(e.target.value)}
-            placeholder={t('ricevute.filtri.cerca')}
+            placeholder={t('ricevute.filtri.cerca_placeholder')}
             className={inputClass}
           />
         </div>
+
+        {filtriAttivi && (
+          <Button variant="ghost" onClick={azzeraFiltri}>
+            {t('ricevute.azzera_filtri')}
+          </Button>
+        )}
       </div>
 
-      {/* Stati loading / error / empty */}
-      {isLoading ? (
-        <div className="flex items-center justify-center py-20">
-          <Spinner size="lg" />
-        </div>
-      ) : loadError ? (
-        <div className="flex flex-col items-center justify-center py-20 gap-4">
-          <p className="text-sm text-red-600 dark:text-red-400">{t('ricevute.errore_caricamento')}</p>
-          <Button variant="ghost" onClick={() => void loadRicevute()}>
-            {t('common.riprova')}
+      {periodo && (
+        <div className="flex items-center gap-2">
+          <Badge variant="info" className="text-sm">
+            {t('ricevute.filtri.periodo', { dal: formatData(periodo.dal), al: formatData(periodo.al) })}
+          </Badge>
+          <Button variant="ghost" size="sm" onClick={() => setPeriodo(null)}>
+            {t('ricevute.filtri.periodo_rimuovi')}
           </Button>
-        </div>
-      ) : ricevuteFiltrate.length === 0 ? (
-        <div className="flex items-center justify-center py-20">
-          <p className="text-sm text-gray-500 dark:text-gray-400">{t('ricevute.nessuna')}</p>
-        </div>
-      ) : (
-        <div className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 overflow-x-auto">
-          <table className="w-full min-w-[820px] text-sm">
-            <caption className="sr-only">{t('common.tabella_ricevute')}</caption>
-            <thead className={theadClass}>
-              <tr>
-                <th scope="col" className={thClass}>
-                  {t('ricevute.colonne.numero')}
-                </th>
-                <th scope="col" className={thClass}>
-                  {t('ricevute.colonne.data')}
-                </th>
-                <th scope="col" className={thClass}>
-                  {t('ricevute.colonne.cliente')}
-                </th>
-                <th scope="col" className={`${thClass} text-right`}>
-                  {t('ricevute.colonne.importo')}
-                </th>
-                <th scope="col" className={thClass}>
-                  {t('ricevute.colonne.metodo')}
-                </th>
-                <th scope="col" className={thClass}>
-                  {t('ricevute.colonne.stato_pagamento')}
-                </th>
-                <th scope="col" className={thClass}>
-                  {t('ricevute.colonne.stato')}
-                </th>
-                <th scope="col" className={`${thClass} text-right`}>
-                  {t('common.actions')}
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-              {ricevuteFiltrate.map((r) => {
-                const annullata = r.stato === 'annullata'
-                return (
-                  <tr
-                    key={r.id}
-                    className="bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800/40 transition-colors"
-                  >
-                    {/* Numero */}
-                    <td className="px-4 py-3 tabular-nums font-medium text-gray-700 dark:text-gray-300">
-                      {r.anno}-{r.numero}
-                    </td>
-
-                    {/* Data */}
-                    <td className="px-4 py-3 tabular-nums text-gray-700 dark:text-gray-300">
-                      {formatData(r.data_emissione)}
-                    </td>
-
-                    {/* Cliente */}
-                    <td className="px-4 py-3 text-gray-900 dark:text-gray-100">
-                      {r.intestatario_cognome} {r.intestatario_nome}
-                    </td>
-
-                    {/* Importo */}
-                    <td
-                      className={[
-                        'px-4 py-3 text-right tabular-nums font-medium',
-                        annullata ? 'line-through text-gray-500 dark:text-gray-400' : 'text-gray-900 dark:text-gray-100',
-                      ].join(' ')}
-                    >
-                      {formatValuta(r.totale)}
-                    </td>
-
-                    {/* Metodo */}
-                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
-                      {t(`iscrizioni.metodo.${r.metodo_pagamento}`, { defaultValue: r.metodo_pagamento })}
-                    </td>
-
-                    {/* Stato pagamento */}
-                    <td className="px-4 py-3">
-                      <Badge variant={r.stato_pagamento === 'pagato' ? 'success' : 'warning'}>
-                        {t(`iscrizioni.pagamento.${r.stato_pagamento}`)}
-                      </Badge>
-                    </td>
-
-                    {/* Stato ricevuta */}
-                    <td className="px-4 py-3">
-                      <Badge variant={r.stato === 'emessa' ? 'neutral' : 'danger'}>
-                        {t(`ricevute.stato.${r.stato}`)}
-                      </Badge>
-                    </td>
-
-                    {/* Azioni */}
-                    <td className="px-4 py-3">
-                      <div className="flex items-center justify-end gap-1.5">
-                        {/* Errore PDF */}
-                        {pdfError === r.id && (
-                          <span className="text-xs text-red-500 dark:text-red-400 mr-1">
-                            {t('ricevute.errore_pdf')}
-                          </span>
-                        )}
-
-                        {/* Visualizza PDF */}
-                        <button
-                          type="button"
-                          onClick={() => void handleVisualizzaPdf(r)}
-                          disabled={pdfLoading === r.id}
-                          title={t('ricevute.azioni.visualizza')}
-                          className="p-1.5 rounded-md text-gray-500 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-                          aria-label={`${t('ricevute.azioni.visualizza')} ${t('common.apre_nuova_finestra')}`}
-                        >
-                          {pdfLoading === r.id ? (
-                            <div className="w-4 h-4 rounded-full border-2 border-gray-300 border-t-primary-600 animate-spin" />
-                          ) : (
-                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                            </svg>
-                          )}
-                        </button>
-
-                        {/* Scarica PDF */}
-                        <button
-                          type="button"
-                          onClick={() => void handleScaricaPdf(r)}
-                          disabled={pdfLoading === r.id}
-                          title={t('ricevute.azioni.scarica')}
-                          className="p-1.5 rounded-md text-gray-500 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-                          aria-label={t('ricevute.azioni.scarica')}
-                        >
-                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-                          </svg>
-                        </button>
-
-                        {/* Annulla — solo se emessa */}
-                        {r.stato === 'emessa' && (
-                          <button
-                            type="button"
-                            onClick={() => setAnnullaTarget(r)}
-                            title={t('ricevute.azioni.annulla')}
-                            className="p-1.5 rounded-md text-gray-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-                            aria-label={t('ricevute.azioni.annulla')}
-                          >
-                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-                            </svg>
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
         </div>
       )}
 
-      {/* Dialog annullamento ricevuta — invariante 5 */}
+      {loadError && (
+        <div className={`${alertErrorClass} flex items-center justify-between gap-3`} role="alert">
+          <span>{t('ricevute.errore_caricamento')}</span>
+          <Button variant="secondary" size="sm" onClick={() => void loadRicevute()}>
+            {t('common.riprova')}
+          </Button>
+        </div>
+      )}
+
+      {pdfErrore && (
+        <p className={alertErrorClass} role="alert">
+          {pdfErrore}
+        </p>
+      )}
+
+      <Section
+        title={t('ricevute.conteggio', { count: ricevuteFiltrate.length })}
+        flush
+        data-testid="elenco-ricevute"
+        actions={
+          ricevuteFiltrate.length > 0 ? (
+            <span className="text-sm text-gray-700 dark:text-gray-200 tabular-nums">
+              {t('ricevute.totale_emesse', { importo: formatValuta(totaleEmesse) })}
+            </span>
+          ) : undefined
+        }
+      >
+        {contenutoElenco()}
+      </Section>
+
+      {/* Annullamento (invariante 5): numero conservato, pagamento invariato */}
       <ConfirmDialog
         isOpen={annullaTarget !== null}
-        onClose={() => setAnnullaTarget(null)}
+        onClose={chiudiAnnulla}
         onConfirm={() => void handleAnnulla()}
         title={t('ricevute.annulla_dialog.titolo')}
-        message={t('ricevute.annulla_dialog.messaggio')}
+        message={annullaTarget ? t('ricevute.annulla_dialog.messaggio', parametriAnnullamento(annullaTarget)) : ''}
         confirmLabel={t('ricevute.annulla_dialog.conferma')}
         cancelLabel={t('ricevute.annulla_dialog.annulla')}
         variant="danger"
         isLoading={isAnnullando}
+        errorMessage={annullaErrore}
       />
     </div>
   )

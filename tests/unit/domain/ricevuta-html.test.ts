@@ -43,6 +43,10 @@ const ricevutaBase: RicevutaConRighe = {
   stato: 'emessa',
   data_annullamento: null,
   data_emissione_sistema: '2025-03-15T10:00:00',
+  attivita_ragione_sociale: null,
+  attivita_indirizzo: null,
+  attivita_cf_piva: null,
+  attivita_logo: null,
   righe: [
     {
       id: 1,
@@ -153,6 +157,22 @@ describe('generaHTMLRicevuta — struttura base', () => {
 
   it('contiene la dicitura a piè di default', () => {
     expect(html).toContain('Importo comprensivo di IVA.')
+  })
+})
+
+describe('generaHTMLRicevuta — ricevuta annullata', () => {
+  it('una ricevuta emessa non porta la scritta ANNULLATA', () => {
+    const html = generaHTMLRicevuta(ricevutaBase, impostazioni)
+    expect(html).not.toContain('ANNULLATA')
+  })
+
+  it('una ricevuta annullata lo dichiara su entrambe le copie, con la data', () => {
+    const html = generaHTMLRicevuta(
+      { ...ricevutaBase, stato: 'annullata', data_annullamento: '2025-04-02 18:30:00' },
+      impostazioni
+    )
+    expect(html.match(/RICEVUTA ANNULLATA il 02\/04\/2025/g)).toHaveLength(2)
+    expect(html.match(/class="filigrana"/g)).toHaveLength(2)
   })
 })
 

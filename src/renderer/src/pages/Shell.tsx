@@ -4,7 +4,7 @@ import { SettingsProvider } from '../context/SettingsContext'
 import DashboardPage from './DashboardPage'
 import ClientsPage from './ClientsPage'
 import CatalogoPage from './CatalogoPage'
-import ReceiptsPage from './ReceiptsPage'
+import ReceiptsPage, { type ReceiptsFilter } from './ReceiptsPage'
 import SettingsPage from './SettingsPage'
 import UpdateNotification from '../components/updater/UpdateNotification'
 import UpdateCheckSnackbar from '../components/updater/UpdateCheckSnackbar'
@@ -113,10 +113,6 @@ const AppLogoIcon = (): React.JSX.Element => (
   </svg>
 )
 
-interface ReceiptsFilter {
-  stato_pagamento?: 'pagato' | 'da_incassare'
-}
-
 export default function ShellPage(): React.JSX.Element {
   const { t } = useTranslation()
   const [activeNav, setActiveNav] = useState<NavItem>('dashboard')
@@ -185,8 +181,9 @@ export default function ShellPage(): React.JSX.Element {
         setActiveNav('clients')
       }
     } else if (section === 'receipts') {
-      if (params?.filtro === 'da_incassare') {
-        setReceiptsFilter({ stato_pagamento: 'da_incassare' })
+      // Dal riquadro «Andamento» della dashboard arriva il periodo da mostrare
+      if (typeof params?.dal === 'string' && typeof params?.al === 'string') {
+        setReceiptsFilter({ dal: params.dal, al: params.al })
       } else {
         setReceiptsFilter(undefined)
       }
@@ -228,7 +225,7 @@ export default function ShellPage(): React.JSX.Element {
       case 'catalog':
         return <CatalogoPage />
       case 'receipts':
-        return <ReceiptsPage initialFilter={receiptsFilter} />
+        return <ReceiptsPage key={receiptsFilter ? `${receiptsFilter.dal}_${receiptsFilter.al}` : 'tutte'} initialFilter={receiptsFilter} />
       case 'settings':
         return <SettingsPage />
       default:

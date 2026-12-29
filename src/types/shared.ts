@@ -322,6 +322,8 @@ export interface IscrizioneClienteRow {
   data_scadenza: string
   prezzo: number
   stato_pagamento: 'pagato' | 'da_incassare'
+  /** Giorno (AAAA-MM-GG) in cui la voce è stata segnata pagata; null se da incassare */
+  data_pagamento: string | null
   metodo_pagamento: string | null
   stato: 'attiva' | 'scaduta' | 'invalidata'
   note: string | null
@@ -337,6 +339,8 @@ export interface AbbonamentoClienteRow {
   data_scadenza: string
   prezzo: number
   stato_pagamento: 'pagato' | 'da_incassare'
+  /** Giorno (AAAA-MM-GG) in cui la voce è stata segnata pagata; null se da incassare */
+  data_pagamento: string | null
   metodo_pagamento: string | null
   stato: 'attivo' | 'scaduto' | 'invalidato'
   note: string | null
@@ -395,6 +399,14 @@ export interface RicevutaRow {
   stato: 'emessa' | 'annullata'
   data_annullamento: string | null
   data_emissione_sistema: string
+  /**
+   * Dati dell'attività copiati all'emissione: il PDF riscaricato resta identico anche se le
+   * impostazioni cambiano. NULL sulle ricevute precedenti finché non se ne genera il PDF.
+   */
+  attivita_ragione_sociale: string | null
+  attivita_indirizzo: string | null
+  attivita_cf_piva: string | null
+  attivita_logo: string | null
 }
 
 /** Riflette la riga della tabella `righe_ricevuta`. */
@@ -504,10 +516,18 @@ export interface AbbonamentoPerTipo {
 }
 
 export interface IncassiPeriodo {
-  totale_pagato: number
-  totale_da_incassare: number
+  /** Pagamenti registrati nel periodo (voci per data di pagamento + righe libere di ricevute pagate) */
+  incassato: number
+  /** Parte dell'incassato su voci che non hanno ancora una ricevuta emessa */
+  senza_ricevuta_totale: number
+  senza_ricevuta_voci: number
   ricevute_emesse: number
   totale_ricevute: number
+}
+
+/** Voce pagata ma non coperta da una ricevuta emessa. */
+export interface VocePagataSenzaRicevuta extends VoceDaIncassare {
+  data_pagamento: string
 }
 
 export interface NuoviTesseramenti {
@@ -698,6 +718,7 @@ export interface ElectronAPI {
     tesseramenti: (params: { periodo: DashboardPeriodo }) => Promise<NuoviTesseramenti>
     compleanni: (params: { dalGiorno: string; alGiorno: string }) => Promise<CompleannoDellaSett[]>
     vociDaIncassare: () => Promise<VoceDaIncassare[]>
+    pagatiSenzaRicevuta: (params: { periodo: DashboardPeriodo }) => Promise<VocePagataSenzaRicevuta[]>
   }
   backup: {
     locale: (args: { destinazionePath: string }) => Promise<BackupManifest>

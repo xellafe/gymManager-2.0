@@ -11,7 +11,10 @@ import type {
 import { calcolaIntestatario, indirizzoIntestatarioCompleto, minoreSenzaTutore } from '../../utils/dominio'
 import { apriPdfBase64 } from '../../utils/pdf'
 import { formatData, formatValuta } from '../../utils/formato'
+import { oggiIso } from '../../utils/date'
+import { codiceErrore, parseImporto } from '../../utils/errori'
 import Button from '../ui/Button'
+import Badge from '../ui/Badge'
 import Spinner from '../ui/Spinner'
 import { inputClass, labelClass, alertErrorClass, checkboxClass, selectClass } from '../ui/form-classes'
 
@@ -25,6 +28,7 @@ interface EmittiRicevutaFormProps {
 }
 
 type SubmitState = 'idle' | 'loading' | 'submitting' | 'error'
+type StatoPagamento = 'pagato' | 'da_incassare'
 
 interface RigaLibera {
   id: number
@@ -32,12 +36,24 @@ interface RigaLibera {
   prezzo: string
 }
 
-/** Ritorna la data odierna in formato YYYY-MM-DD */
-function oggi(): string {
-  return new Date().toISOString().split('T')[0]
+/** Codici d'errore del main con un messaggio dedicato (chiave i18n). */
+const MESSAGGI_ERRORE: Record<string, string> = {
+  TUTORE_RICHIESTO: 'ricevute.form.blocco_tutore_mancante',
+  RICEVUTA_SENZA_RIGHE: 'ricevute.form.errore_nessuna_voce',
+  CLIENTE_ANONIMIZZATO: 'ricevute.errori.CLIENTE_ANONIMIZZATO',
+  CLIENTE_NOT_FOUND: 'ricevute.errori.CLIENTE_NOT_FOUND',
+  RIFERIMENTO_NON_VALIDO: 'ricevute.errori.RIFERIMENTO_NON_VALIDO',
 }
 
+const avvisoClass =
+  'rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 px-3 py-2 text-sm text-amber-800 dark:text-amber-300'
+
 let rigaLibId = 0
+
+/** Chiave stabile di una voce (l'indice cambierebbe tra i due gruppi). */
+function chiaveVoce(v: VocePagabile): string {
+  return `${v.tipo}-${v.riferimentoId}`
+}
 
 export default function EmittiRicevutaForm({
   clienteId,
@@ -47,15 +63,19 @@ export default function EmittiRicevutaForm({
   preselect,
 }: EmittiRicevutaFormProps): React.JSX.Element {
   const { t } = useTranslation()
+  const oggi = oggiIso()
 
   const [submitState, setSubmitState] = useState<SubmitState>('loading')
+  const [erroreInvio, setErroreInvio] = useState('')
   const [vociPagabili, setVociPagabili] = useState<VocePagabile[]>([])
-  const [vociSelezionate, setVociSelezionate] = useState<Set<number>>(new Set())
+  const [vociSelezionate, setVociSelezionate] = useState<Set<string>>(new Set())
   const [righeLibere, setRigheLibere] = useState<RigaLibera[]>([])
-  const [dataEmissione, setDataEmissione] = useState(oggi())
+  const [dataEmissione, setDataEmissione] = useState(oggi)
   const [metodoPagamento, setMetodoPagamento] = useState<'contanti' | 'pos' | 'bonifico'>('contanti')
-  const [statoPagamento, setStatoPagamento] = useState<'pagato' | 'da_incassare'>('pagato')
+  // Finché l'utente non lo sceglie, lo stato del pagamento segue le voci spuntate
+  const [statoPagamentoScelto, setStatoPagamentoScelto] = useState<StatoPagamento | null>(null)
   const [dictPie, setDictPie] = useState('')
+  const [datiAttivitaCompleti, setDatiAttivitaCompleti] = useState(true)
   const [validationError, setValidationError] = useState('')
   const [touched, setTouched] = useState(false)
   useModalDirty(touched)
@@ -64,7 +84,7 @@ export default function EmittiRicevutaForm({
   const tutoreMancante = minoreSenzaTutore(cliente)
   const indirizzoOk = indirizzoIntestatarioCompleto(cliente)
   const [ricevutaEmessa, setRicevutaEmessa] = useState<RicevutaConRighe | null>(null)
-  const [pdfError, setPdfError] = useState(false)
+  const [pdfError, setPdfError] = useState('')
 
   const loadVoci = useCallback(async (): Promise<void> => {
     setSubmitState('loading')
@@ -74,19 +94,14 @@ export default function EmittiRicevutaForm({
         window.api.settings.get(),
       ])
       setVociPagabili(voci)
-      // Preseleziona tutte le voci (sono tutte non ancora fatturate)
-      const selezione = new Set(voci.map((_, idx) => idx))
-      // Preseleziona anche la voce richiesta dal flusso di assegnazione (già inclusa se presente)
-      if (preselect) {
-        const idxPre = voci.findIndex(
-          (v) => v.tipo === preselect.tipo && v.riferimentoId === preselect.riferimentoId,
-        )
-        if (idxPre >= 0) selezione.add(idxPre)
-      }
+      // Spuntate solo le voci non ancora scadute (più quella appena assegnata): una voce
+      // vecchia finita per sbaglio su una ricevuta non si può più togliere.
+      const oggiCaricamento = oggiIso()
+      const selezione = new Set(voci.filter((v) => v.dataFine >= oggiCaricamento).map(chiaveVoce))
+      if (preselect) selezione.add(`${preselect.tipo}-${preselect.riferimentoId}`)
       setVociSelezionate(selezione)
-      // Precarica dicitura dalle impostazioni se disponibile
-      const diciaturaDefault = settings.dicitura_pie ?? ''
-      setDictPie(diciaturaDefault)
+      setDictPie(settings.dicitura_pie ?? '')
+      setDatiAttivitaCompleti(Boolean(settings.ragione_sociale?.trim() && settings.codice_fiscale_piva?.trim()))
       setSubmitState('idle')
     } catch {
       setSubmitState('error')
@@ -97,14 +112,22 @@ export default function EmittiRicevutaForm({
     void loadVoci()
   }, [loadVoci])
 
-  function toggleVoce(idx: number): void {
+  const vociCorrenti = vociPagabili.filter((v) => v.dataFine >= oggi)
+  const vociPrecedenti = vociPagabili.filter((v) => v.dataFine < oggi)
+  const vociScelte = vociPagabili.filter((v) => vociSelezionate.has(chiaveVoce(v)))
+
+  const statoPagamentoDedotto: StatoPagamento =
+    vociScelte.length > 0 && vociScelte.some((v) => v.stato_pagamento === 'da_incassare')
+      ? 'da_incassare'
+      : 'pagato'
+  const statoPagamento = statoPagamentoScelto ?? statoPagamentoDedotto
+
+  function toggleVoce(voce: VocePagabile): void {
+    const chiave = chiaveVoce(voce)
     setVociSelezionate((prev) => {
       const next = new Set(prev)
-      if (next.has(idx)) {
-        next.delete(idx)
-      } else {
-        next.add(idx)
-      }
+      if (next.has(chiave)) next.delete(chiave)
+      else next.add(chiave)
       return next
     })
     setValidationError('')
@@ -127,48 +150,45 @@ export default function EmittiRicevutaForm({
     setTouched(true)
   }
 
-  // Calcolo totale
-  const totaleVoci = vociPagabili
-    .filter((_, idx) => vociSelezionate.has(idx))
-    .reduce((acc, v) => acc + v.prezzo, 0)
-
+  const totaleVoci = vociScelte.reduce((acc, v) => acc + v.prezzo, 0)
   const totaleLibere = righeLibere.reduce((acc, r) => {
-    const p = Number(r.prezzo)
-    return acc + (isNaN(p) || p < 0 ? 0 : p)
+    const p = parseImporto(r.prezzo)
+    return acc + (Number.isNaN(p) ? 0 : p)
   }, 0)
-
   const totale = totaleVoci + totaleLibere
 
-  function validate(): boolean {
-    const haVoci = vociSelezionate.size > 0
-    const haRighe = righeLibere.length > 0
+  // Avvisi sulla data (non bloccanti): l'anno decide la serie della numerazione
+  const annoData = dataEmissione.slice(0, 4)
+  const avvisoAnno = dataEmissione && annoData !== oggi.slice(0, 4)
+  const avvisoFutura = dataEmissione > oggi
 
-    if (!haVoci && !haRighe) {
+  function validate(): boolean {
+    if (!dataEmissione) {
+      setValidationError(t('ricevute.form.data_obbligatoria'))
+      return false
+    }
+    if (vociScelte.length === 0 && righeLibere.length === 0) {
       setValidationError(t('ricevute.form.errore_nessuna_voce'))
       return false
     }
-
-    // Valida righe libere: tutte devono avere descrizione e prezzo >= 0
     for (const r of righeLibere) {
-      const p = Number(r.prezzo)
-      if (!r.descrizione.trim() || r.prezzo === '' || isNaN(p) || p < 0) {
+      if (!r.descrizione.trim() || Number.isNaN(parseImporto(r.prezzo))) {
         setValidationError(t('ricevute.form.errore_riga_libera'))
         return false
       }
     }
-
     return true
   }
 
   async function handleSubmit(e: React.FormEvent): Promise<void> {
     e.preventDefault()
+    setErroreInvio('')
     if (!validate()) return
 
     if (tutoreMancante) {
-      setValidationError(t('ricevute.blocco_tutore_mancante'))
+      setValidationError(t('ricevute.form.blocco_tutore_mancante'))
       return
     }
-
     if (!indirizzoOk) {
       setValidationError(t('ricevute.form.indirizzo_mancante'))
       return
@@ -176,21 +196,18 @@ export default function EmittiRicevutaForm({
 
     setSubmitState('submitting')
     try {
-      const righeVoci: CreaRigaInput[] = vociPagabili
-        .filter((_, idx) => vociSelezionate.has(idx))
-        .map((v) => ({
-          tipo: v.tipo,
-          riferimentoId: v.riferimentoId,
-          descrizione: v.descrizione,
-          dataInizio: v.dataInizio,
-          dataFine: v.dataFine,
-          prezzo: v.prezzo,
-        }))
-
+      const righeVoci: CreaRigaInput[] = vociScelte.map((v) => ({
+        tipo: v.tipo,
+        riferimentoId: v.riferimentoId,
+        descrizione: v.descrizione,
+        dataInizio: v.dataInizio,
+        dataFine: v.dataFine,
+        prezzo: v.prezzo,
+      }))
       const righeLib: CreaRigaInput[] = righeLibere.map((r) => ({
         tipo: 'libera' as const,
         descrizione: r.descrizione.trim(),
-        prezzo: Number(r.prezzo),
+        prezzo: parseImporto(r.prezzo),
       }))
 
       const input: CreaRicevutaInput = {
@@ -204,20 +221,28 @@ export default function EmittiRicevutaForm({
 
       const ricevuta = await window.api.ricevute.crea(input)
       setRicevutaEmessa(ricevuta)
-    } catch {
+    } catch (err) {
+      const codice = codiceErrore(err)
+      setErroreInvio(t(codice && MESSAGGI_ERRORE[codice] ? MESSAGGI_ERRORE[codice] : 'ricevute.form.errore_salvataggio'))
       setSubmitState('error')
     }
   }
 
+  // ── Ricevuta emessa ───────────────────────────────────────────────────────
+
   if (ricevutaEmessa) {
     const numeroFmt = `${ricevutaEmessa.anno}-${ricevutaEmessa.numero}`
     const handleVisualizza = async (): Promise<void> => {
-      setPdfError(false)
+      setPdfError('')
       try {
         const base64 = await window.api.pdf.genera({ ricevutaId: ricevutaEmessa.id })
         apriPdfBase64(base64)
-      } catch {
-        setPdfError(true)
+      } catch (err) {
+        setPdfError(
+          codiceErrore(err) === 'PDF_TROPPO_GRANDE'
+            ? t('ricevute.errori.PDF_TROPPO_GRANDE')
+            : t('ricevute.errore_pdf'),
+        )
       }
     }
     return (
@@ -225,13 +250,13 @@ export default function EmittiRicevutaForm({
         <div
           role="status"
           aria-live="polite"
-          className="rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 px-4 py-3 text-sm text-green-700 dark:text-green-400"
+          className="rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 px-4 py-3 text-sm text-green-800 dark:text-green-300"
         >
           {t('ricevute.form.emessa_ok', { numero: numeroFmt })}
         </div>
         {pdfError && (
-          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-            {t('ricevute.errore_caricamento')}
+          <p role="alert" className={alertErrorClass}>
+            {pdfError}
           </p>
         )}
         <div className="flex justify-end gap-3">
@@ -251,14 +276,48 @@ export default function EmittiRicevutaForm({
   }
 
   // Errore al caricamento iniziale (prima del primo fetch riuscito)
-  if (submitState === 'error' && vociPagabili.length === 0) {
+  if (submitState === 'error' && !erroreInvio) {
     return (
       <div className="flex flex-col items-center justify-center py-10 gap-4">
-        <p className="text-sm text-red-600 dark:text-red-400">{t('ricevute.errore_caricamento')}</p>
-        <Button variant="ghost" onClick={() => void loadVoci()}>
+        <p className="text-sm text-red-700 dark:text-red-400" role="alert">{t('ricevute.errore_caricamento')}</p>
+        <Button variant="secondary" onClick={() => void loadVoci()}>
           {t('common.riprova')}
         </Button>
       </div>
+    )
+  }
+
+  const inInvio = submitState === 'submitting'
+
+  function rigaVoce(voce: VocePagabile): React.JSX.Element {
+    return (
+      <label
+        key={chiaveVoce(voce)}
+        className="flex items-start gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800/40 transition-colors"
+      >
+        <input
+          data-testid={voce.tipo === 'iscrizione' ? 'check-voce-iscrizione' : 'check-voce-abbonamento'}
+          type="checkbox"
+          checked={vociSelezionate.has(chiaveVoce(voce))}
+          onChange={() => toggleVoce(voce)}
+          disabled={inInvio}
+          className={`mt-0.5 ${checkboxClass}`}
+        />
+        <span className="flex-1 min-w-0">
+          <span className="block text-sm font-medium text-gray-900 dark:text-gray-100">{voce.descrizione}</span>
+          <span className="block text-xs text-gray-600 dark:text-gray-300 mt-0.5 tabular-nums">
+            {formatData(voce.dataInizio)} → {formatData(voce.dataFine)}
+          </span>
+        </span>
+        <span className="shrink-0 flex flex-col items-end gap-1">
+          <span className="text-sm font-semibold tabular-nums text-gray-900 dark:text-gray-100">
+            {formatValuta(voce.prezzo)}
+          </span>
+          <Badge variant={voce.stato_pagamento === 'pagato' ? 'success' : 'warning'}>
+            {t(`iscrizioni.pagamento.${voce.stato_pagamento}`)}
+          </Badge>
+        </span>
+      </label>
     )
   }
 
@@ -266,81 +325,54 @@ export default function EmittiRicevutaForm({
     <form onSubmit={(e) => void handleSubmit(e)} noValidate className="space-y-6">
       {/* Intestatario */}
       <div className="rounded-lg bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 px-3 py-2 text-sm">
-        <span className="text-gray-500 dark:text-gray-400">{t('ricevute.form.intestatario')}: </span>
+        <span className="text-gray-600 dark:text-gray-300">{t('ricevute.form.intestatario')}: </span>
         <span className="font-medium text-gray-900 dark:text-gray-100">
           {intestatario.nome} {intestatario.cognome}
         </span>
         {intestatario.isTutore && intestatario.assistitoCf && (
-          <span className="block text-xs text-gray-500 dark:text-gray-400">
+          <span className="block text-xs text-gray-600 dark:text-gray-300">
             {t('ricevute.form.tutore_di', { cf: intestatario.assistitoCf })}
           </span>
         )}
         {tutoreMancante ? (
-          <p role="alert" className="mt-1 text-xs text-amber-700 dark:text-amber-400">
-            {t('ricevute.blocco_tutore_mancante')}
+          <p role="alert" className="mt-1 text-sm text-amber-800 dark:text-amber-300">
+            {t('ricevute.form.blocco_tutore_mancante')}
           </p>
         ) : !indirizzoOk ? (
-          <p role="alert" className="mt-1 text-xs text-amber-700 dark:text-amber-400">
+          <p role="alert" className="mt-1 text-sm text-amber-800 dark:text-amber-300">
             {t('ricevute.form.indirizzo_mancante')}
           </p>
         ) : null}
       </div>
 
-      {/* Errore di submit */}
-      {submitState === 'error' && vociPagabili.length > 0 && (
-        <div role="alert" className={alertErrorClass}>
-          {t('ricevute.form.errore_salvataggio')}
-        </div>
+      {!datiAttivitaCompleti && (
+        <p role="note" className={avvisoClass} data-testid="avviso-dati-attivita">
+          {t('ricevute.form.dati_attivita_mancanti')}
+        </p>
       )}
 
-      {/* Errore di validazione */}
-      {validationError && (
-        <div role="alert" className={alertErrorClass}>
-          {validationError}
-        </div>
-      )}
-
-      {/* Voci pagabili */}
+      {/* Voci senza ricevuta: prima quelle in corso, poi le già scadute (non spuntate) */}
       <div>
         <p className={labelClass}>{t('ricevute.form.voci_pagabili')}</p>
         {vociPagabili.length === 0 ? (
-          <p className="text-sm text-gray-500 dark:text-gray-400 italic">
-            {t('ricevute.form.nessuna_voce')}
-          </p>
+          <p className="text-sm text-gray-600 dark:text-gray-300">{t('ricevute.form.nessuna_voce')}</p>
         ) : (
-          <div className="rounded-lg border border-gray-200 dark:border-gray-700 divide-y divide-gray-200 dark:divide-gray-700">
-            {vociPagabili.map((voce, idx) => (
-              <label
-                key={`${voce.tipo}-${voce.riferimentoId}`}
-                className="flex items-start gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800/40 transition-colors"
-              >
-                <input
-                  data-testid={
-                    voce.tipo === 'iscrizione'
-                      ? 'check-voce-iscrizione'
-                      : voce.tipo === 'abbonamento'
-                        ? 'check-voce-abbonamento'
-                        : undefined
-                  }
-                  type="checkbox"
-                  checked={vociSelezionate.has(idx)}
-                  onChange={() => toggleVoce(idx)}
-                  disabled={submitState === 'submitting'}
-                  className={`mt-0.5 ${checkboxClass}`}
-                />
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                    {voce.descrizione}
-                  </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                    {formatData(voce.dataInizio)} → {formatData(voce.dataFine)}
-                  </p>
+          <div className="space-y-3">
+            {vociCorrenti.length > 0 && (
+              <div className="rounded-lg border border-gray-200 dark:border-gray-700 divide-y divide-gray-200 dark:divide-gray-700">
+                {vociCorrenti.map(rigaVoce)}
+              </div>
+            )}
+            {vociPrecedenti.length > 0 && (
+              <div>
+                <p className="mb-1 text-xs font-semibold text-gray-600 dark:text-gray-300">
+                  {t('ricevute.form.voci_precedenti')}
+                </p>
+                <div className="rounded-lg border border-gray-200 dark:border-gray-700 divide-y divide-gray-200 dark:divide-gray-700">
+                  {vociPrecedenti.map(rigaVoce)}
                 </div>
-                <span className="text-sm font-semibold tabular-nums text-gray-900 dark:text-gray-100 shrink-0">
-                  {formatValuta(voce.prezzo)}
-                </span>
-              </label>
-            ))}
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -358,108 +390,92 @@ export default function EmittiRicevutaForm({
                 value={riga.descrizione}
                 onChange={(e) => aggiornaRigaLibera(riga.id, 'descrizione', e.target.value)}
                 placeholder={t('ricevute.form.descrizione_libera')}
-                disabled={submitState === 'submitting'}
+                aria-label={t('ricevute.form.descrizione_libera')}
+                disabled={inInvio}
                 className={inputClass}
               />
             </div>
-            <div className="w-28 shrink-0">
+            <div className="w-32 shrink-0">
               <input
-                type="number"
-                min={0}
-                step={0.01}
+                type="text"
+                inputMode="decimal"
                 value={riga.prezzo}
                 onChange={(e) => aggiornaRigaLibera(riga.id, 'prezzo', e.target.value)}
                 placeholder={t('ricevute.form.prezzo_libero')}
-                disabled={submitState === 'submitting'}
-                className={inputClass}
+                aria-label={t('ricevute.form.prezzo_libero')}
+                disabled={inInvio}
+                className={`${inputClass} text-right tabular-nums`}
               />
             </div>
-            <button
+            <Button
               type="button"
+              variant="dangerGhost"
+              size="sm"
               onClick={() => rimuoviRigaLibera(riga.id)}
-              disabled={submitState === 'submitting'}
+              disabled={inInvio}
               aria-label={t('common.delete')}
-              className="mt-0.5 p-1.5 rounded-md text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+              className="mt-0.5"
             >
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth={1.5}
-                stroke="currentColor"
-                aria-hidden="true"
-              >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
-            </button>
+            </Button>
           </div>
         ))}
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={aggiungiRigaLibera}
-          disabled={submitState === 'submitting'}
-        >
-          <svg
-            className="w-4 h-4"
-            fill="none"
-            viewBox="0 0 24 24"
-            strokeWidth={1.5}
-            stroke="currentColor"
-            aria-hidden="true"
-          >
+        <Button type="button" variant="ghost" onClick={aggiungiRigaLibera} disabled={inInvio}>
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
           </svg>
           {t('ricevute.form.riga_libera')}
         </Button>
       </div>
 
-      {/* Totale anteprima */}
-      <div className="flex items-center justify-between px-4 py-3 rounded-lg bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800">
-        <span className="text-sm font-medium text-primary-700 dark:text-primary-300">
-          {t('ricevute.form.totale')}
-        </span>
-        <span className="text-lg font-bold tabular-nums text-primary-700 dark:text-primary-300">
-          {formatValuta(totale)}
-        </span>
+      {/* Data e metodo */}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label className={labelClass} htmlFor="ricevuta-data">
+            {t('ricevute.form.data_emissione')}
+            <span aria-hidden="true" className="text-red-500 ml-0.5">*</span>
+          </label>
+          <input
+            id="ricevuta-data"
+            data-testid="campo-data-emissione"
+            type="date"
+            required
+            value={dataEmissione}
+            onChange={(e) => { setDataEmissione(e.target.value); setTouched(true); setValidationError('') }}
+            disabled={inInvio}
+            aria-describedby={avvisoAnno || avvisoFutura ? 'ricevuta-data-avviso' : undefined}
+            className={inputClass}
+          />
+          {(avvisoAnno || avvisoFutura) && (
+            <p id="ricevuta-data-avviso" className="mt-1 text-sm text-amber-800 dark:text-amber-300">
+              {avvisoAnno ? t('ricevute.form.avviso_anno', { anno: annoData }) : null}
+              {avvisoAnno && avvisoFutura ? ' ' : null}
+              {avvisoFutura ? t('ricevute.form.avviso_futura') : null}
+            </p>
+          )}
+        </div>
+        <div>
+          <label className={labelClass} htmlFor="ricevuta-metodo">
+            {t('ricevute.form.metodo_pagamento')}
+          </label>
+          <select
+            id="ricevuta-metodo"
+            data-testid="select-metodo-pagamento"
+            value={metodoPagamento}
+            onChange={(e) => { setMetodoPagamento(e.target.value as 'contanti' | 'pos' | 'bonifico'); setTouched(true) }}
+            disabled={inInvio}
+            className={selectClass}
+          >
+            <option value="contanti">{t('iscrizioni.metodo.contanti')}</option>
+            <option value="pos">{t('iscrizioni.metodo.pos')}</option>
+            <option value="bonifico">{t('iscrizioni.metodo.bonifico')}</option>
+          </select>
+        </div>
       </div>
 
-      {/* Data emissione */}
-      <div>
-        <label className={labelClass} htmlFor="ricevuta-data">
-          {t('ricevute.form.data_emissione')}
-        </label>
-        <input
-          id="ricevuta-data"
-          data-testid="campo-data-emissione"
-          type="date"
-          value={dataEmissione}
-          onChange={(e) => { setDataEmissione(e.target.value); setTouched(true) }}
-          disabled={submitState === 'submitting'}
-          className={inputClass}
-        />
-      </div>
-
-      {/* Metodo di pagamento */}
-      <div>
-        <label className={labelClass} htmlFor="ricevuta-metodo">
-          {t('ricevute.form.metodo_pagamento')}
-        </label>
-        <select
-          id="ricevuta-metodo"
-          data-testid="select-metodo-pagamento"
-          value={metodoPagamento}
-          onChange={(e) => { setMetodoPagamento(e.target.value as 'contanti' | 'pos' | 'bonifico'); setTouched(true) }}
-          disabled={submitState === 'submitting'}
-          className={selectClass}
-        >
-          <option value="contanti">{t('iscrizioni.metodo.contanti')}</option>
-          <option value="pos">{t('iscrizioni.metodo.pos')}</option>
-          <option value="bonifico">{t('iscrizioni.metodo.bonifico')}</option>
-        </select>
-      </div>
-
-      {/* Stato pagamento */}
+      {/* Stato del pagamento */}
       <div>
         <label className={labelClass} htmlFor="ricevuta-stato-pag">
           {t('ricevute.form.stato_pagamento')}
@@ -467,42 +483,68 @@ export default function EmittiRicevutaForm({
         <select
           id="ricevuta-stato-pag"
           value={statoPagamento}
-          onChange={(e) => { setStatoPagamento(e.target.value as 'pagato' | 'da_incassare'); setTouched(true) }}
-          disabled={submitState === 'submitting'}
+          onChange={(e) => { setStatoPagamentoScelto(e.target.value as StatoPagamento); setTouched(true) }}
+          disabled={inInvio}
+          aria-describedby="ricevuta-stato-pag-aiuto"
           className={selectClass}
         >
           <option value="pagato">{t('iscrizioni.pagamento.pagato')}</option>
           <option value="da_incassare">{t('iscrizioni.pagamento.da_incassare')}</option>
         </select>
+        <p id="ricevuta-stato-pag-aiuto" className="mt-1 text-xs text-gray-600 dark:text-gray-300">
+          {t('ricevute.form.stato_pagamento_aiuto')}
+        </p>
       </div>
 
-      {/* Dicitura a piè */}
-      <div>
-        <label className={labelClass} htmlFor="ricevuta-pie">
-          {t('ricevute.form.dicitura_pie')}
-        </label>
-        <textarea
-          id="ricevuta-pie"
-          value={dictPie}
-          onChange={(e) => { setDictPie(e.target.value); setTouched(true) }}
-          disabled={submitState === 'submitting'}
-          rows={3}
-          className={`${inputClass} resize-y`}
-        />
+      {/* Dicitura a piè: si cambia di rado, resta chiusa */}
+      <details className="group">
+        <summary className="cursor-pointer text-sm font-medium text-primary-700 dark:text-primary-400 hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
+          {t('ricevute.form.dicitura_modifica')}
+        </summary>
+        <div className="mt-2">
+          <label className="sr-only" htmlFor="ricevuta-pie">
+            {t('ricevute.form.dicitura_pie')}
+          </label>
+          <textarea
+            id="ricevuta-pie"
+            value={dictPie}
+            onChange={(e) => { setDictPie(e.target.value); setTouched(true) }}
+            disabled={inInvio}
+            rows={3}
+            className={`${inputClass} resize-y`}
+          />
+        </div>
+      </details>
+
+      {/* Errori */}
+      {erroreInvio && (
+        <div role="alert" className={alertErrorClass}>
+          {erroreInvio}
+        </div>
+      )}
+      {validationError && (
+        <div role="alert" className={alertErrorClass}>
+          {validationError}
+        </div>
+      )}
+
+      {/* Totale e conferma */}
+      <div className="flex items-center justify-between px-4 py-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700">
+        <span className="text-sm font-medium text-gray-700 dark:text-gray-200">{t('ricevute.form.totale')}</span>
+        <span className="text-lg font-bold tabular-nums text-gray-900 dark:text-gray-100">{formatValuta(totale)}</span>
       </div>
 
-      {/* Azioni */}
-      <div className="flex justify-end gap-3 pt-2">
-        <Button type="button" onClick={onCancel} disabled={submitState === 'submitting'}>
-          {t('common.cancel')}
+      <div className="flex justify-end gap-3">
+        <Button type="button" variant="secondary" onClick={onCancel} disabled={inInvio}>
+          {t('ricevute.form.chiudi_senza')}
         </Button>
         <Button
           data-testid="btn-emetti-ricevuta"
           type="submit"
           variant="primary"
-          disabled={submitState === 'submitting' || tutoreMancante || !indirizzoOk}
+          disabled={inInvio || tutoreMancante || !indirizzoOk}
         >
-          {submitState === 'submitting' ? t('common.loading') : t('ricevute.form.emetti')}
+          {inInvio ? t('common.loading') : t('ricevute.form.emetti_importo', { importo: formatValuta(totale) })}
         </Button>
       </div>
     </form>

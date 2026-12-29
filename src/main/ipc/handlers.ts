@@ -118,7 +118,8 @@ import {
   listAnniRicevute,
   getUltimoNumeroRicevuta,
   setStatoPagamentoIscrizione,
-  setStatoPagamentoAbbonamento
+  setStatoPagamentoAbbonamento,
+  salvaDatiAttivitaSeMancanti
 } from '../db/receipts-repository'
 import {
   getIndicatori,
@@ -127,7 +128,8 @@ import {
   getIncassiPeriodo,
   getNuoviTesseramenti,
   getCompleanni,
-  getVociDaIncassare
+  getVociDaIncassare,
+  getPagatiSenzaRicevuta
 } from '../db/dashboard-repository'
 import { cercaComuni } from '../domain/comuni'
 import { calcolaCF } from '../domain/codice-fiscale'
@@ -160,6 +162,7 @@ import type {
   VocePagabile,
   WidgetIndicatori,
   VoceDaIncassare,
+  VocePagataSenzaRicevuta,
   ClienteInScadenza,
   AbbonamentoPerTipo,
   IncassiPeriodo,
@@ -203,6 +206,29 @@ function credenzialiDa(args: { password?: unknown; chiaveRecupero?: unknown }): 
  * Registra tutti gli handler IPC dell'applicazione.
  * Deve essere chiamata prima della creazione della finestra principale.
  */
+
+/**
+ * Dati dell'attività per le ricevute, dalle impostazioni correnti: loadSettings() (sorgente
+ * primaria) con ripiego su app_settings SQLite per i dati precedenti.
+ */
+function leggiDatiAttivita(): ImpostazioniAttivitaSnapshot {
+  const appSettings = loadSettings()
+  const db = getDatabase()
+  const getSetting = (key: string, def = ''): string => {
+    const row = db.prepare('SELECT value FROM app_settings WHERE key = ?').get(key) as
+      | { value: string }
+      | undefined
+    return row?.value ?? def
+  }
+  return {
+    ragione_sociale: appSettings.ragione_sociale || getSetting('ragione_sociale', 'Palestra'),
+    indirizzo: appSettings.indirizzo_attivita || getSetting('indirizzo', ''),
+    codice_fiscale_piva: appSettings.codice_fiscale_piva || getSetting('codice_fiscale_piva', ''),
+    logo_base64: (appSettings.logo_base64 || getSetting('logo_base64')) || undefined,
+    dicitura_pie_default: appSettings.dicitura_pie || getSetting('dicitura_pie', ''),
+  }
+}
+
 export function registerIpcHandlers(): void {
   // ── Database ─────────────────────────────────────────────────────────────
 
@@ -968,7 +994,7 @@ export function registerIpcHandlers(): void {
     'ricevute:crea',
     (_event, data: CreaRicevutaInput): RicevutaConRighe => {
       try {
-        return creaRicevuta(data)
+        return creaRicevuta(data, leggiDatiAttivita())
       } catch (err) {
         log.error('[ipc] ricevute:crea errore:', err)
         throw err instanceof Error ? err : new Error('Errore durante la creazione della ricevuta')
@@ -1055,7 +1081,7 @@ export function registerIpcHandlers(): void {
    * Genera il PDF di una ricevuta.
    * Flusso:
    *   1. Carica la ricevuta (con righe) dal DB.
-   *   2. Legge i dati attività da app_settings.
+   *   2. Usa i dati attività copiati sulla ricevuta (o li copia ora, per le ricevute precedenti).
    *   3. Genera l'HTML tramite generaHTMLRicevuta.
    *   4. Produce il PDF con generaPDFInElectron.
    *   5. Restituisce il Buffer come stringa base64 (IPC serializza solo dati primitivi).
@@ -1064,28 +1090,26 @@ export function registerIpcHandlers(): void {
     'pdf:genera',
     async (_event, { ricevutaId }: { ricevutaId: number }): Promise<string> => {
       try {
-        const ricevuta = getRicevuta(ricevutaId)
+        let ricevuta = getRicevuta(ricevutaId)
         if (!ricevuta) {
           throw new Error(`Ricevuta con id ${ricevutaId} non trovata`)
         }
 
-        // Legge le impostazioni attività: loadSettings() (sorgente primaria)
-        // con fallback su app_settings SQLite per compatibilità con dati precedenti.
-        const appSettings = loadSettings()
-        const db = getDatabase()
-        const getSetting = (key: string, def = ''): string => {
-          const row = db
-            .prepare('SELECT value FROM app_settings WHERE key = ?')
-            .get(key) as { value: string } | undefined
-          return row?.value ?? def
-        }
-
-        const impostazioni: ImpostazioniAttivitaSnapshot = {
-          ragione_sociale: appSettings.ragione_sociale || getSetting('ragione_sociale', 'Palestra'),
-          indirizzo: appSettings.indirizzo_attivita || getSetting('indirizzo', ''),
-          codice_fiscale_piva: appSettings.codice_fiscale_piva || getSetting('codice_fiscale_piva', ''),
-          logo_base64: (appSettings.logo_base64 || getSetting('logo_base64')) || undefined,
-          dicitura_pie_default: appSettings.dicitura_pie || getSetting('dicitura_pie', ''),
+        // Dati dell'attività copiati sulla ricevuta all'emissione: il documento non cambia
+        // se le impostazioni cambiano. Le ricevute precedenti alla copia la ricevono ora.
+        let impostazioni: ImpostazioniAttivitaSnapshot
+        if (ricevuta.attivita_ragione_sociale !== null) {
+          impostazioni = {
+            ragione_sociale: ricevuta.attivita_ragione_sociale,
+            indirizzo: ricevuta.attivita_indirizzo ?? '',
+            codice_fiscale_piva: ricevuta.attivita_cf_piva ?? '',
+            logo_base64: ricevuta.attivita_logo || undefined,
+          }
+        } else {
+          impostazioni = leggiDatiAttivita()
+          salvaDatiAttivitaSeMancanti(ricevuta.id, impostazioni)
+          // Rilegge la ricevuta: la dicitura predefinita ora è fissata anche sul record
+          ricevuta = getRicevuta(ricevutaId) ?? ricevuta
         }
 
         const html = generaHTMLRicevuta(ricevuta, impostazioni)
@@ -1203,6 +1227,18 @@ export function registerIpcHandlers(): void {
       throw err instanceof Error ? err : new Error('Errore nel recupero voci da incassare')
     }
   })
+
+  ipcMain.handle(
+    'dashboard:pagati-senza-ricevuta',
+    (_event, { periodo }: { periodo: DashboardPeriodo }): VocePagataSenzaRicevuta[] => {
+      try {
+        return getPagatiSenzaRicevuta(periodo)
+      } catch (err) {
+        log.error('[ipc] dashboard:pagati-senza-ricevuta errore:', err)
+        throw err instanceof Error ? err : new Error('Errore nel recupero pagamenti senza ricevuta')
+      }
+    }
+  )
 
   // ── Backup ───────────────────────────────────────────────────────────────
 

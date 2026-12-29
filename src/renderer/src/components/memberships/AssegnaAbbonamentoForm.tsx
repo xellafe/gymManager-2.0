@@ -5,6 +5,7 @@ import { useModalDirty } from '../ui/Modal'
 import { formatData } from '../../utils/formato'
 import Button from '../ui/Button'
 import { inputClass, labelClass, checkboxClass, alertErrorClass, selectClass } from '../ui/form-classes'
+import { aggiungiMesiIso, oggiIso } from '../../utils/date'
 
 interface AssegnaAbbonamentoFormProps {
   clienteId: number
@@ -16,18 +17,6 @@ interface AssegnaAbbonamentoFormProps {
 
 type SubmitState = 'idle' | 'submitting' | 'error'
 
-/** Calcola la data di scadenza aggiungendo N mesi a una data YYYY-MM-DD */
-function aggiungiMesi(dataInizio: string, mesi: number): string {
-  if (!dataInizio) return ''
-  const d = new Date(dataInizio)
-  d.setMonth(d.getMonth() + mesi)
-  return d.toISOString().split('T')[0]
-}
-
-/** Ritorna la data odierna in formato YYYY-MM-DD */
-function oggi(): string {
-  return new Date().toISOString().split('T')[0]
-}
 
 
 export default function AssegnaAbbonamentoForm({
@@ -47,7 +36,7 @@ export default function AssegnaAbbonamentoForm({
   const tipiAttivi = tipiDisponibili.filter((tp) => tp.stato === 'attivo')
 
   const [tipoId, setTipoId] = useState<string>(tipiAttivi.length > 0 ? String(tipiAttivi[0].id) : '')
-  const [dataInizio, setDataInizio] = useState(oggi())
+  const [dataInizio, setDataInizio] = useState(oggiIso())
   const [dataScadenza, setDataScadenza] = useState('')
   const [prezzo, setPrezzo] = useState<string>('')
   const [statoPagamento, setStatoPagamento] = useState<'da_incassare' | 'pagato'>('da_incassare')
@@ -77,7 +66,7 @@ export default function AssegnaAbbonamentoForm({
     if (!tipo) return
     setPrezzo(String(tipo.prezzo_default))
     if (dataInizio) {
-      setDataScadenza(aggiungiMesi(dataInizio, tipo.durata_mesi))
+      setDataScadenza(aggiungiMesiIso(dataInizio, tipo.durata_mesi))
     }
   }, [tipoId]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -86,7 +75,7 @@ export default function AssegnaAbbonamentoForm({
     if (!dataInizio || !tipoId) return
     const tipo = tipiAttivi.find((tp) => String(tp.id) === tipoId)
     if (!tipo) return
-    setDataScadenza(aggiungiMesi(dataInizio, tipo.durata_mesi))
+    setDataScadenza(aggiungiMesiIso(dataInizio, tipo.durata_mesi))
   }, [dataInizio]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function validate(): boolean {

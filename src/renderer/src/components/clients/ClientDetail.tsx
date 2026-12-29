@@ -33,6 +33,8 @@ import CertificatoForm from '../certificati/CertificatoForm'
 import AssegnaIscrizioneForm from '../memberships/AssegnaIscrizioneForm'
 import AssegnaAbbonamentoForm from '../memberships/AssegnaAbbonamentoForm'
 import EmittiRicevutaForm from '../receipts/EmittiRicevutaForm'
+import { parametriAnnullamento } from '../../utils/ricevute'
+import { apriPdfBase64 } from '../../utils/pdf'
 
 interface ClientDetailProps {
   clienteId: number
@@ -346,19 +348,12 @@ export default function ClientDetail({
   }
 
   /** Apre un PDF (stringa base64) in una nuova finestra */
-  function apriPdf(base64: string): void {
-    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
-    const blob = new Blob([bytes], { type: 'application/pdf' })
-    const url = URL.createObjectURL(blob)
-    window.open(url, '_blank')
-  }
-
   async function handleVisualizzaPdf(ricevuta: RicevutaRow): Promise<void> {
     setPdfLoadingId(ricevuta.id)
     setPdfErrorId(null)
     try {
       const base64 = await window.api.pdf.genera({ ricevutaId: ricevuta.id })
-      apriPdf(base64)
+      apriPdfBase64(base64)
     } catch {
       setPdfErrorId(ricevuta.id)
     } finally {
@@ -1355,7 +1350,7 @@ export default function ClientDetail({
         onClose={() => setAnnullaRicevutaTarget(null)}
         onConfirm={() => void handleAnnullaRicevuta()}
         title={t('ricevute.annulla_dialog.titolo')}
-        message={t('ricevute.annulla_dialog.messaggio')}
+        message={annullaRicevutaTarget ? t('ricevute.annulla_dialog.messaggio', parametriAnnullamento(annullaRicevutaTarget)) : ''}
         confirmLabel={t('ricevute.annulla_dialog.conferma')}
         cancelLabel={t('ricevute.annulla_dialog.annulla')}
         variant="danger"

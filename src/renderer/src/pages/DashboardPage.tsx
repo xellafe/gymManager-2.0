@@ -13,7 +13,7 @@ import ScadenzeWidget, { type FiltroScadenze } from '../components/dashboard/Sca
 import AndamentoWidget from '../components/dashboard/AndamentoWidget'
 import ClientiAttiviWidget from '../components/dashboard/ClientiAttiviWidget'
 import CompleanniBadge from '../components/dashboard/CompleanniBadge'
-import VociDaIncassareDialog from '../components/dashboard/VociDaIncassareDialog'
+import VociDaIncassareDialog, { type VarianteVoci } from '../components/dashboard/VociDaIncassareDialog'
 import { calcolaPeriodo } from '../components/dashboard/PeriodSelector'
 import Button from '../components/ui/Button'
 import Spinner from '../components/ui/Spinner'
@@ -84,7 +84,8 @@ export default function DashboardPage({
   const [inAggiornamento, setInAggiornamento] = useState(false)
   const [andamentoInCaricamento, setAndamentoInCaricamento] = useState(false)
   const [filtroScadenze, setFiltroScadenze] = useState<FiltroScadenze>('tutte')
-  const [vociAperte, setVociAperte] = useState(false)
+  // Elenco di voci aperto in finestra: le non pagate, o le pagate nel periodo senza ricevuta
+  const [vociAperte, setVociAperte] = useState<VarianteVoci | null>(null)
   const scadenzeRef = useRef<HTMLDivElement>(null)
   // Scarta le risposte superate quando il periodo cambia più volte di fila
   const richiestaAndamento = useRef(0)
@@ -221,7 +222,7 @@ export default function DashboardPage({
                 onIscrizioniInScadenza={filtroDaScadenze && (() => filtroDaScadenze('iscrizione'))}
                 onAbbonamentiInScadenza={filtroDaScadenze && (() => filtroDaScadenze('abbonamento'))}
                 onDaRinnovare={() => onNavigate('clients', { filtro: 'iscrizione_scaduta' })}
-                onDaIncassare={() => setVociAperte(true)}
+                onDaIncassare={() => setVociAperte('da_incassare')}
               />
             </div>
           )}
@@ -249,7 +250,8 @@ export default function DashboardPage({
           mostraIncassi={mostra.incassi}
           mostraIscrizioni={mostra.iscrizioni}
           inCaricamento={andamentoInCaricamento}
-          onVediRicevute={() => onNavigate('receipts')}
+          onVediRicevute={() => onNavigate('receipts', { dal, al })}
+          onVediSenzaRicevuta={() => setVociAperte('senza_ricevuta')}
         />
       )}
 
@@ -271,10 +273,12 @@ export default function DashboardPage({
       )}
 
       <VociDaIncassareDialog
-        isOpen={vociAperte}
-        onClose={() => setVociAperte(false)}
+        isOpen={vociAperte !== null}
+        variante={vociAperte ?? 'da_incassare'}
+        periodo={periodoEffettivo}
+        onClose={() => setVociAperte(null)}
         onApriCliente={(clienteId) => {
-          setVociAperte(false)
+          setVociAperte(null)
           apriCliente(clienteId)
         }}
       />

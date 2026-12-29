@@ -35,12 +35,14 @@ export function assegnaIscrizione(data: AssegnaIscrizioneInput): IscrizioneClien
     INSERT INTO iscrizioni_cliente (
       cliente_id, tipo_iscrizione_id,
       data_inizio, data_scadenza,
-      prezzo, stato_pagamento, metodo_pagamento,
+      prezzo, stato_pagamento, data_pagamento, metodo_pagamento,
       note
     ) VALUES (
       @cliente_id, @tipo_iscrizione_id,
       @data_inizio, @data_scadenza,
-      @prezzo, @stato_pagamento, @metodo_pagamento,
+      @prezzo, @stato_pagamento,
+      CASE WHEN @stato_pagamento = 'pagato' THEN date('now', 'localtime') END,
+      @metodo_pagamento,
       @note
     )
   `)
@@ -175,10 +177,12 @@ export function rinnovaIscrizione(
       .prepare(`
         INSERT INTO iscrizioni_cliente (
           cliente_id, tipo_iscrizione_id, data_inizio, data_scadenza,
-          prezzo, stato_pagamento, metodo_pagamento, note
+          prezzo, stato_pagamento, data_pagamento, metodo_pagamento, note
         ) VALUES (
           @cliente_id, @tipo_iscrizione_id, @data_inizio, @data_scadenza,
-          @prezzo, @stato_pagamento, @metodo_pagamento, @note
+          @prezzo, @stato_pagamento,
+          CASE WHEN @stato_pagamento = 'pagato' THEN date('now', 'localtime') END,
+          @metodo_pagamento, @note
         )
       `)
       .run({
@@ -255,12 +259,14 @@ export function assegnaAbbonamento(data: AssegnaAbbonamentoInput): AbbonamentoCl
     INSERT INTO abbonamenti_cliente (
       cliente_id, tipo_abbonamento_id,
       data_inizio, data_scadenza,
-      prezzo, stato_pagamento, metodo_pagamento,
+      prezzo, stato_pagamento, data_pagamento, metodo_pagamento,
       note
     ) VALUES (
       @cliente_id, @tipo_abbonamento_id,
       @data_inizio, @data_scadenza,
-      @prezzo, @stato_pagamento, @metodo_pagamento,
+      @prezzo, @stato_pagamento,
+      CASE WHEN @stato_pagamento = 'pagato' THEN date('now', 'localtime') END,
+      @metodo_pagamento,
       @note
     )
   `)

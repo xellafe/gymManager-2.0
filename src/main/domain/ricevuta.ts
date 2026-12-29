@@ -134,6 +134,17 @@ export function generaHTMLRicevuta(
 
   const totaleFormattato = formatImporto(ricevuta.totale)
 
+  // Ricevuta annullata: resta in archivio con il suo numero, ma il documento lo deve dire
+  // chiaramente, così non si consegna per errore come valido.
+  const annullata = ricevuta.stato === 'annullata'
+  const dataAnnullamento = ricevuta.data_annullamento
+    ? formatDataIT(ricevuta.data_annullamento.slice(0, 10))
+    : ''
+  const avvisoAnnullata = annullata
+    ? `<div class="avviso-stato">RICEVUTA ANNULLATA${dataAnnullamento ? ` il ${escapeHtml(dataAnnullamento)}` : ''}</div>
+    <div class="filigrana" aria-hidden="true">ANNULLATA</div>`
+    : ''
+
   const css = generaCSS()
   const corpo = generaCorpo({
     logoHtml,
@@ -160,6 +171,7 @@ export function generaHTMLRicevuta(
 <body>
   <div class="copia">
     <div class="etichetta-copia">Copia cliente</div>
+    ${avvisoAnnullata}
     ${corpo}
   </div>
 
@@ -169,6 +181,7 @@ export function generaHTMLRicevuta(
 
   <div class="copia">
     <div class="etichetta-copia">Copia matrice</div>
+    ${avvisoAnnullata}
     ${corpo}
   </div>
 </body>
@@ -259,6 +272,30 @@ function generaCSS(): string {
       border: 1px solid #ccc;
       break-inside: avoid;
       page-break-inside: avoid;
+      position: relative;
+    }
+
+    .avviso-stato {
+      border: 2px solid #b91c1c;
+      color: #b91c1c;
+      font-weight: bold;
+      text-align: center;
+      padding: 4px 8px;
+      margin-bottom: 8px;
+      letter-spacing: 0.05em;
+    }
+
+    .filigrana {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-24deg);
+      font-size: 64pt;
+      font-weight: bold;
+      color: rgba(185, 28, 28, 0.14);
+      letter-spacing: 0.1em;
+      pointer-events: none;
+      white-space: nowrap;
     }
 
     .etichetta-copia {

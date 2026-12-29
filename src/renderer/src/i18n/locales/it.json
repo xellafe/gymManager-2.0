@@ -381,14 +381,12 @@
   "ricevute": {
     "titolo": "Ricevute",
     "nuova": "Emetti ricevuta",
-    "nessuna": "Nessuna ricevuta",
     "colonne": {
       "numero": "N°",
       "data": "Data",
       "cliente": "Cliente",
       "importo": "Importo",
       "metodo": "Metodo",
-      "stato_pagamento": "Pagamento",
       "stato": "Stato"
     },
     "azioni": {
@@ -398,50 +396,84 @@
     },
     "stato": {
       "emessa": "Emessa",
-      "annullata": "Annullata"
+      "annullata": "Annullata",
+      "annullata_il": "Annullata il {{data}}"
     },
     "annulla_dialog": {
       "titolo": "Annulla ricevuta",
-      "messaggio": "La ricevuta sarà marcata come annullata. Il numero resterà invariato (nessun buco nella serie). Le voci coperte torneranno «da incassare».",
+      "messaggio": "La ricevuta {{numero}} di {{cliente}} ({{importo}}) resterà in archivio come annullata, con lo stesso numero: nella serie non si creano buchi. Le voci che copriva si potranno mettere su una nuova ricevuta, e il loro stato di pagamento non cambia. L'operazione non si può annullare.",
       "conferma": "Annulla ricevuta",
-      "annulla": "Torna indietro"
+      "annulla": "Torna indietro",
+      "errore": "Non è stato possibile annullare la ricevuta. Riprova; se succede di nuovo, chiudi e riapri l'app.",
+      "gia_annullata": "Questa ricevuta risulta già annullata. Chiudi e aggiorna l'elenco."
     },
     "form": {
       "titolo": "Emetti ricevuta",
-      "voci_pagabili": "Voci da includere",
-      "nessuna_voce": "Nessuna voce da incassare",
+      "voci_pagabili": "Voci senza ricevuta",
+      "nessuna_voce": "Nessuna voce senza ricevuta. Puoi aggiungere una riga libera.",
       "riga_libera": "Aggiungi riga libera",
       "descrizione_libera": "Descrizione",
       "prezzo_libero": "Importo (€)",
       "data_emissione": "Data di emissione",
       "metodo_pagamento": "Metodo di pagamento",
-      "stato_pagamento": "Stato pagamento",
+      "stato_pagamento": "Stato del pagamento",
       "dicitura_pie": "Dicitura a piè di ricevuta",
       "totale": "Totale",
       "emetti": "Emetti ricevuta",
       "errore_nessuna_voce": "Seleziona almeno una voce o aggiungi una riga libera.",
-      "errore_riga_libera": "Ogni riga libera deve avere una descrizione e un importo valido (≥ 0).",
-      "errore_salvataggio": "Errore durante l'emissione della ricevuta. Riprova.",
+      "errore_riga_libera": "Ogni riga libera deve avere una descrizione e un importo valido, es. 25,50.",
+      "errore_salvataggio": "Non è stato possibile emettere la ricevuta. Riprova; se succede di nuovo, chiudi e riapri l'app.",
       "intestatario": "Intestatario",
       "tutore_di": "Tutore di {{cf}}",
       "indirizzo_mancante": "Completa l'indirizzo dell'intestatario nella scheda cliente prima di emettere la ricevuta.",
       "blocco_tutore_mancante": "Per un minore la ricevuta è intestata al tutore. Collega un tutore al cliente prima di emettere.",
       "emessa_ok": "Ricevuta {{numero}} emessa.",
       "visualizza_pdf": "Visualizza PDF",
-      "chiudi": "Chiudi"
+      "chiudi": "Chiudi",
+      "voci_precedenti": "Voci già scadute",
+      "stato_pagamento_aiuto": "Resta scritto sulla ricevuta. Non cambia lo stato di pagamento delle voci, che si gestisce nella scheda del cliente.",
+      "data_obbligatoria": "Inserisci la data di emissione.",
+      "avviso_anno": "Con questa data la ricevuta sarà numerata nella serie {{anno}}.",
+      "avviso_futura": "La data di emissione è nel futuro.",
+      "dicitura_modifica": "Modifica la dicitura a piè di ricevuta",
+      "emetti_importo": "Emetti ricevuta · {{importo}}",
+      "chiudi_senza": "Chiudi senza emettere",
+      "dati_attivita_mancanti": "Mancano la ragione sociale o il codice fiscale/partita IVA dell'attività: la ricevuta uscirebbe incompleta. Completali in Impostazioni › Dati attività."
     },
     "filtri": {
       "anno": "Anno",
       "stato": "Stato",
-      "stato_pagamento": "Pagamento",
-      "cerca": "Cerca per numero o cliente",
-      "tutti_stati": "Tutti gli stati",
+      "cerca": "Cerca",
       "cliente": "Cliente",
       "cliente_cerca": "Cerca cliente…",
-      "cliente_rimuovi": "Rimuovi filtro cliente"
+      "cliente_rimuovi": "Rimuovi filtro cliente",
+      "tutti_anni": "Tutti gli anni",
+      "stato_tutte": "Tutte",
+      "stato_emesse": "Emesse",
+      "stato_annullate": "Annullate",
+      "cerca_placeholder": "Numero (es. 2026-12) o intestatario",
+      "cliente_nessuno": "Nessun cliente trovato",
+      "periodo": "Periodo: dal {{dal}} al {{al}}",
+      "periodo_rimuovi": "Rimuovi filtro periodo"
     },
     "errore_caricamento": "Errore durante il caricamento delle ricevute.",
-    "errore_pdf": "Errore durante la generazione del PDF."
+    "errore_pdf": "Non è stato possibile creare il PDF. Riprova.",
+    "vuoto_anno": "Nessuna ricevuta nel {{anno}}.",
+    "vuoto_tutte": "Non hai ancora emesso ricevute.",
+    "vuoto_guida": "Le ricevute si emettono dalla scheda del cliente, nella sezione Ricevute.",
+    "vuoto_filtri": "Nessuna ricevuta corrisponde ai filtri.",
+    "azzera_filtri": "Azzera filtri",
+    "conteggio_one": "{{count}} ricevuta",
+    "conteggio_other": "{{count}} ricevute",
+    "totale_emesse": "Totale delle emesse: {{importo}}",
+    "azioni_per": "Azioni: ricevuta {{numero}}",
+    "errori": {
+      "CLIENTE_ANONIMIZZATO": "I dati di questo cliente sono stati cancellati: non si possono emettere nuove ricevute.",
+      "CLIENTE_NOT_FOUND": "Cliente non trovato. Chiudi e riapri la scheda del cliente.",
+      "RIFERIMENTO_NON_VALIDO": "Una delle voci non appartiene più a questo cliente. Chiudi e riapri il modulo.",
+      "PDF_TROPPO_GRANDE": "Il PDF non si può creare: il logo è troppo pesante. Caricane uno più leggero in Impostazioni › Dati attività."
+    },
+    "nessuna": "Nessuna ricevuta"
   },
   "impostazioni": {
     "titolo": "Impostazioni",
@@ -566,12 +598,16 @@
     "andamento": {
       "titolo": "Andamento del periodo",
       "incassato": "Incassato",
-      "incassato_dettaglio": "Ricevute pagate",
+      "incassato_dettaglio": "Pagamenti registrati nel periodo",
       "ricevute": "Ricevute emesse",
       "ricevute_dettaglio": "Per un totale di {{importo}}",
       "vedi_ricevute": "Vedi le ricevute",
       "nuove_iscrizioni": "Nuove iscrizioni",
-      "nuove_iscrizioni_dettaglio": "Iscrizioni iniziate nel periodo"
+      "nuove_iscrizioni_dettaglio": "Iscrizioni iniziate nel periodo",
+      "senza_ricevuta_one": "{{importo}} senza ricevuta ({{count}} pagamento)",
+      "senza_ricevuta_other": "{{importo}} senza ricevuta ({{count}} pagamenti)",
+      "vedi_senza_ricevuta": "Vedi quali",
+      "tutti_con_ricevuta": "Tutti i pagamenti hanno la ricevuta"
     },
     "clienti": {
       "titolo": "Clienti attivi",
@@ -603,6 +639,15 @@
         "importo": "Importo"
       },
       "periodo": "{{dal}} – {{al}}"
+    },
+    "senza_ricevuta": {
+      "titolo": "Pagamenti senza ricevuta",
+      "riepilogo_one": "{{count}} voce pagata nel periodo non ha ancora una ricevuta, per un totale di {{totale}}.",
+      "riepilogo_other": "{{count}} voci pagate nel periodo non hanno ancora una ricevuta, per un totale di {{totale}}.",
+      "istruzioni": "Per emetterla apri la scheda del cliente. Se il pagamento è documentato altrove, non serve fare nulla.",
+      "vuoto": "Tutti i pagamenti del periodo hanno la ricevuta.",
+      "tabella": "Pagamenti senza ricevuta",
+      "pagata_il": "Pagata il"
     }
   },
   "changelog": {

@@ -381,14 +381,12 @@
   "ricevute": {
     "titolo": "Receipts",
     "nuova": "Issue receipt",
-    "nessuna": "No receipts",
     "colonne": {
       "numero": "N°",
       "data": "Date",
       "cliente": "Client",
       "importo": "Amount",
       "metodo": "Method",
-      "stato_pagamento": "Payment",
       "stato": "Status"
     },
     "azioni": {
@@ -398,18 +396,21 @@
     },
     "stato": {
       "emessa": "Issued",
-      "annullata": "Cancelled"
+      "annullata": "Cancelled",
+      "annullata_il": "Cancelled on {{data}}"
     },
     "annulla_dialog": {
       "titolo": "Cancel receipt",
-      "messaggio": "The receipt will be marked as cancelled. The number will remain unchanged (no gaps in the series). Covered items will return to «pending».",
+      "messaggio": "Receipt {{numero}} for {{cliente}} ({{importo}}) will stay in the archive as cancelled, with the same number: the series has no gaps. The items it covered can go on a new receipt, and their payment status does not change. This cannot be undone.",
       "conferma": "Cancel receipt",
-      "annulla": "Go back"
+      "annulla": "Go back",
+      "errore": "The receipt could not be cancelled. Try again; if it happens again, close and reopen the app.",
+      "gia_annullata": "This receipt is already cancelled. Close and refresh the list."
     },
     "form": {
       "titolo": "Issue receipt",
-      "voci_pagabili": "Items to include",
-      "nessuna_voce": "No pending items",
+      "voci_pagabili": "Items without a receipt",
+      "nessuna_voce": "No items without a receipt. You can add a free line.",
       "riga_libera": "Add free line",
       "descrizione_libera": "Description",
       "prezzo_libero": "Amount (€)",
@@ -420,28 +421,59 @@
       "totale": "Total",
       "emetti": "Issue receipt",
       "errore_nessuna_voce": "Select at least one item or add a free line.",
-      "errore_riga_libera": "Each free line must have a description and a valid amount (≥ 0).",
-      "errore_salvataggio": "Error issuing receipt. Please try again.",
+      "errore_riga_libera": "Each free line needs a description and a valid amount, e.g. 25.50.",
+      "errore_salvataggio": "The receipt could not be issued. Try again; if it happens again, close and reopen the app.",
       "intestatario": "Recipient",
       "tutore_di": "Guardian of {{cf}}",
       "indirizzo_mancante": "Complete the recipient's address in the client profile before issuing the receipt.",
       "blocco_tutore_mancante": "For a minor, the receipt is addressed to the guardian. Link a guardian to the client before issuing.",
       "emessa_ok": "Receipt {{numero}} issued.",
       "visualizza_pdf": "View PDF",
-      "chiudi": "Close"
+      "chiudi": "Close",
+      "voci_precedenti": "Already expired items",
+      "stato_pagamento_aiuto": "It stays on the receipt. It does not change the items' payment status, which you manage in the client's card.",
+      "data_obbligatoria": "Enter the issue date.",
+      "avviso_anno": "With this date the receipt will be numbered in the {{anno}} series.",
+      "avviso_futura": "The issue date is in the future.",
+      "dicitura_modifica": "Edit the receipt footer text",
+      "emetti_importo": "Issue receipt · {{importo}}",
+      "chiudi_senza": "Close without issuing",
+      "dati_attivita_mancanti": "The business name or tax code/VAT number is missing: the receipt would be incomplete. Fill them in under Settings › Business details."
     },
     "filtri": {
       "anno": "Year",
       "stato": "Status",
-      "stato_pagamento": "Payment",
-      "cerca": "Search by number or client",
-      "tutti_stati": "All statuses",
+      "cerca": "Search",
       "cliente": "Client",
       "cliente_cerca": "Search client…",
-      "cliente_rimuovi": "Clear client filter"
+      "cliente_rimuovi": "Clear client filter",
+      "tutti_anni": "All years",
+      "stato_tutte": "All",
+      "stato_emesse": "Issued",
+      "stato_annullate": "Cancelled",
+      "cerca_placeholder": "Number (e.g. 2026-12) or recipient",
+      "cliente_nessuno": "No client found",
+      "periodo": "Period: from {{dal}} to {{al}}",
+      "periodo_rimuovi": "Remove period filter"
     },
     "errore_caricamento": "Error loading receipts.",
-    "errore_pdf": "Error generating PDF."
+    "errore_pdf": "The PDF could not be created. Try again.",
+    "vuoto_anno": "No receipts in {{anno}}.",
+    "vuoto_tutte": "You have not issued any receipts yet.",
+    "vuoto_guida": "Receipts are issued from the client's card, in the Receipts section.",
+    "vuoto_filtri": "No receipts match the filters.",
+    "azzera_filtri": "Clear filters",
+    "conteggio_one": "{{count}} receipt",
+    "conteggio_other": "{{count}} receipts",
+    "totale_emesse": "Total issued: {{importo}}",
+    "azioni_per": "Actions: receipt {{numero}}",
+    "errori": {
+      "CLIENTE_ANONIMIZZATO": "This client's data has been erased: no new receipts can be issued.",
+      "CLIENTE_NOT_FOUND": "Client not found. Close and reopen the client's card.",
+      "RIFERIMENTO_NON_VALIDO": "One of the items no longer belongs to this client. Close and reopen the form.",
+      "PDF_TROPPO_GRANDE": "The PDF cannot be created: the logo is too large. Upload a lighter one in Settings › Business details."
+    },
+    "nessuna": "No receipts"
   },
   "impostazioni": {
     "titolo": "Settings",
@@ -566,12 +598,16 @@
     "andamento": {
       "titolo": "Period overview",
       "incassato": "Collected",
-      "incassato_dettaglio": "Paid receipts",
+      "incassato_dettaglio": "Payments recorded in the period",
       "ricevute": "Receipts issued",
       "ricevute_dettaglio": "Totalling {{importo}}",
       "vedi_ricevute": "View receipts",
       "nuove_iscrizioni": "New memberships",
-      "nuove_iscrizioni_dettaglio": "Memberships started in the period"
+      "nuove_iscrizioni_dettaglio": "Memberships started in the period",
+      "senza_ricevuta_one": "{{importo}} without a receipt ({{count}} payment)",
+      "senza_ricevuta_other": "{{importo}} without a receipt ({{count}} payments)",
+      "vedi_senza_ricevuta": "See which",
+      "tutti_con_ricevuta": "Every payment has a receipt"
     },
     "clienti": {
       "titolo": "Active clients",
@@ -603,6 +639,15 @@
         "importo": "Amount"
       },
       "periodo": "{{dal}} – {{al}}"
+    },
+    "senza_ricevuta": {
+      "titolo": "Payments without a receipt",
+      "riepilogo_one": "{{count}} item paid in the period has no receipt yet, for a total of {{totale}}.",
+      "riepilogo_other": "{{count}} items paid in the period have no receipt yet, for a total of {{totale}}.",
+      "istruzioni": "To issue one, open the client record. If the payment is documented elsewhere, nothing else is needed.",
+      "vuoto": "Every payment in the period has a receipt.",
+      "tabella": "Payments without a receipt",
+      "pagata_il": "Paid on"
     }
   },
   "changelog": {

@@ -54,10 +54,18 @@ export interface AbbonamentoPerTipo {
 }
 
 export interface IncassiPeriodo {
-  totale_pagato: number
-  totale_da_incassare: number
+  /** Pagamenti registrati nel periodo (voci per data di pagamento + righe libere di ricevute pagate) */
+  incassato: number
+  /** Parte dell'incassato su voci che non hanno ancora una ricevuta emessa */
+  senza_ricevuta_totale: number
+  senza_ricevuta_voci: number
   ricevute_emesse: number
   totale_ricevute: number
+}
+
+/** Voce pagata ma non coperta da una ricevuta emessa. */
+export interface VocePagataSenzaRicevuta extends VoceDaIncassare {
+  data_pagamento: string
 }
 
 export interface NuoviTesseramenti {
@@ -378,33 +386,108 @@ export function getDistribuzioneAbbonamenti(soloAttivi = true): AbbonamentoPerTi
   return rows
 }
 
+// Voci (iscrizioni e abbonamenti non invalidati) pagate nel periodo, con l'indicazione se sono
+// già su una ricevuta emessa. Un pagamento senza ricevuta è lecito (FUNZIONALITA: pagamenti
+// gestiti altrove), ma va reso visibile perché di solito la ricevuta è ancora da emettere.
+const VOCI_PAGATE_NEL_PERIODO = `
+  SELECT 'iscrizione' AS tipo, ic.id AS voce_id, c.id AS cliente_id, c.nome, c.cognome, c.stato AS stato_cliente,
+         ti.nome AS nome_tipo, ic.data_inizio, ic.data_scadenza, ic.prezzo, ic.data_pagamento,
+         EXISTS (
+           SELECT 1 FROM righe_ricevuta rr JOIN ricevute r ON r.id = rr.ricevuta_id
+           WHERE rr.tipo = 'iscrizione' AND rr.riferimento_id = ic.id AND r.stato = 'emessa'
+         ) AS con_ricevuta
+  FROM iscrizioni_cliente ic
+  JOIN clienti c ON c.id = ic.cliente_id
+  JOIN tipi_iscrizione ti ON ti.id = ic.tipo_iscrizione_id
+  WHERE ic.stato != 'invalidata'
+    AND ic.stato_pagamento = 'pagato'
+    AND ic.data_pagamento BETWEEN :dal AND :al
+  UNION ALL
+  SELECT 'abbonamento' AS tipo, ac.id AS voce_id, c.id AS cliente_id, c.nome, c.cognome, c.stato AS stato_cliente,
+         ta.nome AS nome_tipo, ac.data_inizio, ac.data_scadenza, ac.prezzo, ac.data_pagamento,
+         EXISTS (
+           SELECT 1 FROM righe_ricevuta rr JOIN ricevute r ON r.id = rr.ricevuta_id
+           WHERE rr.tipo = 'abbonamento' AND rr.riferimento_id = ac.id AND r.stato = 'emessa'
+         ) AS con_ricevuta
+  FROM abbonamenti_cliente ac
+  JOIN clienti c ON c.id = ac.cliente_id
+  JOIN tipi_abbonamento ta ON ta.id = ac.tipo_abbonamento_id
+  WHERE ac.stato != 'invalidato'
+    AND ac.stato_pagamento = 'pagato'
+    AND ac.data_pagamento BETWEEN :dal AND :al
+`
+
 /**
- * Incassi nel periodo selezionato, basati sulle ricevute NON annullate.
+ * Incassi nel periodo selezionato.
  *
- * - totale_pagato:        somma delle ricevute emesse (stato='emessa') e pagate nel periodo
- * - totale_da_incassare:  somma delle ricevute emesse (stato='emessa') con stato_pagamento='da_incassare'
- *                         nel periodo. Si escludono le annullate per evitare doppio conteggio
- *                         con le voci già riportate a 'da_incassare' sulle associazioni cliente.
- * - ricevute_emesse:      numero di ricevute con stato='emessa' nel periodo
- * - totale_ricevute:      valore totale delle ricevute emesse (stato='emessa') nel periodo
+ * Ricevuta e pagamento sono disaccoppiati (invariante 5), quindi l'incassato viene dai pagamenti
+ * registrati, non dalle ricevute:
+ * - incassato:              voci pagate con data_pagamento nel periodo, più le righe libere delle
+ *                           ricevute emesse nel periodo e segnate pagate (non hanno una voce propria)
+ * - senza_ricevuta_*:       le voci pagate nel periodo che non sono su una ricevuta emessa, dei soli
+ *                           clienti attivi (come per «da incassare»); dettaglio in getPagatiSenzaRicevuta()
+ * - ricevute_emesse/totale: ricevute non annullate con data_emissione nel periodo
  */
 export function getIncassiPeriodo(periodo: DashboardPeriodo): IncassiPeriodo {
   const db = getDatabase()
+  const params = { dal: periodo.dal, al: periodo.al }
 
-  const row = db
+  const voci = db
     .prepare(
       `SELECT
-         COALESCE(SUM(CASE WHEN stato_pagamento = 'pagato' THEN totale ELSE 0 END), 0) AS totale_pagato,
-         COALESCE(SUM(CASE WHEN stato_pagamento = 'da_incassare' THEN totale ELSE 0 END), 0) AS totale_da_incassare,
-         COUNT(*) AS ricevute_emesse,
-         COALESCE(SUM(totale), 0) AS totale_ricevute
+         COALESCE(SUM(prezzo), 0) AS pagato_voci,
+         COALESCE(SUM(CASE WHEN con_ricevuta = 0 AND stato_cliente = 'attivo' THEN prezzo ELSE 0 END), 0)
+           AS senza_ricevuta_totale,
+         COALESCE(SUM(CASE WHEN con_ricevuta = 0 AND stato_cliente = 'attivo' THEN 1 ELSE 0 END), 0)
+           AS senza_ricevuta_voci
+       FROM (${VOCI_PAGATE_NEL_PERIODO})`
+    )
+    .get(params) as { pagato_voci: number; senza_ricevuta_totale: number; senza_ricevuta_voci: number }
+
+  const righeLibere = db
+    .prepare(
+      `SELECT COALESCE(SUM(rr.prezzo), 0) AS totale
+       FROM righe_ricevuta rr
+       JOIN ricevute r ON r.id = rr.ricevuta_id
+       WHERE rr.tipo = 'libera'
+         AND r.stato = 'emessa'
+         AND r.stato_pagamento = 'pagato'
+         AND r.data_emissione BETWEEN :dal AND :al`
+    )
+    .get(params) as { totale: number }
+
+  const ricevute = db
+    .prepare(
+      `SELECT COUNT(*) AS ricevute_emesse, COALESCE(SUM(totale), 0) AS totale_ricevute
        FROM ricevute
        WHERE data_emissione BETWEEN :dal AND :al
          AND stato = 'emessa'`
     )
-    .get({ dal: periodo.dal, al: periodo.al }) as IncassiPeriodo
+    .get(params) as { ricevute_emesse: number; totale_ricevute: number }
 
-  return row
+  return {
+    incassato: voci.pagato_voci + righeLibere.totale,
+    senza_ricevuta_totale: voci.senza_ricevuta_totale,
+    senza_ricevuta_voci: voci.senza_ricevuta_voci,
+    ricevute_emesse: ricevute.ricevute_emesse,
+    totale_ricevute: ricevute.totale_ricevute,
+  }
+}
+
+/**
+ * Voci pagate nel periodo e non ancora su una ricevuta emessa, dei clienti attivi:
+ * il dettaglio di senza_ricevuta_* di getIncassiPeriodo(). Dalla più vecchia per data di pagamento.
+ */
+export function getPagatiSenzaRicevuta(periodo: DashboardPeriodo): VocePagataSenzaRicevuta[] {
+  const db = getDatabase()
+  return db
+    .prepare(
+      `SELECT tipo, voce_id, cliente_id, nome, cognome, nome_tipo, data_inizio, data_scadenza, prezzo, data_pagamento
+       FROM (${VOCI_PAGATE_NEL_PERIODO})
+       WHERE con_ricevuta = 0 AND stato_cliente = 'attivo'
+       ORDER BY data_pagamento ASC, cognome ASC, nome ASC`
+    )
+    .all({ dal: periodo.dal, al: periodo.al }) as VocePagataSenzaRicevuta[]
 }
 
 /**

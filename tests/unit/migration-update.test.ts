@@ -230,7 +230,7 @@ describe('Simulazione update con cambio schema F6', () => {
     runMigrations(db)
 
     // Dopo l'upgrade: tutte le migrazioni applicate
-    expect(getAppliedVersions(db)).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
+    expect(getAppliedVersions(db)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
   })
 
   // Test 8: tutte le tabelle preesistenti sopravvivono alla migrazione 005
@@ -265,6 +265,8 @@ describe('Simulazione update con cambio schema F6', () => {
     expect(pending).toContain(6)
     expect(pending).toContain(7)
     expect(pending).toContain(8)
-    expect(pending).toHaveLength(8)
+    expect(pending).toContain(9)
+    expect(pending).toContain(10)
+    expect(pending).toHaveLength(10)
   })
 })

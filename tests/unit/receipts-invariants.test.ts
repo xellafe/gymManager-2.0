@@ -35,7 +35,8 @@ import {
   getVociPagabili,
   setStatoPagamentoIscrizione,
   setStatoPagamentoAbbonamento,
-  getUltimoNumeroRicevuta
+  getUltimoNumeroRicevuta,
+  salvaDatiAttivitaSeMancanti
 } from '../../src/main/db/receipts-repository'
 import { createCliente } from '../../src/main/db/clients-repository'
 import type { CreaRicevutaInput } from '../../src/types/shared'
@@ -935,5 +936,48 @@ describe('listRicevute — filtro clienteId (B12)', () => {
     const r2026 = listRicevute({ clienteId: c1, anno: 2026 })
     expect(r2026.length).toBe(1)
     expect(r2026[0].anno).toBe(2026)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Invariante 5 — documento stabile: copia dei dati attività (migrazione 009)
+// ---------------------------------------------------------------------------
+
+describe('Copia dei dati attività sulla ricevuta', () => {
+  const attivita = {
+    ragione_sociale: 'ASD Esempio',
+    indirizzo: 'Via Roma 1, Torino',
+    codice_fiscale_piva: '12345678901',
+    logo_base64: 'data:image/png;base64,AAA',
+    dicitura_pie_default: 'Dicitura predefinita'
+  }
+
+  it("all'emissione salva dati attività e dicitura effettiva", () => {
+    const clienteId = creaCliente(_testDb!)
+    const r = creaRicevuta(buildInput(clienteId), attivita)
+    expect(r.attivita_ragione_sociale).toBe('ASD Esempio')
+    expect(r.attivita_indirizzo).toBe('Via Roma 1, Torino')
+    expect(r.attivita_cf_piva).toBe('12345678901')
+    expect(r.attivita_logo).toBe('data:image/png;base64,AAA')
+    expect(r.dicitura_pie).toBe('Dicitura predefinita')
+  })
+
+  it('la dicitura scelta per la ricevuta prevale sulla predefinita', () => {
+    const clienteId = creaCliente(_testDb!)
+    const r = creaRicevuta(buildInput(clienteId, { dictPie: 'Solo per questa' }), attivita)
+    expect(r.dicitura_pie).toBe('Solo per questa')
+  })
+
+  it('salvaDatiAttivitaSeMancanti completa le ricevute precedenti e poi non le cambia più', () => {
+    const clienteId = creaCliente(_testDb!)
+    const r = creaRicevuta(buildInput(clienteId)) // come prima della migrazione: niente copia
+    expect(r.attivita_ragione_sociale).toBeNull()
+
+    salvaDatiAttivitaSeMancanti(r.id, attivita)
+    salvaDatiAttivitaSeMancanti(r.id, { ...attivita, ragione_sociale: 'Nuovo nome' })
+
+    const riletta = getRicevuta(r.id)!
+    expect(riletta.attivita_ragione_sociale).toBe('ASD Esempio')
+    expect(riletta.dicitura_pie).toBe('Dicitura predefinita')
   })
 })

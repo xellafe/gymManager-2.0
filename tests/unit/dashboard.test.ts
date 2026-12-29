@@ -33,8 +33,10 @@ import {
   getIncassiPeriodo,
   getNuoviTesseramenti,
   getCompleanni,
-  getVociDaIncassare
+  getVociDaIncassare,
+  getPagatiSenzaRicevuta
 } from '../../src/main/db/dashboard-repository'
+import { setStatoPagamentoIscrizione } from '../../src/main/db/receipts-repository'
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -536,20 +538,107 @@ describe('getDistribuzioneAbbonamenti', () => {
 // ---------------------------------------------------------------------------
 
 describe('getIncassiPeriodo', () => {
-  it('somma correttamente i pagati nel periodo', () => {
+  const MARZO = { dal: '2026-03-01', al: '2026-03-31' }
+
+  function segnaPagata(tabella: 'iscrizioni_cliente' | 'abbonamenti_cliente', id: number, data: string): void {
+    _testDb!
+      .prepare(`UPDATE ${tabella} SET stato_pagamento = 'pagato', data_pagamento = ? WHERE id = ?`)
+      .run(data, id)
+  }
+
+  function aggiungiRiga(ricevutaId: number, tipo: 'iscrizione' | 'abbonamento' | 'libera', rifId: number | null, prezzo: number): void {
+    _testDb!
+      .prepare(
+        `INSERT INTO righe_ricevuta (ricevuta_id, tipo, riferimento_id, descrizione, prezzo) VALUES (?, ?, ?, 'Voce', ?)`
+      )
+      .run(ricevutaId, tipo, rifId, prezzo)
+  }
+
+  it("l'incassato somma le voci pagate nel periodo, per data di pagamento", () => {
     const db = _testDb!
     const c1 = creaCliente(db, 'AAABBB80A01H501Z')
+    const tipoIsc = creaTipoIscrizione(db)
+    const tipoAbb = creaTipoAbbonamento(db)
 
-    creaRicevuta(db, c1, { dataEmissione: '2026-03-01', totale: 100, statoPagamento: 'pagato' })
-    creaRicevuta(db, c1, { dataEmissione: '2026-03-15', totale: 50, statoPagamento: 'pagato' })
-    // Fuori periodo
-    creaRicevuta(db, c1, { dataEmissione: '2026-04-10', totale: 200, statoPagamento: 'pagato' })
+    segnaPagata('iscrizioni_cliente', assegnaIscrizione(db, c1, tipoIsc, { prezzo: 30 }), '2026-03-05')
+    segnaPagata('abbonamenti_cliente', assegnaAbbonamento(db, c1, tipoAbb, { prezzo: 40 }), '2026-03-31')
+    // Fuori periodo, invalidata, non pagata: non contano
+    segnaPagata('abbonamenti_cliente', assegnaAbbonamento(db, c1, tipoAbb, { prezzo: 500 }), '2026-04-01')
+    segnaPagata('abbonamenti_cliente', assegnaAbbonamento(db, c1, tipoAbb, { prezzo: 700, stato: 'invalidato' }), '2026-03-10')
+    assegnaAbbonamento(db, c1, tipoAbb, { prezzo: 900 })
 
-    const result = getIncassiPeriodo({ dal: '2026-03-01', al: '2026-03-31' })
-    expect(result.totale_pagato).toBe(150)
+    expect(getIncassiPeriodo(MARZO).incassato).toBe(70)
   })
 
-  it('conta le ricevute emesse nel periodo', () => {
+  it('una ricevuta non fa incassare nulla da sola: conta il pagamento delle voci', () => {
+    const db = _testDb!
+    const c1 = creaCliente(db, 'AAABBB80A01H501Z')
+    const tipoIsc = creaTipoIscrizione(db)
+    const isc = assegnaIscrizione(db, c1, tipoIsc, { prezzo: 30 }) // da incassare
+    const r = creaRicevuta(db, c1, { dataEmissione: '2026-03-02', totale: 30, statoPagamento: 'pagato' })
+    aggiungiRiga(r, 'iscrizione', isc, 30)
+
+    const result = getIncassiPeriodo(MARZO)
+    expect(result.incassato).toBe(0)
+    expect(result.ricevute_emesse).toBe(1)
+    expect(result.totale_ricevute).toBe(30)
+  })
+
+  it('le righe libere delle ricevute pagate nel periodo entrano nell\'incassato', () => {
+    const db = _testDb!
+    const c1 = creaCliente(db, 'AAABBB80A01H501Z')
+    const pagata = creaRicevuta(db, c1, { dataEmissione: '2026-03-02', totale: 15, statoPagamento: 'pagato' })
+    aggiungiRiga(pagata, 'libera', null, 15)
+    const daIncassare = creaRicevuta(db, c1, { dataEmissione: '2026-03-03', totale: 20, statoPagamento: 'da_incassare' })
+    aggiungiRiga(daIncassare, 'libera', null, 20)
+    const annullata = creaRicevuta(db, c1, { dataEmissione: '2026-03-04', totale: 25, stato: 'annullata' })
+    aggiungiRiga(annullata, 'libera', null, 25)
+
+    expect(getIncassiPeriodo(MARZO).incassato).toBe(15)
+  })
+
+  it('segnala le voci pagate senza ricevuta emessa (le annullate non valgono)', () => {
+    const db = _testDb!
+    const c1 = creaCliente(db, 'AAABBB80A01H501Z')
+    const tipoAbb = creaTipoAbbonamento(db)
+
+    const conRicevuta = assegnaAbbonamento(db, c1, tipoAbb, { prezzo: 40 })
+    segnaPagata('abbonamenti_cliente', conRicevuta, '2026-03-05')
+    aggiungiRiga(creaRicevuta(db, c1, { dataEmissione: '2026-03-05', totale: 40 }), 'abbonamento', conRicevuta, 40)
+
+    const ricevutaAnnullata = assegnaAbbonamento(db, c1, tipoAbb, { prezzo: 25 })
+    segnaPagata('abbonamenti_cliente', ricevutaAnnullata, '2026-03-06')
+    aggiungiRiga(creaRicevuta(db, c1, { dataEmissione: '2026-03-06', totale: 25, stato: 'annullata' }), 'abbonamento', ricevutaAnnullata, 25)
+
+    const senza = assegnaAbbonamento(db, c1, tipoAbb, { prezzo: 10 })
+    segnaPagata('abbonamenti_cliente', senza, '2026-03-07')
+
+    const result = getIncassiPeriodo(MARZO)
+    expect(result.incassato).toBe(75)
+    expect(result.senza_ricevuta_voci).toBe(2)
+    expect(result.senza_ricevuta_totale).toBe(35)
+
+    const elenco = getPagatiSenzaRicevuta(MARZO)
+    expect(elenco.map((v) => [v.voce_id, v.data_pagamento])).toEqual([
+      [ricevutaAnnullata, '2026-03-06'],
+      [senza, '2026-03-07'],
+    ])
+  })
+
+  it('i clienti anonimizzati contano nell\'incassato ma non tra i pagamenti senza ricevuta', () => {
+    const db = _testDb!
+    const c1 = creaCliente(db, 'AAABBB80A01H501Z')
+    const tipoIsc = creaTipoIscrizione(db)
+    segnaPagata('iscrizioni_cliente', assegnaIscrizione(db, c1, tipoIsc, { prezzo: 30 }), '2026-03-05')
+    db.prepare(`UPDATE clienti SET stato = 'anonimizzato' WHERE id = ?`).run(c1)
+
+    const result = getIncassiPeriodo(MARZO)
+    expect(result.incassato).toBe(30)
+    expect(result.senza_ricevuta_voci).toBe(0)
+    expect(getPagatiSenzaRicevuta(MARZO)).toEqual([])
+  })
+
+  it('conta le ricevute emesse nel periodo, escluse le annullate', () => {
     const db = _testDb!
     const c1 = creaCliente(db, 'AAABBB80A01H501Z')
 
@@ -559,45 +648,45 @@ describe('getIncassiPeriodo', () => {
     // Fuori periodo
     creaRicevuta(db, c1, { dataEmissione: '2026-04-01', stato: 'emessa' })
 
-    const result = getIncassiPeriodo({ dal: '2026-03-01', al: '2026-03-31' })
+    const result = getIncassiPeriodo(MARZO)
     expect(result.ricevute_emesse).toBe(2)
+    expect(result.totale_ricevute).toBe(200)
   })
 
-  it('restituisce zeri per un periodo senza ricevute', () => {
-    const result = getIncassiPeriodo({ dal: '2020-01-01', al: '2020-12-31' })
-    expect(result.totale_pagato).toBe(0)
-    expect(result.totale_da_incassare).toBe(0)
-    expect(result.ricevute_emesse).toBe(0)
-    expect(result.totale_ricevute).toBe(0)
-  })
-
-  it('somma correttamente le ricevute da incassare nel periodo', () => {
-    const db = _testDb!
-    const c1 = creaCliente(db, 'CCCDDD85B02H501Z')
-
-    creaRicevuta(db, c1, { dataEmissione: '2026-03-05', totale: 80, statoPagamento: 'da_incassare' })
-    creaRicevuta(db, c1, { dataEmissione: '2026-03-12', totale: 40, statoPagamento: 'da_incassare' })
-
-    const result = getIncassiPeriodo({ dal: '2026-03-01', al: '2026-03-31' })
-    expect(result.totale_da_incassare).toBe(120)
-  })
-
-  it('le ricevute annullate NON contribuiscono al totale da incassare (DC-B)', () => {
-    const db = _testDb!
-    const c1 = creaCliente(db, 'EEEFFF90C03H501Z')
-
-    creaRicevuta(db, c1, {
-      dataEmissione: '2026-03-07',
-      totale: 60,
-      statoPagamento: 'da_incassare',
-      stato: 'annullata'
+  it('restituisce zeri per un periodo senza movimenti', () => {
+    expect(getIncassiPeriodo({ dal: '2020-01-01', al: '2020-12-31' })).toEqual({
+      incassato: 0,
+      senza_ricevuta_totale: 0,
+      senza_ricevuta_voci: 0,
+      ricevute_emesse: 0,
+      totale_ricevute: 0,
     })
-    // Solo questa deve contare
-    creaRicevuta(db, c1, { dataEmissione: '2026-03-14', totale: 30, statoPagamento: 'da_incassare' })
+  })
+})
 
-    const result = getIncassiPeriodo({ dal: '2026-03-01', al: '2026-03-31' })
-    expect(result.totale_da_incassare).toBe(30)  // solo la non annullata
-    expect(result.ricevute_emesse).toBe(1)        // l'annullata non conta
+describe('data di pagamento delle voci', () => {
+  function dataPagamento(id: number): string | null {
+    return (_testDb!.prepare('SELECT data_pagamento FROM iscrizioni_cliente WHERE id = ?').get(id) as {
+      data_pagamento: string | null
+    }).data_pagamento
+  }
+
+  it('si registra quando la voce diventa pagata, resta se già pagata, si azzera se torna da incassare', () => {
+    const db = _testDb!
+    const c1 = creaCliente(db, 'AAABBB80A01H501Z')
+    const isc = assegnaIscrizione(db, c1, creaTipoIscrizione(db))
+    expect(dataPagamento(isc)).toBeNull()
+
+    setStatoPagamentoIscrizione(isc, 'pagato')
+    const oggi = dataPagamento(isc)
+    expect(oggi).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+
+    db.prepare(`UPDATE iscrizioni_cliente SET data_pagamento = '2026-01-15' WHERE id = ?`).run(isc)
+    setStatoPagamentoIscrizione(isc, 'pagato')
+    expect(dataPagamento(isc)).toBe('2026-01-15')
+
+    setStatoPagamentoIscrizione(isc, 'da_incassare')
+    expect(dataPagamento(isc)).toBeNull()
   })
 })
 

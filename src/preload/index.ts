@@ -31,6 +31,7 @@ import type {
   CreaRicevutaInput,
   WidgetIndicatori,
   VoceDaIncassare,
+  VocePagataSenzaRicevuta,
   ClienteInScadenza,
   AbbonamentoPerTipo,
   IncassiPeriodo,
@@ -307,6 +308,9 @@ const api: ElectronAPI = {
     },
     vociDaIncassare(): Promise<VoceDaIncassare[]> {
       return ipcRenderer.invoke('dashboard:voci-da-incassare')
+    },
+    pagatiSenzaRicevuta(params: { periodo: DashboardPeriodo }): Promise<VocePagataSenzaRicevuta[]> {
+      return ipcRenderer.invoke('dashboard:pagati-senza-ricevuta', params)
     }
   },
 
