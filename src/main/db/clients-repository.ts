@@ -203,6 +203,8 @@ export function listClienti(filters?: ClientiFilters, giorniPreavvisoCert = 30):
       `cm.data_scadenza IS NOT NULL AND julianday(cm.data_scadenza) - julianday(date('now')) > ?`
     )
     extraParams.push(giorniPreavvisoCert)
+  } else if (filters?.stato_certificato === 'mancante') {
+    extraWhere.push(`cm.data_scadenza IS NULL`)
   } else if (filters?.stato_certificato === 'da_gestire') {
     // In scadenza (0..giorni) + già scaduti (<0): tutto ciò che richiede rinnovo.
     extraWhere.push(
@@ -239,6 +241,7 @@ export function listClienti(filters?: ClientiFilters, giorniPreavvisoCert = 30):
       ic.stato AS iscrizione_stato,
       ic.data_scadenza AS iscrizione_scadenza,
       COALESCE(ac.cnt, 0) AS abbonamenti_attivi_count,
+      ac.nomi AS abbonamenti_attivi_nomi,
       tut.nome AS tutore_nome, tut.cognome AS tutore_cognome, tut.codice_fiscale AS tutore_cf,
       tut.via AS tutore_via, tut.civico AS tutore_civico, tut.citta AS tutore_citta,
       tut.provincia AS tutore_provincia, tut.cap AS tutore_cap
@@ -250,24 +253,36 @@ export function listClienti(filters?: ClientiFilters, giorniPreavvisoCert = 30):
       FROM certificati_medici
     ) cm ON cm.cliente_id = c.id AND cm.rn = 1
     LEFT JOIN (
-      SELECT cliente_id, stato, data_scadenza
+      -- iscrizione da mostrare: l'attiva se c'è, altrimenti la scaduta più recente;
+      -- un'invalidata compare solo se il cliente non ne ha altre
+      SELECT cliente_id, stato, data_scadenza,
+        ROW_NUMBER() OVER (
+          PARTITION BY cliente_id
+          ORDER BY CASE stato WHEN 'attiva' THEN 0 WHEN 'scaduta' THEN 1 ELSE 2 END,
+            data_scadenza DESC, id DESC
+        ) AS rn
       FROM iscrizioni_cliente
-      WHERE stato = 'attiva'
-    ) ic ON ic.cliente_id = c.id
+    ) ic ON ic.cliente_id = c.id AND ic.rn = 1
     LEFT JOIN (
-      SELECT cliente_id, COUNT(*) AS cnt
-      FROM abbonamenti_cliente
-      WHERE stato = 'attivo'
-      GROUP BY cliente_id
+      SELECT a.cliente_id, COUNT(*) AS cnt, GROUP_CONCAT(ta.nome, ', ') AS nomi
+      FROM abbonamenti_cliente a
+      JOIN tipi_abbonamento ta ON ta.id = a.tipo_abbonamento_id
+      WHERE a.stato = 'attivo'
+      GROUP BY a.cliente_id
     ) ac ON ac.cliente_id = c.id
     LEFT JOIN clienti tut ON tut.id = c.tutore_id
     WHERE c.stato = ?
-      AND (? IS NULL OR c.nome LIKE ? OR c.cognome LIKE ? OR c.codice_fiscale LIKE ?)
+      AND (? IS NULL
+        OR c.nome LIKE ? OR c.cognome LIKE ? OR c.codice_fiscale LIKE ?
+        OR c.numero_tessera LIKE ?
+        OR (c.nome || ' ' || c.cognome) LIKE ?
+        OR (c.cognome || ' ' || c.nome) LIKE ?)
       ${extraWhereStr}
+    ORDER BY c.cognome COLLATE NOCASE, c.nome COLLATE NOCASE, c.id
     LIMIT ? OFFSET ?
   `
     )
-    .all(stato, search, search, search, search, ...extraParams, limit, offset)
+    .all(stato, ...Array<string | null>(7).fill(search), ...extraParams, limit, offset)
 
   return rows as ClienteRow[]
 }

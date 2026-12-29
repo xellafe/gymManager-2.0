@@ -108,18 +108,16 @@
   "clienti": {
     "titolo": "Clients",
     "nuovo": "New client",
-    "cerca": "Search by name, surname or tax code",
-    "nessuno_trovato": "No clients found",
-    "nessuno_trovato_desc": "Try changing the search criteria or add a new client.",
+    "cerca": "Search by surname, name, tax code or card number",
     "nessun_risultato_filtro": "No clients match the filters",
-    "nessun_risultato_filtro_desc": "Try changing or clearing the search.",
-    "errore_caricamento": "Error loading clients.",
+    "nessun_risultato_filtro_desc": "Try removing one or more filters.",
+    "errore_caricamento": "The clients could not be loaded.",
     "colonne": {
       "tessera": "Membership N°",
-      "nome": "Name",
+      "nome": "Surname and name",
       "iscrizione": "Membership",
       "certificato": "Certificate",
-      "abbonamenti": "Subscriptions",
+      "abbonamenti": "Active subscriptions",
       "azioni": "Actions"
     },
     "dettaglio": {
@@ -206,7 +204,7 @@
       "tutti": "All",
       "iscrizione_attiva": "Active",
       "iscrizione_scaduta": "Expired",
-      "iscrizione_assente": "None",
+      "iscrizione_assente": "Never enrolled",
       "certificato": "Certificate",
       "cert_valido": "Valid",
       "cert_in_scadenza": "Expiring soon",
@@ -215,10 +213,11 @@
       "tipo_abbonamento": "Subscription type",
       "eta": "Age",
       "eta_minorenni": "Minors",
-      "eta_maggiorenni": "Adults"
+      "eta_maggiorenni": "Adults",
+      "cert_mancante": "Missing",
+      "azzera": "Clear filters",
+      "tipi_non_disponibili": "Type list unavailable"
     },
-    "conteggio_totale": "{{totale}} clients",
-    "conteggio_filtrati": "{{filtrati}}/{{totale}}",
     "anonimizza": {
       "titolo": "Anonymize client",
       "messaggio": "Personal data will be permanently deleted. Receipts, memberships and subscriptions will remain intact.",
@@ -232,7 +231,7 @@
       "stato_valido": "Valid",
       "stato_in_scadenza": "Expiring soon",
       "stato_scaduto": "Expired",
-      "stato_assente": "Absent",
+      "stato_assente": "Missing",
       "aggiorna": "Update certificate",
       "form_titolo": "Update medical certificate",
       "tipo_label": "Certificate type",
@@ -280,6 +279,30 @@
         "DATA_NON_VALIDA": "Invalid date of birth: \"{{valore}}\".",
         "SESSO_NON_VALIDO": "Invalid gender: \"{{valore}}\" (expected M or F)."
       }
+    },
+    "cerca_etichetta": "Search clients",
+    "conteggio_totale_one": "{{count}} client",
+    "conteggio_totale_other": "{{count}} clients",
+    "conteggio_filtrati_one": "{{count}} client of {{totale}}",
+    "conteggio_filtrati_other": "{{count}} clients of {{totale}}",
+    "aggiornamento": "Updating…",
+    "vuoto": {
+      "titolo": "No clients yet",
+      "desc": "Add your first client, or import the list from a CSV file.",
+      "importa": "Import from CSV"
+    },
+    "nessun_risultato_ricerca": "No clients for “{{testo}}”",
+    "nessun_risultato_ricerca_desc": "Check the spelling, or create the client.",
+    "crea_da_ricerca": "Create new client “{{testo}}”",
+    "azzera_ricerca": "Clear search",
+    "lista": {
+      "apri_scheda": "Open the record of {{nome}}",
+      "apri": "Open",
+      "minore": "Minor",
+      "mai_iscritto": "Never enrolled",
+      "scaduta_il": "Expired on {{data}}",
+      "in_scadenza": "Expiring soon",
+      "cf": "Tax code {{cf}}"
     }
   },
   "catalogo": {

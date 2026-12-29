@@ -314,3 +314,77 @@ describe('B7 — tutore_id: campi derivati via JOIN e validazioni', () => {
     expect(listTutelati(zeta.id)).toEqual([])
   })
 })
+
+describe('listClienti — elenco della pagina Clienti', () => {
+  it('ordina per cognome e nome senza distinguere maiuscole', () => {
+    const z = createCliente({ nome: 'Anna', cognome: 'zanetti', codice_fiscale: 'ZNTNNA80A41H501X' })
+    const b2 = createCliente({ nome: 'Marco', cognome: 'Bianchi', codice_fiscale: 'BNCMRC80A01H501Y' })
+    const b1 = createCliente({ nome: 'Luca', cognome: 'Bianchi', codice_fiscale: 'BNCLCU80A01H501W' })
+
+    expect(listClienti().map((r) => r.id)).toEqual([b1.id, b2.id, z.id])
+  })
+
+  it("mostra l'ultima iscrizione scaduta quando non ce n'è una attiva", () => {
+    const db = _testDb!
+    const tipoId = creaTipoIscrizione(db)
+    const c = creaCliente(db, 'RSSMRA85T10H501Z')
+    db.prepare(
+      `INSERT INTO iscrizioni_cliente (cliente_id, tipo_iscrizione_id, data_inizio, data_scadenza, prezzo, stato)
+       VALUES (?, ?, '2023-01-01', '2023-12-31', 30, 'scaduta'), (?, ?, '2024-01-01', '2024-12-31', 30, 'scaduta')`
+    ).run(c, tipoId, c, tipoId)
+
+    const [row] = listClienti()
+    expect(row.iscrizione_stato).toBe('scaduta')
+    expect(row.iscrizione_scadenza).toBe('2024-12-31')
+  })
+
+  it("preferisce l'iscrizione attiva a quelle scadute o invalidate", () => {
+    const db = _testDb!
+    const tipoId = creaTipoIscrizione(db)
+    const c = creaCliente(db, 'RSSMRA85T10H501Z')
+    inserisciIscrizione(db, c, tipoId, 'scaduta')
+    inserisciIscrizione(db, c, tipoId, 'invalidata')
+    inserisciIscrizione(db, c, tipoId, 'attiva')
+
+    const rows = listClienti()
+    expect(rows).toHaveLength(1)
+    expect(rows[0].iscrizione_stato).toBe('attiva')
+  })
+
+  it('trova il cliente per nome completo in entrambi gli ordini e per numero di tessera', () => {
+    const c = createCliente({
+      numero_tessera: '742', nome: 'Mario', cognome: 'Rossi', codice_fiscale: 'RSSMRA85T10H501Z'
+    })
+    createCliente({ nome: 'Lucia', cognome: 'Verdi', codice_fiscale: 'VRDLCU90A41H501B' })
+
+    expect(listClienti({ search: 'Mario Rossi' }).map((r) => r.id)).toEqual([c.id])
+    expect(listClienti({ search: 'Rossi Mario' }).map((r) => r.id)).toEqual([c.id])
+    expect(listClienti({ search: '742' }).map((r) => r.id)).toEqual([c.id])
+  })
+
+  it('il filtro certificato "mancante" restituisce chi non ha un certificato', () => {
+    const db = _testDb!
+    const senza = creaCliente(db, 'RSSMRA85T10H501Z')
+    const con = creaCliente(db, 'VRDLCU90A41H501B')
+    db.prepare(
+      `INSERT INTO certificati_medici (cliente_id, tipo, data_scadenza) VALUES (?, 'non_agonistico', '2099-01-01')`
+    ).run(con)
+
+    expect(listClienti({ stato_certificato: 'mancante' }).map((r) => r.id)).toEqual([senza])
+  })
+
+  it('riporta i nomi degli abbonamenti attivi', () => {
+    const db = _testDb!
+    const c = creaCliente(db, 'RSSMRA85T10H501Z')
+    const tipo = db.prepare(`INSERT INTO tipi_abbonamento (nome) VALUES ('Sala pesi')`).run()
+      .lastInsertRowid as number
+    db.prepare(
+      `INSERT INTO abbonamenti_cliente (cliente_id, tipo_abbonamento_id, data_inizio, data_scadenza, prezzo)
+       VALUES (?, ?, '2025-01-01', '2099-01-31', 40)`
+    ).run(c, tipo)
+
+    const [row] = listClienti()
+    expect(row.abbonamenti_attivi_count).toBe(1)
+    expect(row.abbonamenti_attivi_nomi).toBe('Sala pesi')
+  })
+})

@@ -10,6 +10,8 @@ import { inputClass, labelClass, alertErrorClass, selectClass } from '../ui/form
 interface ClientFormProps {
   mode: 'create' | 'edit'
   initialData?: ClienteRow
+  /** Valori di partenza per un nuovo cliente (es. dal testo cercato nell'elenco). */
+  precompila?: Partial<Pick<FormData, 'nome' | 'cognome' | 'codice_fiscale'>>
   onSuccess: (cliente: ClienteRow) => void
   onCancel: () => void
 }
@@ -118,12 +120,13 @@ function Field({ label, error, hint, children, required, className = '' }: Field
 export default function ClientForm({
   mode,
   initialData,
+  precompila,
   onSuccess,
   onCancel,
 }: ClientFormProps): React.JSX.Element {
   const { t } = useTranslation()
   const formRef = useRef<HTMLFormElement>(null)
-  const [formData, setFormData] = useState<FormData>(() => buildInitialData(initialData))
+  const [formData, setFormData] = useState<FormData>(() => ({ ...buildInitialData(initialData), ...precompila }))
   const [submitState, setSubmitState] = useState<SubmitState>('idle')
   const [apiErrors, setApiErrors] = useState<ValidationError[]>([])
   /** Incrementato a ogni salvataggio respinto: porta il focus sul primo campo con errore. */

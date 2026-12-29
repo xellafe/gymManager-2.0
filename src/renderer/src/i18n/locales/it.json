@@ -108,18 +108,16 @@
   "clienti": {
     "titolo": "Clienti",
     "nuovo": "Nuovo cliente",
-    "cerca": "Cerca per nome, cognome o C.F.",
-    "nessuno_trovato": "Nessun cliente trovato",
-    "nessuno_trovato_desc": "Prova a modificare i criteri di ricerca o aggiungi un nuovo cliente.",
+    "cerca": "Cerca per cognome, nome, C.F. o n° tessera",
     "nessun_risultato_filtro": "Nessun cliente corrisponde ai filtri",
-    "nessun_risultato_filtro_desc": "Prova a modificare o azzerare la ricerca.",
-    "errore_caricamento": "Errore durante il caricamento dei clienti.",
+    "nessun_risultato_filtro_desc": "Prova a togliere uno o più filtri.",
+    "errore_caricamento": "Non è stato possibile caricare i clienti.",
     "colonne": {
       "tessera": "N° Tessera",
-      "nome": "Nome",
+      "nome": "Cognome e nome",
       "iscrizione": "Iscrizione",
       "certificato": "Certificato",
-      "abbonamenti": "Abbonamenti",
+      "abbonamenti": "Abbonamenti attivi",
       "azioni": "Azioni"
     },
     "dettaglio": {
@@ -206,7 +204,7 @@
       "tutti": "Tutti",
       "iscrizione_attiva": "Attiva",
       "iscrizione_scaduta": "Scaduta",
-      "iscrizione_assente": "Nessuna",
+      "iscrizione_assente": "Mai iscritto",
       "certificato": "Certificato",
       "cert_valido": "Valido",
       "cert_in_scadenza": "In scadenza",
@@ -215,10 +213,11 @@
       "tipo_abbonamento": "Tipo abbonamento",
       "eta": "Età",
       "eta_minorenni": "Minorenni",
-      "eta_maggiorenni": "Maggiorenni"
+      "eta_maggiorenni": "Maggiorenni",
+      "cert_mancante": "Mancante",
+      "azzera": "Azzera filtri",
+      "tipi_non_disponibili": "Elenco dei tipi non disponibile"
     },
-    "conteggio_totale": "{{totale}} clienti",
-    "conteggio_filtrati": "{{filtrati}}/{{totale}}",
     "anonimizza": {
       "titolo": "Anonimizza cliente",
       "messaggio": "I dati personali saranno cancellati in modo irreversibile. Ricevute, iscrizioni e abbonamenti resteranno intatti.",
@@ -232,7 +231,7 @@
       "stato_valido": "Valido",
       "stato_in_scadenza": "In scadenza",
       "stato_scaduto": "Scaduto",
-      "stato_assente": "Assente",
+      "stato_assente": "Mancante",
       "aggiorna": "Aggiorna certificato",
       "form_titolo": "Aggiorna certificato medico",
       "tipo_label": "Tipo certificato",
@@ -280,6 +279,30 @@
         "DATA_NON_VALIDA": "Data di nascita non valida: \"{{valore}}\".",
         "SESSO_NON_VALIDO": "Sesso non valido: \"{{valore}}\" (atteso M o F)."
       }
+    },
+    "cerca_etichetta": "Cerca clienti",
+    "conteggio_totale_one": "{{count}} cliente",
+    "conteggio_totale_other": "{{count}} clienti",
+    "conteggio_filtrati_one": "{{count}} cliente su {{totale}}",
+    "conteggio_filtrati_other": "{{count}} clienti su {{totale}}",
+    "aggiornamento": "Aggiornamento…",
+    "vuoto": {
+      "titolo": "Nessun cliente ancora",
+      "desc": "Aggiungi il primo cliente, oppure importa l'elenco da un file CSV.",
+      "importa": "Importa da CSV"
+    },
+    "nessun_risultato_ricerca": "Nessun cliente per «{{testo}}»",
+    "nessun_risultato_ricerca_desc": "Controlla come è scritto, oppure crea il cliente.",
+    "crea_da_ricerca": "Crea nuovo cliente «{{testo}}»",
+    "azzera_ricerca": "Azzera ricerca",
+    "lista": {
+      "apri_scheda": "Apri la scheda di {{nome}}",
+      "apri": "Apri",
+      "minore": "Minore",
+      "mai_iscritto": "Mai iscritto",
+      "scaduta_il": "Scaduta il {{data}}",
+      "in_scadenza": "In scadenza",
+      "cf": "C.F. {{cf}}"
     }
   },
   "catalogo": {

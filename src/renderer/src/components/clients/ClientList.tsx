@@ -1,43 +1,64 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ClienteRow } from '../../../../types/shared'
 import { useSettings } from '../../context/SettingsContext'
-import SearchInput from '../ui/SearchInput'
 import Badge from '../ui/Badge'
+import Button from '../ui/Button'
 import Spinner from '../ui/Spinner'
-import { theadClass, thClass } from '../ui/form-classes'
+import { thClass } from '../ui/form-classes'
 import ClientBadge, { getStatoCert } from './ClientBadge'
-import { formatNomeCliente } from '../../utils/dominio'
+import { formatNomeCliente, isMinorenne } from '../../utils/dominio'
 import { formatData } from '../../utils/formato'
+
+/** Perché l'elenco è vuoto: decide messaggio e azioni proposte. */
+export type MotivoVuoto = 'nessun_cliente' | 'ricerca' | 'filtri'
 
 interface ClientListProps {
   clienti: ClienteRow[]
+  /** Primo caricamento: nessuna riga da mostrare ancora. */
   isLoading: boolean
+  /** Ricarico in corso con righe già visibili. */
+  isUpdating: boolean
+  motivoVuoto: MotivoVuoto
+  /** Testo cercato, per il messaggio e per creare il cliente da lì. */
+  ricerca: string
   onSelectCliente: (cliente: ClienteRow) => void
-  onRefresh: (search: string) => void
+  onNuovoCliente: () => void
+  onCreaDaRicerca: () => void
+  onImporta: () => void
+  onAzzeraRicerca: () => void
+  onAzzeraFiltri: () => void
 }
 
 interface IscrizioneBadgeProps {
   stato: 'attiva' | 'scaduta' | 'invalidata' | null
   scadenza: string | null
+  giorniPreavviso: number
 }
 
-function IscrizioneBadge({ stato, scadenza }: IscrizioneBadgeProps): React.JSX.Element {
+const badgeGrande = 'text-sm'
+
+function IscrizioneBadge({ stato, scadenza, giorniPreavviso }: IscrizioneBadgeProps): React.JSX.Element {
   const { t } = useTranslation()
 
   if (!stato) {
-    return <Badge variant="neutral">{t('iscrizioni.stato.assente')}</Badge>
+    return <Badge variant="neutral" className={badgeGrande}>{t('clienti.lista.mai_iscritto')}</Badge>
   }
 
-  const formatted = scadenza ? formatData(scadenza) : null
+  const data = scadenza ? formatData(scadenza) : null
 
   if (stato === 'attiva') {
+    const inScadenza = getStatoCert(scadenza, giorniPreavviso) === 'in_scadenza'
     return (
       <span className="inline-flex items-center gap-2 whitespace-nowrap">
-        <Badge variant="success">{t('iscrizioni.stato.attiva')}</Badge>
-        {formatted && (
+        {inScadenza ? (
+          <Badge variant="warning" className={badgeGrande}>{t('clienti.lista.in_scadenza')}</Badge>
+        ) : (
+          <Badge variant="success" className={badgeGrande}>{t('iscrizioni.stato.attiva')}</Badge>
+        )}
+        {data && (
           <span className="text-sm text-gray-600 dark:text-gray-400 tabular-nums">
-            {t('iscrizioni.scadenza_breve', { data: formatted })}
+            {t('iscrizioni.scadenza_breve', { data })}
           </span>
         )}
       </span>
@@ -45,10 +66,14 @@ function IscrizioneBadge({ stato, scadenza }: IscrizioneBadgeProps): React.JSX.E
   }
 
   if (stato === 'scaduta') {
-    return <Badge variant="warning">{t('iscrizioni.stato.scaduta')}</Badge>
+    return (
+      <Badge variant="warning" className={`${badgeGrande} tabular-nums`}>
+        {data ? t('clienti.lista.scaduta_il', { data }) : t('iscrizioni.stato.scaduta')}
+      </Badge>
+    )
   }
 
-  return <Badge variant="danger">{t('iscrizioni.stato.invalidata')}</Badge>
+  return <Badge variant="danger" className={badgeGrande}>{t('iscrizioni.stato.invalidata')}</Badge>
 }
 
 function ChevronRightIcon(): React.JSX.Element {
@@ -57,7 +82,7 @@ function ChevronRightIcon(): React.JSX.Element {
       className="w-4 h-4"
       fill="none"
       viewBox="0 0 24 24"
-      strokeWidth={1.5}
+      strokeWidth={2}
       stroke="currentColor"
       aria-hidden="true"
     >
@@ -66,148 +91,181 @@ function ChevronRightIcon(): React.JSX.Element {
   )
 }
 
-export default function ClientList({
-  clienti,
-  isLoading,
-  onSelectCliente,
-  onRefresh,
-}: ClientListProps): React.JSX.Element {
+function ElencoVuoto({
+  motivoVuoto,
+  ricerca,
+  onNuovoCliente,
+  onCreaDaRicerca,
+  onImporta,
+  onAzzeraRicerca,
+  onAzzeraFiltri,
+}: Omit<ClientListProps, 'clienti' | 'isLoading' | 'isUpdating' | 'onSelectCliente'>): React.JSX.Element {
   const { t } = useTranslation()
-  const { expiryWarningDaysCertificates } = useSettings()
-  const [searchValue, setSearchValue] = useState('')
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const testo = ricerca.trim()
 
-  // Debounce della ricerca: 300ms
-  const handleSearchChange = useCallback(
-    (value: string) => {
-      setSearchValue(value)
-      if (debounceRef.current) clearTimeout(debounceRef.current)
-      debounceRef.current = setTimeout(() => {
-        onRefresh(value)
-      }, 300)
-    },
-    [onRefresh],
-  )
-
-  useEffect(() => {
-    return () => {
-      if (debounceRef.current) clearTimeout(debounceRef.current)
-    }
-  }, [])
+  const [titolo, descrizione, azioni] =
+    motivoVuoto === 'nessun_cliente'
+      ? [
+          t('clienti.vuoto.titolo'),
+          t('clienti.vuoto.desc'),
+          <>
+            <Button variant="primary" onClick={onNuovoCliente}>{t('clienti.nuovo')}</Button>
+            <Button variant="secondary" data-testid="btn-importa-csv-vuoto" onClick={onImporta}>
+              {t('clienti.vuoto.importa')}
+            </Button>
+          </>,
+        ]
+      : motivoVuoto === 'ricerca'
+        ? [
+            t('clienti.nessun_risultato_ricerca', { testo }),
+            t('clienti.nessun_risultato_ricerca_desc'),
+            <>
+              <Button variant="primary" data-testid="btn-crea-da-ricerca" onClick={onCreaDaRicerca}>
+                {t('clienti.crea_da_ricerca', { testo })}
+              </Button>
+              <Button variant="secondary" onClick={onAzzeraRicerca}>{t('clienti.azzera_ricerca')}</Button>
+            </>,
+          ]
+        : [
+            t('clienti.nessun_risultato_filtro'),
+            t('clienti.nessun_risultato_filtro_desc'),
+            <Button key="azzera" variant="secondary" onClick={onAzzeraFiltri}>
+              {t('clienti.filtri.azzera')}
+            </Button>,
+          ]
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* Barra ricerca */}
-      <SearchInput
-        value={searchValue}
-        onChange={handleSearchChange}
-        placeholder={t('clienti.cerca')}
-        className="max-w-sm"
-      />
+    <div className="px-6 py-14 text-center" data-testid="clienti-vuoto">
+      <p className="text-base font-semibold text-gray-900 dark:text-gray-100">{titolo}</p>
+      <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">{descrizione}</p>
+      <div className="mt-5 flex flex-wrap justify-center gap-2">{azioni}</div>
+    </div>
+  )
+}
 
-      {/* Tabella */}
-      <div className="rounded-xl border border-gray-200 dark:border-gray-700 overflow-x-auto">
-        <table data-testid="client-list-table" className="w-full min-w-[640px] text-sm">
-          <thead className={theadClass}>
-            <tr>
-              <th
-                scope="col"
-                className={`${thClass} whitespace-nowrap`}
-              >
-                {t('clienti.colonne.tessera')}
-              </th>
-              <th
-                scope="col"
-                className={thClass}
-              >
-                {t('clienti.colonne.nome')}
-              </th>
-              <th
-                scope="col"
-                className={`${thClass} whitespace-nowrap`}
-              >
-                {t('clienti.colonne.iscrizione')}
-              </th>
-              <th
-                scope="col"
-                className={`${thClass} whitespace-nowrap`}
-              >
-                {t('clienti.colonne.certificato')}
-              </th>
-              <th
-                scope="col"
-                className={`${thClass} whitespace-nowrap`}
-              >
-                {t('clienti.colonne.abbonamenti')}
-              </th>
-              <th scope="col" className="px-4 py-3">
-                <span className="sr-only">{t('clienti.colonne.azioni')}</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-            {isLoading ? (
-              <tr>
-                <td colSpan={6} className="px-4 py-10 text-center">
-                  <Spinner className="justify-center" />
-                </td>
-              </tr>
-            ) : clienti.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="px-4 py-12 text-center">
-                  <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                    {searchValue.trim() ? t('clienti.nessun_risultato_filtro') : t('clienti.nessuno_trovato')}
-                  </p>
-                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                    {searchValue.trim() ? t('clienti.nessun_risultato_filtro_desc') : t('clienti.nessuno_trovato_desc')}
-                  </p>
-                </td>
-              </tr>
-            ) : (
-              clienti.map((cliente) => {
-                const statoCert = getStatoCert(cliente.cert_scadenza, expiryWarningDaysCertificates)
-                return (
-                  <tr
-                    key={cliente.id}
-                    className="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
-                  >
-                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400 font-mono text-xs whitespace-nowrap">
-                      {cliente.numero_tessera ?? '—'}
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="font-medium text-gray-900 dark:text-gray-100">
-                        {formatNomeCliente(cliente)}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <IscrizioneBadge
-                        stato={cliente.iscrizione_stato ?? null}
-                        scadenza={cliente.iscrizione_scadenza ?? null}
-                      />
-                    </td>
-                    <td className="px-4 py-3">
-                      <ClientBadge statoCert={statoCert} />
-                    </td>
-                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
-                      {cliente.abbonamenti_attivi_count ?? 0}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <button
-                        type="button"
-                        onClick={() => onSelectCliente(cliente)}
-                        aria-label={t('clienti.dettaglio.vedi_dettaglio')}
-                        className="inline-flex items-center justify-center p-1.5 rounded-md text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-                      >
-                        <ChevronRightIcon />
-                      </button>
-                    </td>
-                  </tr>
-                )
-              })
-            )}
-          </tbody>
-        </table>
+export default function ClientList(props: ClientListProps): React.JSX.Element {
+  const { clienti, isLoading, isUpdating, onSelectCliente } = props
+  const { t } = useTranslation()
+  const { expiryWarningDaysCertificates, expiryWarningDaysMemberships } = useSettings()
+
+  if (isLoading) {
+    return (
+      <div className="rounded-xl border border-gray-200 dark:border-gray-700 py-14">
+        <Spinner className="justify-center" />
       </div>
+    )
+  }
+
+  if (clienti.length === 0) {
+    return (
+      <div className="rounded-xl border border-gray-200 dark:border-gray-700">
+        <ElencoVuoto {...props} />
+      </div>
+    )
+  }
+
+  // Intestazione fissa in cima mentre si scorre: overflow-clip mantiene gli angoli arrotondati
+  // senza creare un contenitore di scorrimento (che renderebbe inefficace sticky).
+  const thSticky = `${thClass} sticky top-0 z-10 bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 text-sm`
+
+  return (
+    <div className="rounded-xl border border-gray-200 dark:border-gray-700 overflow-clip">
+      <table
+        data-testid="client-list-table"
+        aria-busy={isUpdating}
+        className={[
+          'w-full text-base transition-opacity',
+          isUpdating ? 'opacity-60' : '',
+        ].join(' ')}
+      >
+        <thead>
+          <tr>
+            <th scope="col" className={`${thSticky} whitespace-nowrap`}>
+              {t('clienti.colonne.tessera')}
+            </th>
+            <th scope="col" className={thSticky}>
+              {t('clienti.colonne.nome')}
+            </th>
+            <th scope="col" className={`${thSticky} whitespace-nowrap`}>
+              {t('clienti.colonne.iscrizione')}
+            </th>
+            <th scope="col" className={`${thSticky} whitespace-nowrap`}>
+              {t('clienti.colonne.certificato')}
+            </th>
+            <th scope="col" className={thSticky}>
+              {t('clienti.colonne.abbonamenti')}
+            </th>
+            <th scope="col" className={thSticky}>
+              <span className="sr-only">{t('clienti.colonne.azioni')}</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+          {clienti.map((cliente) => {
+            const nome = formatNomeCliente(cliente)
+            const statoCert = getStatoCert(cliente.cert_scadenza, expiryWarningDaysCertificates)
+            return (
+              <tr
+                key={cliente.id}
+                onClick={() => onSelectCliente(cliente)}
+                className="group cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
+              >
+                <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400 tabular-nums whitespace-nowrap">
+                  {cliente.numero_tessera ?? '—'}
+                </td>
+                <td className="px-4 py-3">
+                  <div className="flex items-center gap-2">
+                    {/* L'unico elemento attivabile da tastiera della riga: il clic sulla riga lo replica */}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        onSelectCliente(cliente)
+                      }}
+                      aria-label={t('clienti.lista.apri_scheda', { nome })}
+                      className="text-left font-semibold text-gray-900 dark:text-gray-100 rounded-sm group-hover:text-primary-700 dark:group-hover:text-primary-300 group-hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                    >
+                      {nome}
+                    </button>
+                    {isMinorenne(cliente.data_nascita) && (
+                      <Badge variant="info" className={badgeGrande}>{t('clienti.lista.minore')}</Badge>
+                    )}
+                  </div>
+                  {/* Seconda riga per distinguere gli omonimi */}
+                  <p className="mt-0.5 text-sm text-gray-600 dark:text-gray-400 tabular-nums">
+                    {t('clienti.lista.cf', { cf: cliente.codice_fiscale })}
+                  </p>
+                </td>
+                <td className="px-4 py-3">
+                  <IscrizioneBadge
+                    stato={cliente.iscrizione_stato ?? null}
+                    scadenza={cliente.iscrizione_scadenza ?? null}
+                    giorniPreavviso={expiryWarningDaysMemberships}
+                  />
+                </td>
+                <td className="px-4 py-3">
+                  <ClientBadge statoCert={statoCert} className={badgeGrande} />
+                </td>
+                <td className="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
+                  {cliente.abbonamenti_attivi_nomi ? (
+                    <span className="line-clamp-2" title={cliente.abbonamenti_attivi_nomi}>
+                      {cliente.abbonamenti_attivi_nomi}
+                    </span>
+                  ) : (
+                    <span className="text-gray-500 dark:text-gray-400">—</span>
+                  )}
+                </td>
+                <td className="px-4 py-3 text-right whitespace-nowrap" aria-hidden="true">
+                  <span className="inline-flex items-center gap-1 text-sm font-medium text-gray-600 dark:text-gray-400 group-hover:text-primary-700 dark:group-hover:text-primary-300">
+                    {t('clienti.lista.apri')}
+                    <ChevronRightIcon />
+                  </span>
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
     </div>
   )
 }

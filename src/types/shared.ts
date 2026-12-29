@@ -162,12 +162,14 @@ export interface ClienteRow {
   /** Campi aggiuntivi dalla JOIN con certificati_medici in listClienti */
   cert_scadenza?: string | null
   cert_tipo?: string | null
-  /** Stato dell'iscrizione attiva (null se assente) */
+  /** Stato dell'iscrizione più recente: l'attiva se c'è, altrimenti l'ultima scaduta (null se mai iscritto) */
   iscrizione_stato?: 'attiva' | 'scaduta' | 'invalidata' | null
-  /** Data di scadenza dell'iscrizione attiva (null se assente) */
+  /** Data di scadenza di quella iscrizione (null se assente) */
   iscrizione_scadenza?: string | null
   /** Numero di abbonamenti attivi */
   abbonamenti_attivi_count?: number | null
+  /** Nomi dei tipi degli abbonamenti attivi, separati da virgola (null se nessuno) */
+  abbonamenti_attivi_nomi?: string | null
 }
 
 /** Dati in ingresso per la creazione di un cliente. */
@@ -199,7 +201,7 @@ export interface ClientiFilters {
   search?: string
   stato?: 'attivo' | 'anonimizzato'
   stato_iscrizione?: 'attiva' | 'scaduta' | 'assente'
-  stato_certificato?: 'valido' | 'in_scadenza' | 'scaduto' | 'da_gestire'
+  stato_certificato?: 'valido' | 'in_scadenza' | 'scaduto' | 'da_gestire' | 'mancante'
   tipo_abbonamento_id?: number
   /** Filtro per fascia d'età (minorenne/maggiorenne); i clienti senza data di nascita sono esclusi. */
   eta?: 'minorenne' | 'maggiorenne'

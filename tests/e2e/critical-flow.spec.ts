@@ -61,11 +61,11 @@ test.describe('Flusso critico: crea cliente → iscrizione → abbonamento → r
       await window.locator('[data-testid="campo-data-nascita"]').fill('10/01/1985')
       await window.locator('[data-testid="btn-salva-cliente"]').click()
 
-      // Verifica: il cliente appare nella lista
-      await expect(window.locator('text=Mario Rossi')).toBeVisible()
+      // Verifica: il cliente appare nella lista (l'elenco mostra «Cognome Nome»)
+      await expect(window.locator('text=Rossi Mario')).toBeVisible()
 
       // ── Passo 2: assegna iscrizione ────────────────────────────────────────
-      await window.locator('text=Mario Rossi').click()
+      await window.locator('text=Rossi Mario').click()
       await window.locator('[data-testid="tab-iscrizioni"]').click()
       await window.locator('[data-testid="btn-nuova-iscrizione"]').click()
 
