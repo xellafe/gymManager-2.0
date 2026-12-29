@@ -494,57 +494,115 @@
     "colore_verde": "Green",
     "colore_teal": "Teal",
     "sezione_dashboard": "Dashboard — Visible widgets",
-    "widget_indicatori": "Summary indicators",
-    "widget_scadenze": "Upcoming expiries",
+    "widget_indicatori": "To handle",
+    "widget_scadenze": "Expiries",
     "widget_incassi": "Period income",
-    "widget_abbonamenti": "Subscription distribution",
-    "widget_tesseramenti": "New memberships",
-    "widget_compleanni": "Week birthdays"
+    "widget_abbonamenti": "Active clients and subscriptions by type",
+    "widget_tesseramenti": "New memberships in the period",
+    "widget_compleanni": "Birthdays in the next 7 days"
   },
   "dashboard": {
     "titolo": "Dashboard",
+    "stato": {
+      "aggiornata_alle": "Updated at {{ora}}",
+      "aggiorna": "Refresh",
+      "errore": "Unable to load the dashboard."
+    },
     "periodo": {
       "questo_mese": "This month",
       "ultimi_30": "Last 30 days",
       "quest_anno": "This year",
       "personalizzato": "Custom",
       "dal": "From",
-      "al": "To"
+      "al": "To",
+      "intervallo": "From {{dal}} to {{al}}",
+      "errore_intervallo": "The start date must be on or before the end date.",
+      "errore_date": "Enter both dates."
     },
-    "indicatori": {
-      "soci_attivi": "Active members",
-      "da_rinnovare": "To renew",
-      "certificati": "Certificates to handle",
-      "iscrizioni_in_scadenza": "Expiring memberships",
-      "abbonamenti_in_scadenza": "Expiring subscriptions",
-      "incassi": "Period income"
+    "da_gestire": {
+      "titolo": "To handle",
+      "tutto_in_regola": "All clear: nothing to handle.",
+      "cert_scaduti": "Expired medical certificates",
+      "cert_scaduti_dettaglio": "Expiry date already passed",
+      "cert_in_scadenza": "Medical certificates expiring",
+      "iscrizioni_in_scadenza": "Memberships expiring",
+      "abbonamenti_in_scadenza": "Subscriptions expiring",
+      "entro_giorni_one": "Within {{count}} day",
+      "entro_giorni_other": "Within {{count}} days",
+      "da_rinnovare": "Memberships to renew",
+      "da_rinnovare_dettaglio": "Clients with an expired membership and no active one",
+      "da_incassare": "To collect",
+      "da_incassare_dettaglio": "Memberships and subscriptions not yet paid"
     },
     "scadenze": {
-      "titolo": "Upcoming expiries",
-      "vuoto": "No upcoming expiries",
-      "vedi_tutti": "View all",
-      "giorni": "days",
-      "oggi": "Expires today",
-      "scaduto": "Expired"
+      "titolo": "Expiries",
+      "filtro_aria": "Show expiries of",
+      "filtri": {
+        "tutte": "All",
+        "certificato": "Certificates",
+        "iscrizione": "Memberships",
+        "abbonamento": "Subscriptions"
+      },
+      "prossime": "Upcoming",
+      "passate": "Already passed",
+      "tipo": {
+        "certificato": "Medical certificate",
+        "iscrizione": "Membership",
+        "abbonamento": "Subscription"
+      },
+      "oggi": "Today",
+      "domani": "Tomorrow",
+      "tra_giorni_one": "In {{count}} day",
+      "tra_giorni_other": "In {{count}} days",
+      "ieri": "Yesterday",
+      "giorni_fa_one": "{{count}} day ago",
+      "giorni_fa_other": "{{count}} days ago",
+      "mostra_tutte": "Show all ({{count}})",
+      "mostra_meno": "Show less",
+      "vuoto_one": "No expiries within {{count}} day.",
+      "vuoto_other": "No expiries in the next {{count}} days.",
+      "vuoto_filtro": "No expiries of this type."
     },
-    "incassi": {
-      "titolo": "Period income",
-      "pagato": "Collected",
-      "da_incassare": "Pending",
-      "ricevute": "Issued receipts",
-      "totale": "Total receipts"
+    "andamento": {
+      "titolo": "Period overview",
+      "incassato": "Collected",
+      "incassato_dettaglio": "Paid receipts",
+      "ricevute": "Receipts issued",
+      "ricevute_dettaglio": "Totalling {{importo}}",
+      "vedi_ricevute": "View receipts",
+      "nuove_iscrizioni": "New memberships",
+      "nuove_iscrizioni_dettaglio": "Memberships started in the period"
     },
-    "abbonamenti": {
-      "titolo": "Active subscriptions by type",
-      "vuoto": "No active subscriptions"
-    },
-    "tesseramenti": {
-      "titolo": "New memberships in period",
-      "nessuno": "No memberships in period"
+    "clienti": {
+      "titolo": "Active clients",
+      "conteggio_one": "client with an active membership",
+      "conteggio_other": "clients with an active membership",
+      "vedi_elenco": "View list",
+      "per_tipo": "Active subscriptions by type",
+      "nessun_abbonamento": "No active subscriptions. Assign them from the client's card.",
+      "tipo_aria_one": "{{nome}}: {{count}} active subscription. Show clients",
+      "tipo_aria_other": "{{nome}}: {{count}} active subscriptions. Show clients"
     },
     "compleanni": {
-      "titolo": "Birthdays this week",
-      "vuoto": "No birthdays this week"
+      "titolo": "Birthdays in the next 7 days",
+      "vuoto": "No birthdays in the next 7 days.",
+      "oggi": "Today",
+      "domani": "Tomorrow"
+    },
+    "da_incassare": {
+      "titolo": "To collect",
+      "riepilogo_one": "{{count}} unpaid item, totalling {{totale}}.",
+      "riepilogo_other": "{{count}} unpaid items, totalling {{totale}}.",
+      "istruzioni": "To mark them as paid or issue the receipt, open the client's card.",
+      "vuoto": "Nothing to collect.",
+      "tabella": "Items to collect",
+      "colonne": {
+        "cliente": "Client",
+        "voce": "Item",
+        "periodo": "Period",
+        "importo": "Amount"
+      },
+      "periodo": "{{dal}} – {{al}}"
     }
   },
   "changelog": {

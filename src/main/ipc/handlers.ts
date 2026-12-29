@@ -126,7 +126,8 @@ import {
   getDistribuzioneAbbonamenti,
   getIncassiPeriodo,
   getNuoviTesseramenti,
-  getCompleanni
+  getCompleanni,
+  getVociDaIncassare
 } from '../db/dashboard-repository'
 import { cercaComuni } from '../domain/comuni'
 import { calcolaCF } from '../domain/codice-fiscale'
@@ -158,6 +159,7 @@ import type {
   CreaRicevutaInput,
   VocePagabile,
   WidgetIndicatori,
+  VoceDaIncassare,
   ClienteInScadenza,
   AbbonamentoPerTipo,
   IncassiPeriodo,
@@ -1192,6 +1194,15 @@ export function registerIpcHandlers(): void {
       }
     }
   )
+
+  ipcMain.handle('dashboard:voci-da-incassare', (): VoceDaIncassare[] => {
+    try {
+      return getVociDaIncassare()
+    } catch (err) {
+      log.error('[ipc] dashboard:voci-da-incassare errore:', err)
+      throw err instanceof Error ? err : new Error('Errore nel recupero voci da incassare')
+    }
+  })
 
   // ── Backup ───────────────────────────────────────────────────────────────
 

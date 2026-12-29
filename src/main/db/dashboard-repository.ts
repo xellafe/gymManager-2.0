@@ -34,6 +34,18 @@ export interface ClienteInScadenza {
   giorni_alla_scadenza: number
 }
 
+export interface VoceDaIncassare {
+  tipo: 'iscrizione' | 'abbonamento'
+  voce_id: number
+  cliente_id: number
+  nome: string
+  cognome: string
+  nome_tipo: string
+  data_inizio: string
+  data_scadenza: string
+  prezzo: number
+}
+
 export interface AbbonamentoPerTipo {
   tipo_abbonamento_id: number
   nome: string
@@ -71,8 +83,8 @@ export interface CompleannoDellaSett {
  * - certificati_scaduti:      certificati con data_scadenza < oggi
  * - incassi_pagati:           somma importi ricevute emesse con stato_pagamento='pagato' e stato='emessa'
  *                             nel periodo [dal, al] (data_emissione BETWEEN dal AND al)
- * - incassi_da_incassare:     somma prezzi di iscrizioni + abbonamenti con stato_pagamento='da_incassare'
- *                             e stato attiva/attivo
+ * - incassi_da_incassare:     somma prezzi di iscrizioni + abbonamenti non pagati e non invalidati
+ *                             (scaduti compresi) dei clienti attivi
  */
 export function getIndicatori(
   oggi: string,
@@ -149,21 +161,27 @@ export function getIndicatori(
     )
     .get({ dal, al }) as { totale: number }
 
-  // incassi_da_incassare: somma prezzi iscrizioni attive da incassare + abbonamenti attivi da incassare
+  // incassi_da_incassare: somma delle voci non pagate (iscrizioni + abbonamenti non invalidati)
+  // dei clienti attivi, scadute comprese: un debito non sparisce alla scadenza della voce.
+  // Coincide con il totale dell'elenco restituito da getVociDaIncassare().
   const incassiDaIncassareRow = db
     .prepare(
       `SELECT
          COALESCE((
            SELECT SUM(ic.prezzo)
            FROM iscrizioni_cliente ic
-           WHERE ic.stato = 'attiva'
+           JOIN clienti c ON c.id = ic.cliente_id
+           WHERE c.stato = 'attivo'
+             AND ic.stato != 'invalidata'
              AND ic.stato_pagamento = 'da_incassare'
          ), 0)
          +
          COALESCE((
            SELECT SUM(ac.prezzo)
            FROM abbonamenti_cliente ac
-           WHERE ac.stato = 'attivo'
+           JOIN clienti c ON c.id = ac.cliente_id
+           WHERE c.stato = 'attivo'
+             AND ac.stato != 'invalidato'
              AND ac.stato_pagamento = 'da_incassare'
          ), 0) AS totale`
     )
@@ -284,10 +302,53 @@ export function getClientiInScadenza(
     )
     .all({ oggi, giorni: giorniPreavvisoAbb }) as ClienteInScadenza[]
 
-  // Unisce i tre set e ordina per data_scadenza crescente
+  // Unisce i tre set e ordina per urgenza: prima le voci in scadenza (da oggi in poi, la più
+  // vicina in testa), poi le già scadute dalla più recente. Così un certificato scaduto da mesi
+  // non seppellisce ciò che scade oggi.
   const tutti = [...certRows, ...iscRows, ...abbRows]
-  tutti.sort((a, b) => a.data_scadenza.localeCompare(b.data_scadenza))
+  tutti.sort((a, b) => {
+    const aScaduta = a.giorni_alla_scadenza < 0
+    const bScaduta = b.giorni_alla_scadenza < 0
+    if (aScaduta !== bScaduta) return aScaduta ? 1 : -1
+    return aScaduta
+      ? b.data_scadenza.localeCompare(a.data_scadenza)
+      : a.data_scadenza.localeCompare(b.data_scadenza)
+  })
   return tutti
+}
+
+/**
+ * Elenco delle voci non pagate (iscrizioni e abbonamenti non invalidati, scaduti compresi)
+ * dei clienti attivi: il dettaglio del totale «da incassare» di getIndicatori().
+ * Ordinate dalla più vecchia (data_inizio crescente), poi per cognome e nome.
+ */
+export function getVociDaIncassare(): VoceDaIncassare[] {
+  const db = getDatabase()
+
+  return db
+    .prepare(
+      `SELECT * FROM (
+         SELECT 'iscrizione' AS tipo, ic.id AS voce_id, c.id AS cliente_id, c.nome, c.cognome,
+                ti.nome AS nome_tipo, ic.data_inizio, ic.data_scadenza, ic.prezzo
+         FROM iscrizioni_cliente ic
+         JOIN clienti c ON c.id = ic.cliente_id
+         JOIN tipi_iscrizione ti ON ti.id = ic.tipo_iscrizione_id
+         WHERE c.stato = 'attivo'
+           AND ic.stato != 'invalidata'
+           AND ic.stato_pagamento = 'da_incassare'
+         UNION ALL
+         SELECT 'abbonamento' AS tipo, ac.id AS voce_id, c.id AS cliente_id, c.nome, c.cognome,
+                ta.nome AS nome_tipo, ac.data_inizio, ac.data_scadenza, ac.prezzo
+         FROM abbonamenti_cliente ac
+         JOIN clienti c ON c.id = ac.cliente_id
+         JOIN tipi_abbonamento ta ON ta.id = ac.tipo_abbonamento_id
+         WHERE c.stato = 'attivo'
+           AND ac.stato != 'invalidato'
+           AND ac.stato_pagamento = 'da_incassare'
+       )
+       ORDER BY data_inizio ASC, cognome ASC, nome ASC`
+    )
+    .all() as VoceDaIncassare[]
 }
 
 /**

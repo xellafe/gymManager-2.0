@@ -32,7 +32,8 @@ import {
   getDistribuzioneAbbonamenti,
   getIncassiPeriodo,
   getNuoviTesseramenti,
-  getCompleanni
+  getCompleanni,
+  getVociDaIncassare
 } from '../../src/main/db/dashboard-repository'
 
 // ---------------------------------------------------------------------------
@@ -302,6 +303,21 @@ describe('getIndicatori: soci_attivi e da_rinnovare', () => {
     expect(result.incassi_da_incassare).toBe(90)
   })
 
+  it('incassi_da_incassare include le voci scadute non pagate ed esclude invalidate e pagate', () => {
+    const db = _testDb!
+    const tipoIscId = creaTipoIscrizione(db)
+    const tipoAbbId = creaTipoAbbonamento(db)
+
+    const c1 = creaCliente(db, 'AAABBB80A01H501Z')
+    assegnaIscrizione(db, c1, tipoIscId, { stato: 'scaduta', statoPagamento: 'da_incassare', prezzo: 30 })
+    assegnaIscrizione(db, c1, tipoIscId, { stato: 'invalidata', statoPagamento: 'da_incassare', prezzo: 500 })
+    assegnaAbbonamento(db, c1, tipoAbbId, { stato: 'scaduto', statoPagamento: 'da_incassare', prezzo: 40 })
+    assegnaAbbonamento(db, c1, tipoAbbId, { stato: 'attivo', statoPagamento: 'pagato', prezzo: 700 })
+
+    const result = getIndicatori('2026-06-05', 30, 30, 30, '2000-01-01', '2100-12-31')
+    expect(result.incassi_da_incassare).toBe(70)
+  })
+
   it('incassi_pagati somma le ricevute emesse e pagate', () => {
     const db = _testDb!
     const c1 = creaCliente(db, 'AAABBB80A01H501Z')
@@ -388,6 +404,67 @@ describe('getClientiInScadenza', () => {
     const trovato = lista.find((r) => r.tipo === 'certificato' && r.cliente_id === c1)
     expect(trovato).toBeDefined()
     expect(trovato!.giorni_alla_scadenza).toBeLessThan(0)
+  })
+})
+
+describe('getClientiInScadenza: ordine per urgenza', () => {
+  it('mette prima le voci in scadenza (la più vicina in testa), poi le scadute dalla più recente', () => {
+    const db = _testDb!
+    const tipoId = creaTipoIscrizione(db)
+    const c1 = creaCliente(db, 'AAABBB80A01H501Z')
+    const c2 = creaCliente(db, 'AAABBB80A02H501Z')
+    const c3 = creaCliente(db, 'AAABBB80A03H501Z')
+    const c4 = creaCliente(db, 'AAABBB80A04H501Z')
+    creaCertificato(db, c1, '2025-01-10') // scaduto da molto
+    creaCertificato(db, c2, '2026-06-01') // scaduto da poco
+    assegnaIscrizione(db, c3, tipoId, { stato: 'attiva', dataScadenza: '2026-06-20' })
+    creaCertificato(db, c4, '2026-06-05') // scade oggi
+
+    const lista = getClientiInScadenza('2026-06-05', 30, 30, 30)
+    expect(lista.map((r) => r.data_scadenza)).toEqual([
+      '2026-06-05',
+      '2026-06-20',
+      '2026-06-01',
+      '2025-01-10',
+    ])
+  })
+})
+
+// ---------------------------------------------------------------------------
+// getVociDaIncassare
+// ---------------------------------------------------------------------------
+
+describe('getVociDaIncassare', () => {
+  it('elenca le voci non pagate e il totale coincide con incassi_da_incassare', () => {
+    const db = _testDb!
+    const tipoIscId = creaTipoIscrizione(db, 'Annuale')
+    const tipoAbbId = creaTipoAbbonamento(db, 'Yoga')
+    const c1 = creaCliente(db, 'AAABBB80A01H501Z', { cognome: 'Bianchi' })
+    const c2 = creaCliente(db, 'AAABBB80A02H501Z', { cognome: 'Verdi' })
+    assegnaIscrizione(db, c1, tipoIscId, { stato: 'scaduta', statoPagamento: 'da_incassare', prezzo: 30, dataInizio: '2025-01-01' })
+    assegnaAbbonamento(db, c2, tipoAbbId, { stato: 'attivo', statoPagamento: 'da_incassare', prezzo: 40, dataInizio: '2026-05-01' })
+    assegnaAbbonamento(db, c2, tipoAbbId, { stato: 'attivo', statoPagamento: 'pagato', prezzo: 99 })
+    assegnaIscrizione(db, c2, tipoIscId, { stato: 'invalidata', statoPagamento: 'da_incassare', prezzo: 77 })
+
+    const voci = getVociDaIncassare()
+    expect(voci.map((v) => [v.tipo, v.cognome, v.nome_tipo, v.prezzo])).toEqual([
+      ['iscrizione', 'Bianchi', 'Annuale', 30],
+      ['abbonamento', 'Verdi', 'Yoga', 40],
+    ])
+
+    const totale = voci.reduce((acc, v) => acc + v.prezzo, 0)
+    const indicatori = getIndicatori('2026-06-05', 30, 30, 30, '2000-01-01', '2100-12-31')
+    expect(indicatori.incassi_da_incassare).toBe(totale)
+  })
+
+  it('esclude i clienti anonimizzati', () => {
+    const db = _testDb!
+    const tipoIscId = creaTipoIscrizione(db)
+    const c1 = creaCliente(db, 'AAABBB80A01H501Z')
+    assegnaIscrizione(db, c1, tipoIscId, { statoPagamento: 'da_incassare' })
+    db.prepare(`UPDATE clienti SET stato = 'anonimizzato' WHERE id = ?`).run(c1)
+
+    expect(getVociDaIncassare()).toEqual([])
   })
 })
 

@@ -483,6 +483,19 @@ export interface ClienteInScadenza {
   giorni_alla_scadenza: number
 }
 
+/** Voce non pagata (iscrizione o abbonamento) mostrata nel dettaglio «Da incassare» della dashboard. */
+export interface VoceDaIncassare {
+  tipo: 'iscrizione' | 'abbonamento'
+  voce_id: number
+  cliente_id: number
+  nome: string
+  cognome: string
+  nome_tipo: string
+  data_inizio: string
+  data_scadenza: string
+  prezzo: number
+}
+
 export interface AbbonamentoPerTipo {
   tipo_abbonamento_id: number
   nome: string
@@ -684,6 +697,7 @@ export interface ElectronAPI {
     incassi: (params: { periodo: DashboardPeriodo }) => Promise<IncassiPeriodo>
     tesseramenti: (params: { periodo: DashboardPeriodo }) => Promise<NuoviTesseramenti>
     compleanni: (params: { dalGiorno: string; alGiorno: string }) => Promise<CompleannoDellaSett[]>
+    vociDaIncassare: () => Promise<VoceDaIncassare[]>
   }
   backup: {
     locale: (args: { destinazionePath: string }) => Promise<BackupManifest>

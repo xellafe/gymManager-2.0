@@ -494,57 +494,115 @@
     "colore_verde": "Verde",
     "colore_teal": "Teal",
     "sezione_dashboard": "Dashboard — Widget visibili",
-    "widget_indicatori": "Indicatori sintetici",
-    "widget_scadenze": "Scadenze imminenti",
+    "widget_indicatori": "Da gestire",
+    "widget_scadenze": "Scadenze",
     "widget_incassi": "Incassi del periodo",
-    "widget_abbonamenti": "Distribuzione abbonamenti",
-    "widget_tesseramenti": "Nuovi tesseramenti",
-    "widget_compleanni": "Compleanni della settimana"
+    "widget_abbonamenti": "Clienti attivi e abbonamenti per tipo",
+    "widget_tesseramenti": "Nuove iscrizioni del periodo",
+    "widget_compleanni": "Compleanni dei prossimi 7 giorni"
   },
   "dashboard": {
     "titolo": "Dashboard",
+    "stato": {
+      "aggiornata_alle": "Situazione aggiornata alle {{ora}}",
+      "aggiorna": "Aggiorna",
+      "errore": "Impossibile caricare la dashboard."
+    },
     "periodo": {
       "questo_mese": "Questo mese",
       "ultimi_30": "Ultimi 30 giorni",
       "quest_anno": "Quest'anno",
       "personalizzato": "Personalizzato",
       "dal": "Dal",
-      "al": "Al"
+      "al": "Al",
+      "intervallo": "Dal {{dal}} al {{al}}",
+      "errore_intervallo": "La data di inizio deve essere uguale o precedente alla data di fine.",
+      "errore_date": "Inserisci entrambe le date."
     },
-    "indicatori": {
-      "soci_attivi": "Soci attivi",
-      "da_rinnovare": "Da rinnovare",
-      "certificati": "Certificati da gestire",
+    "da_gestire": {
+      "titolo": "Da gestire",
+      "tutto_in_regola": "Tutto in regola: non c'è niente da gestire.",
+      "cert_scaduti": "Certificati medici scaduti",
+      "cert_scaduti_dettaglio": "Data di scadenza già superata",
+      "cert_in_scadenza": "Certificati medici in scadenza",
       "iscrizioni_in_scadenza": "Iscrizioni in scadenza",
       "abbonamenti_in_scadenza": "Abbonamenti in scadenza",
-      "incassi": "Incassi del periodo"
+      "entro_giorni_one": "Entro {{count}} giorno",
+      "entro_giorni_other": "Entro {{count}} giorni",
+      "da_rinnovare": "Iscrizioni da rinnovare",
+      "da_rinnovare_dettaglio": "Clienti con l'iscrizione scaduta e nessuna attiva",
+      "da_incassare": "Da incassare",
+      "da_incassare_dettaglio": "Iscrizioni e abbonamenti non ancora pagati"
     },
     "scadenze": {
-      "titolo": "Scadenze imminenti",
-      "vuoto": "Nessuna scadenza imminente",
-      "vedi_tutti": "Vedi tutti",
-      "giorni": "giorni",
-      "oggi": "Scade oggi",
-      "scaduto": "Scaduto"
+      "titolo": "Scadenze",
+      "filtro_aria": "Mostra le scadenze di",
+      "filtri": {
+        "tutte": "Tutte",
+        "certificato": "Certificati",
+        "iscrizione": "Iscrizioni",
+        "abbonamento": "Abbonamenti"
+      },
+      "prossime": "Prossime",
+      "passate": "Già passate",
+      "tipo": {
+        "certificato": "Certificato medico",
+        "iscrizione": "Iscrizione",
+        "abbonamento": "Abbonamento"
+      },
+      "oggi": "Oggi",
+      "domani": "Domani",
+      "tra_giorni_one": "Tra {{count}} giorno",
+      "tra_giorni_other": "Tra {{count}} giorni",
+      "ieri": "Ieri",
+      "giorni_fa_one": "{{count}} giorno fa",
+      "giorni_fa_other": "{{count}} giorni fa",
+      "mostra_tutte": "Mostra tutte ({{count}})",
+      "mostra_meno": "Mostra meno",
+      "vuoto_one": "Nessuna scadenza entro {{count}} giorno.",
+      "vuoto_other": "Nessuna scadenza nei prossimi {{count}} giorni.",
+      "vuoto_filtro": "Nessuna scadenza di questo tipo."
     },
-    "incassi": {
-      "titolo": "Incassi del periodo",
-      "pagato": "Incassato",
-      "da_incassare": "Da incassare",
+    "andamento": {
+      "titolo": "Andamento del periodo",
+      "incassato": "Incassato",
+      "incassato_dettaglio": "Ricevute pagate",
       "ricevute": "Ricevute emesse",
-      "totale": "Totale ricevute"
+      "ricevute_dettaglio": "Per un totale di {{importo}}",
+      "vedi_ricevute": "Vedi le ricevute",
+      "nuove_iscrizioni": "Nuove iscrizioni",
+      "nuove_iscrizioni_dettaglio": "Iscrizioni iniziate nel periodo"
     },
-    "abbonamenti": {
-      "titolo": "Abbonamenti attivi per tipo",
-      "vuoto": "Nessun abbonamento attivo"
-    },
-    "tesseramenti": {
-      "titolo": "Nuovi tesseramenti nel periodo",
-      "nessuno": "Nessun tesseramento nel periodo"
+    "clienti": {
+      "titolo": "Clienti attivi",
+      "conteggio_one": "cliente con l'iscrizione attiva",
+      "conteggio_other": "clienti con l'iscrizione attiva",
+      "vedi_elenco": "Vedi elenco",
+      "per_tipo": "Abbonamenti attivi per tipo",
+      "nessun_abbonamento": "Nessun abbonamento attivo. Si assegnano dalla scheda del cliente.",
+      "tipo_aria_one": "{{nome}}: {{count}} abbonamento attivo. Mostra i clienti",
+      "tipo_aria_other": "{{nome}}: {{count}} abbonamenti attivi. Mostra i clienti"
     },
     "compleanni": {
-      "titolo": "Compleanni questa settimana",
-      "vuoto": "Nessun compleanno questa settimana"
+      "titolo": "Compleanni dei prossimi 7 giorni",
+      "vuoto": "Nessun compleanno nei prossimi 7 giorni.",
+      "oggi": "Oggi",
+      "domani": "Domani"
+    },
+    "da_incassare": {
+      "titolo": "Da incassare",
+      "riepilogo_one": "{{count}} voce non pagata, per un totale di {{totale}}.",
+      "riepilogo_other": "{{count}} voci non pagate, per un totale di {{totale}}.",
+      "istruzioni": "Per segnarle come pagate o emettere la ricevuta, apri la scheda del cliente.",
+      "vuoto": "Nessuna voce da incassare.",
+      "tabella": "Voci da incassare",
+      "colonne": {
+        "cliente": "Cliente",
+        "voce": "Voce",
+        "periodo": "Periodo",
+        "importo": "Importo"
+      },
+      "periodo": "{{dal}} – {{al}}"
     }
   },
   "changelog": {

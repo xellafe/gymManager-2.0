@@ -7,7 +7,7 @@ import ClientForm from '../components/clients/ClientForm'
 import ImportClientiDialog from '../components/clients/ImportClientiDialog'
 import Modal from '../components/ui/Modal'
 import Button from '../components/ui/Button'
-import { inputBase, alertErrorClass } from '../components/ui/form-classes'
+import { alertErrorClass, selectBase } from '../components/ui/form-classes'
 
 type View = 'list' | 'detail'
 
@@ -18,46 +18,50 @@ type EtaFilter = '' | 'minorenne' | 'maggiorenne'
 interface ClientsPageProps {
   initialFilter?: ClientiFilters
   onFilterConsumed?: () => void
+  /** Se presente, la pagina si apre direttamente sulla scheda di questo cliente. */
+  initialClienteId?: number
 }
 
-export default function ClientsPage({ initialFilter, onFilterConsumed }: ClientsPageProps): React.JSX.Element {
+export default function ClientsPage({
+  initialFilter,
+  onFilterConsumed,
+  initialClienteId,
+}: ClientsPageProps): React.JSX.Element {
   const { t } = useTranslation()
 
-  const [view, setView] = useState<View>('list')
+  const [view, setView] = useState<View>(initialClienteId !== undefined ? 'detail' : 'list')
   const [clienti, setClienti] = useState<ClienteRow[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
-  const [selectedClienteId, setSelectedClienteId] = useState<number | null>(null)
+  const [selectedClienteId, setSelectedClienteId] = useState<number | null>(initialClienteId ?? null)
   const [showNewModal, setShowNewModal] = useState(false)
   const [showImportModal, setShowImportModal] = useState(false)
   const [currentSearch, setCurrentSearch] = useState('')
-  const [filtroIscrizione, setFiltroIscrizione] = useState<StatoIscrizioneFilter>('')
-  const [filtroCertificato, setFiltroCertificato] = useState<StatoCertificatoFilter>('')
-  const [filtroTipoAbbonamento, setFiltroTipoAbbonamento] = useState<TipoAbbonamentoRow | null>(null)
-  const [filtroEta, setFiltroEta] = useState<EtaFilter>('')
+  // Il filtro che arriva dalla dashboard imposta i menu visibili, così si vede e si può togliere
+  const [filtroIscrizione, setFiltroIscrizione] = useState<StatoIscrizioneFilter>(initialFilter?.stato_iscrizione ?? '')
+  const [filtroCertificato, setFiltroCertificato] = useState<StatoCertificatoFilter>(initialFilter?.stato_certificato ?? '')
+  const [filtroTipoAbbonamento, setFiltroTipoAbbonamento] = useState<number | null>(initialFilter?.tipo_abbonamento_id ?? null)
+  const [filtroEta, setFiltroEta] = useState<EtaFilter>(initialFilter?.eta ?? '')
   const [totaleClienti, setTotaleClienti] = useState<number | null>(null)
   const [tipiAbbonamento, setTipiAbbonamento] = useState<TipoAbbonamentoRow[]>([])
-  const [activeFilter, setActiveFilter] = useState<ClientiFilters | undefined>(initialFilter)
   const prevInitialFilterRef = useRef<ClientiFilters | undefined>(initialFilter)
 
   const loadClienti = useCallback(
     async (
       search: string,
-      extraFilter?: ClientiFilters,
       isc?: StatoIscrizioneFilter,
       cert?: StatoCertificatoFilter,
-      tipoAbb?: TipoAbbonamentoRow | null,
+      tipoAbb?: number | null,
       eta?: EtaFilter,
     ): Promise<void> => {
       setIsLoading(true)
       setLoadError(false)
       try {
         const filters: ClientiFilters = {
-          ...(extraFilter ?? {}),
           ...(search.trim() ? { search: search.trim() } : {}),
           ...(isc ? { stato_iscrizione: isc as ClientiFilters['stato_iscrizione'] } : {}),
           ...(cert ? { stato_certificato: cert as ClientiFilters['stato_certificato'] } : {}),
-          ...(tipoAbb ? { tipo_abbonamento_id: tipoAbb.id } : {}),
+          ...(tipoAbb != null ? { tipo_abbonamento_id: tipoAbb } : {}),
           ...(eta ? { eta } : {}),
         }
         const hasFilters = Object.keys(filters).length > 0
@@ -92,47 +96,50 @@ export default function ClientsPage({ initialFilter, onFilterConsumed }: Clients
   useEffect(() => {
     if (initialFilter !== prevInitialFilterRef.current) {
       prevInitialFilterRef.current = initialFilter
-      setActiveFilter(initialFilter)
+      const isc = initialFilter?.stato_iscrizione ?? ''
+      const cert = initialFilter?.stato_certificato ?? ''
+      const tipoAbb = initialFilter?.tipo_abbonamento_id ?? null
+      const eta = initialFilter?.eta ?? ''
       setCurrentSearch('')
-      setFiltroIscrizione('')
-      setFiltroCertificato('')
-      setFiltroTipoAbbonamento(null)
-      setFiltroEta('')
-      void loadClienti('', initialFilter, '', '', null, '')
+      setFiltroIscrizione(isc)
+      setFiltroCertificato(cert)
+      setFiltroTipoAbbonamento(tipoAbb)
+      setFiltroEta(eta)
+      void loadClienti('', isc, cert, tipoAbb, eta)
       onFilterConsumed?.()
     }
   }, [initialFilter, loadClienti, onFilterConsumed])
 
   // Caricamento al mount
   useEffect(() => {
-    void loadClienti('', activeFilter, filtroIscrizione, filtroCertificato, filtroTipoAbbonamento, filtroEta)
+    void loadClienti('', filtroIscrizione, filtroCertificato, filtroTipoAbbonamento, filtroEta)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   function handleRefresh(search: string): void {
     setCurrentSearch(search)
-    void loadClienti(search, activeFilter, filtroIscrizione, filtroCertificato, filtroTipoAbbonamento, filtroEta)
+    void loadClienti(search, filtroIscrizione, filtroCertificato, filtroTipoAbbonamento, filtroEta)
   }
 
   function handleFiltroIscrizioneChange(value: StatoIscrizioneFilter): void {
     setFiltroIscrizione(value)
-    void loadClienti(currentSearch, activeFilter, value, filtroCertificato, filtroTipoAbbonamento, filtroEta)
+    void loadClienti(currentSearch, value, filtroCertificato, filtroTipoAbbonamento, filtroEta)
   }
 
   function handleFiltroCertificatoChange(value: StatoCertificatoFilter): void {
     setFiltroCertificato(value)
-    void loadClienti(currentSearch, activeFilter, filtroIscrizione, value, filtroTipoAbbonamento, filtroEta)
+    void loadClienti(currentSearch, filtroIscrizione, value, filtroTipoAbbonamento, filtroEta)
   }
 
   function handleFiltroTipoAbbonamentoChange(value: string): void {
-    const tipo = tipiAbbonamento.find((t) => String(t.id) === value) ?? null
+    const tipo = value ? Number(value) : null
     setFiltroTipoAbbonamento(tipo)
-    void loadClienti(currentSearch, activeFilter, filtroIscrizione, filtroCertificato, tipo, filtroEta)
+    void loadClienti(currentSearch, filtroIscrizione, filtroCertificato, tipo, filtroEta)
   }
 
   function handleFiltroEtaChange(value: EtaFilter): void {
     setFiltroEta(value)
-    void loadClienti(currentSearch, activeFilter, filtroIscrizione, filtroCertificato, filtroTipoAbbonamento, value)
+    void loadClienti(currentSearch, filtroIscrizione, filtroCertificato, filtroTipoAbbonamento, value)
   }
 
   function handleSelectCliente(cliente: ClienteRow): void {
@@ -146,12 +153,12 @@ export default function ClientsPage({ initialFilter, onFilterConsumed }: Clients
   }
 
   function handleClienteUpdated(): void {
-    void loadClienti(currentSearch, activeFilter, filtroIscrizione, filtroCertificato, filtroTipoAbbonamento, filtroEta)
+    void loadClienti(currentSearch, filtroIscrizione, filtroCertificato, filtroTipoAbbonamento, filtroEta)
   }
 
   function handleNewSuccess(cliente: ClienteRow): void {
     setShowNewModal(false)
-    void loadClienti(currentSearch, activeFilter, filtroIscrizione, filtroCertificato, filtroTipoAbbonamento, filtroEta)
+    void loadClienti(currentSearch, filtroIscrizione, filtroCertificato, filtroTipoAbbonamento, filtroEta)
     // Naviga subito al dettaglio del cliente appena creato
     setSelectedClienteId(cliente.id)
     setView('detail')
@@ -220,7 +227,7 @@ export default function ClientsPage({ initialFilter, onFilterConsumed }: Clients
             id="filtro-stato-iscrizione"
             value={filtroIscrizione}
             onChange={(e) => handleFiltroIscrizioneChange(e.target.value as StatoIscrizioneFilter)}
-            className={inputBase}
+            className={selectBase}
           >
             <option value="">{t('clienti.filtri.tutti')}</option>
             <option value="attiva">{t('clienti.filtri.iscrizione_attiva')}</option>
@@ -243,7 +250,7 @@ export default function ClientsPage({ initialFilter, onFilterConsumed }: Clients
             onChange={(e) =>
               handleFiltroCertificatoChange(e.target.value as StatoCertificatoFilter)
             }
-            className={inputBase}
+            className={selectBase}
           >
             <option value="">{t('clienti.filtri.tutti')}</option>
             <option value="valido">{t('clienti.filtri.cert_valido')}</option>
@@ -263,9 +270,9 @@ export default function ClientsPage({ initialFilter, onFilterConsumed }: Clients
           </label>
           <select
             id="filtro-tipo-abbonamento"
-            value={filtroTipoAbbonamento ? String(filtroTipoAbbonamento.id) : ''}
+            value={filtroTipoAbbonamento != null ? String(filtroTipoAbbonamento) : ''}
             onChange={(e) => handleFiltroTipoAbbonamentoChange(e.target.value)}
-            className={inputBase}
+            className={selectBase}
           >
             <option value="">{t('clienti.filtri.tutti')}</option>
             {tipiAbbonamento.map((tipo) => (
@@ -288,7 +295,7 @@ export default function ClientsPage({ initialFilter, onFilterConsumed }: Clients
             id="filtro-eta"
             value={filtroEta}
             onChange={(e) => handleFiltroEtaChange(e.target.value as EtaFilter)}
-            className={inputBase}
+            className={selectBase}
           >
             <option value="">{t('clienti.filtri.tutti')}</option>
             <option value="minorenne">{t('clienti.filtri.eta_minorenni')}</option>
@@ -342,7 +349,7 @@ export default function ClientsPage({ initialFilter, onFilterConsumed }: Clients
         isOpen={showImportModal}
         onClose={() => setShowImportModal(false)}
         onImported={() =>
-          loadClienti(currentSearch, activeFilter, filtroIscrizione, filtroCertificato, filtroTipoAbbonamento, filtroEta)
+          loadClienti(currentSearch, filtroIscrizione, filtroCertificato, filtroTipoAbbonamento, filtroEta)
         }
       />
     </div>

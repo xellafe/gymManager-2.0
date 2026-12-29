@@ -11,6 +11,8 @@ import UpdateCheckSnackbar from '../components/updater/UpdateCheckSnackbar'
 import ChangelogModal from '../components/ChangelogModal'
 import GeneraChiaveDialog from '../components/sicurezza/GeneraChiaveDialog'
 import type { ClientiFilters, VoceChangelog } from '../../../types/shared'
+import { periodoPredefinito } from '../components/dashboard/PeriodSelector'
+import type { DashboardPeriodo } from '../components/dashboard/types'
 
 type NavItem = 'dashboard' | 'clients' | 'catalog' | 'receipts' | 'settings'
 
@@ -120,6 +122,10 @@ export default function ShellPage(): React.JSX.Element {
   const [activeNav, setActiveNav] = useState<NavItem>('dashboard')
   const [clientFilter, setClientFilter] = useState<ClientiFilters | undefined>(undefined)
   const [receiptsFilter, setReceiptsFilter] = useState<ReceiptsFilter | undefined>(undefined)
+  // Cliente da aprire direttamente in scheda (drill-down dalla dashboard)
+  const [clienteDaAprire, setClienteDaAprire] = useState<number | undefined>(undefined)
+  // Periodo della dashboard: vive qui per non perderlo navigando tra le sezioni
+  const [periodoDashboard, setPeriodoDashboard] = useState<DashboardPeriodo>(periodoPredefinito)
   const [novita, setNovita] = useState<VoceChangelog[]>([])
   const [novitaAperte, setNovitaAperte] = useState(false)
   const [novitaCaricate, setNovitaCaricate] = useState(false)
@@ -156,6 +162,7 @@ export default function ShellPage(): React.JSX.Element {
   /** Gestisce la navigazione proveniente dalla Dashboard (drill-down). */
   function handleDashboardNavigate(section: string, params?: Record<string, unknown>): void {
     if (section === 'clients' && params) {
+      setClienteDaAprire(undefined)
       const filtro = params.filtro as string | undefined
       if (filtro === 'iscrizione_attiva') {
         setClientFilter({ stato_iscrizione: 'attiva' })
@@ -169,8 +176,9 @@ export default function ShellPage(): React.JSX.Element {
       } else if (filtro === 'abbonamento' && params.tipoAbbonamentoId !== undefined) {
         setClientFilter({ tipo_abbonamento_id: params.tipoAbbonamentoId as number })
         setActiveNav('clients')
-      } else if (params.clienteId !== undefined) {
+      } else if (typeof params.clienteId === 'number') {
         setClientFilter(undefined)
+        setClienteDaAprire(params.clienteId)
         setActiveNav('clients')
       } else {
         setClientFilter(undefined)
@@ -202,12 +210,19 @@ export default function ShellPage(): React.JSX.Element {
   function renderContent(): React.ReactNode {
     switch (activeNav) {
       case 'dashboard':
-        return <DashboardPage onNavigate={handleDashboardNavigate} />
+        return (
+          <DashboardPage
+            onNavigate={handleDashboardNavigate}
+            periodo={periodoDashboard}
+            onPeriodoChange={setPeriodoDashboard}
+          />
+        )
       case 'clients':
         return (
           <ClientsPage
             initialFilter={clientFilter}
             onFilterConsumed={() => setClientFilter(undefined)}
+            initialClienteId={clienteDaAprire}
           />
         )
       case 'catalog':
@@ -217,7 +232,7 @@ export default function ShellPage(): React.JSX.Element {
       case 'settings':
         return <SettingsPage />
       default:
-        return <DashboardPage onNavigate={handleDashboardNavigate} />
+        return null
     }
   }
 
@@ -247,7 +262,12 @@ export default function ShellPage(): React.JSX.Element {
               label={item.label}
               testId={item.testId}
               onClick={(id) => {
-                if (id === 'clients') setClientFilter(undefined)
+                // Dalla barra laterale si apre sempre la vista piena, senza filtri residui
+                if (id === 'clients') {
+                  setClientFilter(undefined)
+                  setClienteDaAprire(undefined)
+                }
+                if (id === 'receipts') setReceiptsFilter(undefined)
                 setActiveNav(id)
               }}
             />

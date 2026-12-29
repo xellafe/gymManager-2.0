@@ -30,6 +30,7 @@ import type {
   VocePagabile,
   CreaRicevutaInput,
   WidgetIndicatori,
+  VoceDaIncassare,
   ClienteInScadenza,
   AbbonamentoPerTipo,
   IncassiPeriodo,
@@ -303,6 +304,9 @@ const api: ElectronAPI = {
     },
     compleanni(params: { dalGiorno: string; alGiorno: string }): Promise<CompleannoDellaSett[]> {
       return ipcRenderer.invoke('dashboard:compleanni', params)
+    },
+    vociDaIncassare(): Promise<VoceDaIncassare[]> {
+      return ipcRenderer.invoke('dashboard:voci-da-incassare')
     }
   },
 
