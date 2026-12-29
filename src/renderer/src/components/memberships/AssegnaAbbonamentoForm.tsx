@@ -39,7 +39,7 @@ export default function AssegnaAbbonamentoForm({
   const [dataInizio, setDataInizio] = useState(oggiIso())
   const [dataScadenza, setDataScadenza] = useState('')
   const [prezzo, setPrezzo] = useState<string>('')
-  const [statoPagamento, setStatoPagamento] = useState<'da_incassare' | 'pagato'>('da_incassare')
+  const [statoPagamento, setStatoPagamento] = useState<'da_incassare' | 'pagato'>('pagato')
   const [metodoPagamento, setMetodoPagamento] = useState<string>('contanti')
 
   const [tipoError, setTipoError] = useState('')
@@ -272,8 +272,8 @@ export default function AssegnaAbbonamentoForm({
           disabled={isSubmitting}
           className={selectClass}
         >
-          <option value="da_incassare">{t('iscrizioni.pagamento.da_incassare')}</option>
           <option value="pagato">{t('iscrizioni.pagamento.pagato')}</option>
+          <option value="da_incassare">{t('iscrizioni.pagamento.da_incassare')}</option>
         </select>
       </div>
 
