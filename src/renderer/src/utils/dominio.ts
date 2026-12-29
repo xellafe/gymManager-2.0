@@ -59,6 +59,25 @@ export function totaleDaIncassare(
     .reduce((somma, v) => somma + v.prezzo, 0)
 }
 
+/**
+ * Formato del CF a 16 caratteri. Nelle posizioni numeriche sono ammesse anche le lettere di
+ * omocodia (L M N P Q R S T U V al posto di 0–9). Il controllo completo è nel processo main.
+ */
+const CF_FORMATO = /^[A-Z]{6}[0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z]$/
+
+/** CF numerico provvisorio: 11 cifre, senza dati anagrafici. */
+const CF_PROVVISORIO = /^[0-9]{11}$/
+
+const CIFRA_DA_OMOCODIA: Record<string, string> = {
+  L: '0', M: '1', N: '2', P: '3', Q: '4', R: '5', S: '6', T: '7', U: '8', V: '9',
+}
+
+/** Verifica la struttura del codice fiscale: 16 caratteri (anche omocodico) o 11 cifre provvisorio. */
+export function isFormatoCFValido(cf: string): boolean {
+  const upper = cf.toUpperCase().trim()
+  return CF_FORMATO.test(upper) || CF_PROVVISORIO.test(upper)
+}
+
 /** Mappa dei codici mese del CF (A=gennaio … T=dicembre). */
 const CF_MESI: Record<string, number> = {
   A: 1, B: 2, C: 3, D: 4, E: 5, H: 6,
@@ -66,7 +85,7 @@ const CF_MESI: Record<string, number> = {
 }
 
 /**
- * Decodifica le informazioni base da un codice fiscale italiano (16 caratteri).
+ * Decodifica le informazioni base da un codice fiscale italiano (16 caratteri, anche omocodico).
  * Non richiede il dizionario Belfiore: restituisce data di nascita e sesso.
  *
  * Anno: il CF ha solo due cifre, quindi si sceglie il secolo più recente che non cada nel
@@ -78,14 +97,13 @@ export function decodeCFBasic(
   oggi: Date = new Date(),
 ): { sesso: 'M' | 'F'; annoNascita: number; meseNascita: number; giornoNascita: number } | null {
   const upper = cf.toUpperCase().trim()
-  // Struttura minima: XXXXXX99X99X999X
-  if (!/^[A-Z]{6}[0-9]{2}[A-Z][0-9]{2}[A-Z][0-9]{3}[A-Z]$/.test(upper)) {
-    return null
-  }
+  // Solo il CF a 16 caratteri contiene data e sesso (il provvisorio a 11 cifre no)
+  if (!CF_FORMATO.test(upper)) return null
 
-  const annoStr = upper.slice(6, 8)
+  const cifre = (parte: string): string => parte.replace(/[LMNPQRSTUV]/g, (c) => CIFRA_DA_OMOCODIA[c])
+  const annoStr = cifre(upper.slice(6, 8))
   const meseChar = upper.slice(8, 9)
-  const giornoStr = upper.slice(9, 11)
+  const giornoStr = cifre(upper.slice(9, 11))
 
   const annoRaw = parseInt(annoStr, 10)
   const secoloCorrente = Math.floor(oggi.getFullYear() / 100) * 100

@@ -47,22 +47,68 @@ const MESE_DA_CODICE: Record<string, number> = Object.fromEntries(
   Object.entries(CODICE_MESE).map(([k, v]) => [v, Number(k)])
 )
 
-/** Pattern formato CF: 6 lettere, 2 cifre, 1 lettera, 2 cifre, 1 lettera, 3 alfanumerici, 1 lettera */
-const CF_PATTERN = /^[A-Z]{6}[0-9]{2}[A-Z][0-9]{2}[A-Z][0-9]{3}[A-Z]$/
+/**
+ * Pattern formato CF a 16 caratteri: 6 lettere, anno, mese, giorno, comune, controllo.
+ * Nelle 7 posizioni numeriche (anno, giorno, ultime 3 del comune) sono ammesse anche le
+ * lettere di omocodia L M N P Q R S T U V, che l'Agenzia delle Entrate usa al posto
+ * delle cifre 0–9 per distinguere due persone che avrebbero lo stesso codice.
+ */
+const CF_PATTERN = /^[A-Z]{6}[0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z]$/
+
+/** Codice fiscale numerico provvisorio: 11 cifre (es. a chi attende il codice definitivo). */
+const CF_PROVVISORIO_PATTERN = /^[0-9]{11}$/
+
+/** Lettere di omocodia → cifra sostituita. */
+const CIFRA_DA_OMOCODIA: Record<string, string> = {
+  L: '0', M: '1', N: '2', P: '3', Q: '4', R: '5', S: '6', T: '7', U: '8', V: '9',
+}
+
+/** Posizioni (0-based) che nel CF contengono cifre, eventualmente sostituite per omocodia. */
+const POSIZIONI_NUMERICHE = [6, 7, 9, 10, 12, 13, 14]
+
+/** Riporta un CF omocodico alla forma con le cifre originali (il carattere di controllo resta invariato). */
+function normalizzaOmocodia(cf: string): string {
+  const caratteri = cf.split('')
+  for (const i of POSIZIONI_NUMERICHE) {
+    caratteri[i] = CIFRA_DA_OMOCODIA[caratteri[i]] ?? caratteri[i]
+  }
+  return caratteri.join('')
+}
 
 // ---------------------------------------------------------------------------
 // Validazione
 // ---------------------------------------------------------------------------
 
 /**
- * Verifica se un codice fiscale italiano è formalmente valido.
+ * Verifica se un codice fiscale è formalmente valido: a 16 caratteri (anche omocodico)
+ * oppure numerico provvisorio a 11 cifre. Controlla sempre il carattere di controllo.
  * Non lancia eccezioni: restituisce sempre true/false.
  */
 export function isCodiceFiscaleValid(cf: string): boolean {
   if (!cf) return false
   const upper = cf.toUpperCase().trim()
+  if (CF_PROVVISORIO_PATTERN.test(upper)) return isCifraControlloProvvisorioValida(upper)
   if (!CF_PATTERN.test(upper)) return false
   return calcolaCarattereControllo(upper.slice(0, 15)) === upper[15]
+}
+
+/**
+ * Cifra di controllo del codice numerico a 11 cifre (stesso algoritmo della partita IVA):
+ * si sommano le cifre in posizione dispari e il doppio di quelle in posizione pari
+ * (meno 9 se supera 9); la cifra finale porta la somma a un multiplo di 10.
+ */
+function isCifraControlloProvvisorioValida(cf: string): boolean {
+  let somma = 0
+  for (let i = 0; i < 10; i++) {
+    const cifra = Number(cf[i])
+    if (i % 2 === 0) {
+      somma += cifra
+    } else {
+      const doppio = cifra * 2
+      somma += doppio > 9 ? doppio - 9 : doppio
+    }
+  }
+  return (10 - (somma % 10)) % 10 === Number(cf[10])
 }
 
 /** Calcola il carattere di controllo per i primi 15 caratteri del CF. */
@@ -95,12 +141,14 @@ export interface DatiAnagraficiDaCF {
 }
 
 /**
- * Decodifica un codice fiscale restituendo i dati anagrafici estratti.
- * Restituisce null se il CF non è valido.
+ * Decodifica un codice fiscale restituendo i dati anagrafici estratti (anche se omocodico).
+ * Restituisce null se il CF non è valido o è numerico provvisorio (non contiene dati anagrafici).
  */
 export function decodificaCF(cf: string): DatiAnagraficiDaCF | null {
   if (!isCodiceFiscaleValid(cf)) return null
-  const upper = cf.toUpperCase().trim()
+  const trimmed = cf.toUpperCase().trim()
+  if (trimmed.length !== 16) return null
+  const upper = normalizzaOmocodia(trimmed)
 
   const annoCorto = parseInt(upper.slice(6, 8), 10)
 

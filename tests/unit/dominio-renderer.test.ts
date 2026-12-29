@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import {
   calcolaIntestatario,
   decodeCFBasic,
+  isFormatoCFValido,
   indirizzoIntestatarioCompleto,
   minoreSenzaTutore
 } from '../../src/renderer/src/utils/dominio'
@@ -160,8 +161,45 @@ describe('decodeCFBasic', () => {
     expect(decodeCFBasic('RSSMRA27A01H501X', oggi)?.annoNascita).toBe(1927)
   })
 
+  it('decodifica un CF omocodico riportando le cifre originali', () => {
+    // 8→U, 5→R nell'anno; 1→M, 0→L nel giorno
+    expect(decodeCFBasic('RSSMRAURTMLH501Z', oggi)).toEqual({
+      sesso: 'M', annoNascita: 1985, meseNascita: 12, giornoNascita: 10
+    })
+  })
+
+  it('non ricava dati da un CF provvisorio a 11 cifre', () => {
+    expect(decodeCFBasic('06363391001', oggi)).toBeNull()
+  })
+
   it('restituisce null per un formato non valido', () => {
     expect(decodeCFBasic('RSSMRA', oggi)).toBeNull()
     expect(decodeCFBasic('RSSMRA85Z10H501Z', oggi)).toBeNull()
+  })
+})
+
+describe('isFormatoCFValido', () => {
+  it('accetta il CF a 16 caratteri, anche in minuscolo', () => {
+    expect(isFormatoCFValido('RSSMRA85T10H501Z')).toBe(true)
+    expect(isFormatoCFValido('rssmra85t10h501z')).toBe(true)
+  })
+
+  it('accetta le lettere di omocodia nelle posizioni numeriche', () => {
+    expect(isFormatoCFValido('RSSMRA85T10H50MZ')).toBe(true)
+    expect(isFormatoCFValido('RSSMRAURTMLHRLMZ')).toBe(true)
+  })
+
+  it('rifiuta altre lettere nelle posizioni numeriche', () => {
+    expect(isFormatoCFValido('RSSMRA85T10H50AZ')).toBe(false)
+  })
+
+  it('accetta il CF numerico provvisorio a 11 cifre', () => {
+    expect(isFormatoCFValido('06363391001')).toBe(true)
+  })
+
+  it('rifiuta lunghezze e formati diversi', () => {
+    expect(isFormatoCFValido('')).toBe(false)
+    expect(isFormatoCFValido('0636339100')).toBe(false)
+    expect(isFormatoCFValido('RSSMRA85T10H501')).toBe(false)
   })
 })

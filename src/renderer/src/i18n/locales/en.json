@@ -165,7 +165,7 @@
       "nome": "First name",
       "cognome": "Last name",
       "cf": "Tax code",
-      "cf_hint": "16 characters, e.g. RSSMRA80A01H501Z",
+      "cf_hint": "16 characters, e.g. RSSMRA80A01H501Z (11 digits if temporary)",
       "data_nascita": "Date of birth",
       "sesso": "Gender",
       "sesso_m": "Male",

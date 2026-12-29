@@ -162,3 +162,61 @@ describe('codice-fiscale — verifica contro CF reale (A7b)', () => {
     expect(cf).toBe(CF_REALE)
   })
 })
+
+describe('codice fiscale omocodico', () => {
+  /** Sostituisce un carattere e ricalcola il controllo cercando l'unica lettera valida. */
+  function conControlloValido(primi15: string): string {
+    const lettera = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+      .split('')
+      .find((c) => isCodiceFiscaleValid(primi15 + c))
+    if (!lettera) throw new Error('nessun carattere di controllo valido')
+    return primi15 + lettera
+  }
+
+  const base = calcolaCF('Mario', 'Rossi', '1985-12-10', 'M', 'H501')
+  // Omocodia sull'ultima cifra del comune (1 → M) e sulla seconda del giorno (0 → L)
+  const omocodico = conControlloValido(`${base.slice(0, 10)}L${base.slice(11, 14)}M`)
+
+  it('accetta un CF con lettere di omocodia al posto delle cifre', () => {
+    expect(omocodico).not.toBe(base)
+    expect(isCodiceFiscaleValid(omocodico)).toBe(true)
+  })
+
+  it('rifiuta un CF omocodico con carattere di controllo errato', () => {
+    const errato = omocodico.slice(0, 15) + (omocodico[15] === 'A' ? 'B' : 'A')
+    expect(isCodiceFiscaleValid(errato)).toBe(false)
+  })
+
+  it('rifiuta lettere non di omocodia nelle posizioni numeriche', () => {
+    // 'A' non è una lettera di omocodia: nessun carattere di controllo può renderlo valido
+    expect(() => conControlloValido(`${base.slice(0, 14)}A`)).toThrow()
+  })
+
+  it('decodifica data, sesso e comune riportando le cifre originali', () => {
+    expect(decodificaCF(omocodico)).toEqual({
+      annoCorto: 85, mese: 12, giorno: 10, sesso: 'M', codiceComune: 'H501'
+    })
+  })
+})
+
+describe('codice fiscale numerico provvisorio (11 cifre)', () => {
+  // Fixture: numero a 11 cifre pubblico (partita IVA dell'Agenzia delle Entrate), stesso algoritmo di controllo
+  const provvisorio = '06363391001'
+
+  it('accetta un codice a 11 cifre con cifra di controllo corretta', () => {
+    expect(isCodiceFiscaleValid(provvisorio)).toBe(true)
+  })
+
+  it('rifiuta un codice a 11 cifre con cifra di controllo errata', () => {
+    expect(isCodiceFiscaleValid('06363391002')).toBe(false)
+  })
+
+  it('rifiuta lunghezze diverse da 11 e caratteri non numerici', () => {
+    expect(isCodiceFiscaleValid('0636339100')).toBe(false)
+    expect(isCodiceFiscaleValid('0636339100A')).toBe(false)
+  })
+
+  it('non decodifica dati anagrafici da un codice provvisorio', () => {
+    expect(decodificaCF(provvisorio)).toBeNull()
+  })
+})

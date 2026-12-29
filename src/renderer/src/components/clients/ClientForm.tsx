@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ClienteRow, ComuneInfo, CreateClienteInput, ValidationError } from '../../../../types/shared'
-import { isMinorenne, decodeCFBasic } from '../../utils/dominio'
+import { isMinorenne, decodeCFBasic, isFormatoCFValido } from '../../utils/dominio'
 import { useModalDirty } from '../ui/Modal'
 import Button from '../ui/Button'
 import { inputClass, labelClass, alertErrorClass } from '../ui/form-classes'
@@ -38,13 +38,6 @@ type TutoreInfo = {
 }
 
 type SubmitState = 'idle' | 'submitting' | 'error'
-
-/** Verifica il formato di base del codice fiscale nel renderer (solo struttura). */
-function isFormatoCFValido(cf: string): boolean {
-  if (!cf) return false
-  const upper = cf.toUpperCase().trim()
-  return /^[A-Z]{6}[0-9]{2}[A-Z][0-9]{2}[A-Z][0-9]{3}[A-Z]$/.test(upper)
-}
 
 /** Controllo di forma dell'email: qualcosa@dominio.estensione, senza spazi. */
 function isEmailValida(email: string): boolean {

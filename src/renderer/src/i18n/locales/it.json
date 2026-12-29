@@ -165,7 +165,7 @@
       "nome": "Nome",
       "cognome": "Cognome",
       "cf": "Codice fiscale",
-      "cf_hint": "16 caratteri, es. RSSMRA80A01H501Z",
+      "cf_hint": "16 caratteri, es. RSSMRA80A01H501Z (11 cifre se provvisorio)",
       "data_nascita": "Data di nascita",
       "sesso": "Sesso",
       "sesso_m": "Maschile",
