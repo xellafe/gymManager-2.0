@@ -2,6 +2,14 @@
 
 Tutte le modifiche rilevanti di GymManager 2.0. Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/); versionamento [SemVer](https://semver.org/lang/it/) (pre-1.0).
 
+## [0.1.16] — 2026-12-30
+
+### Modificato
+- **Impostazioni**: le modifiche si salvano da sole, senza più il pulsante «Salva impostazioni». Ogni campo viene salvato poco dopo averlo modificato, anche se si esce subito dalla pagina; un valore non valido non viene salvato e l'errore compare sotto il campo. La conferma «Impostazioni salvate» appare in basso a destra.
+
+### Corretto
+- **Cartella di salvataggio ricevute**: la cartella scelta non veniva ricordata se si usciva dalle Impostazioni senza premere «Salva», e lo scaricamento di una ricevuta apriva la cartella Download. Ora la cartella (e quella dei backup) si salva appena la si sceglie.
+
 ## [0.1.15] — 2026-12-29
 
 ### Modificato

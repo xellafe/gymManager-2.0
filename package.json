@@ -1,6 +1,6 @@
 {
   "name": "gymmanager-2",
-  "version": "0.1.15",
+  "version": "0.1.16",
   "description": "Gestionale desktop per palestre — GymManager 2.0",
   "main": "out/main/index.js",
   "private": true,
