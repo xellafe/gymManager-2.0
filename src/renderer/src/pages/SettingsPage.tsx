@@ -10,9 +10,11 @@ import ResetPasswordDialog from '../components/backup/ResetPasswordDialog'
 import ChangePasswordDialog from '../components/backup/ChangePasswordDialog'
 import DriveRestoreDialog from '../components/backup/DriveRestoreDialog'
 import SicurezzaSezione from '../components/sicurezza/SicurezzaSezione'
+import CartellaCampo from '../components/settings/CartellaCampo'
 import { ridimensionaLogo } from '../utils/logo'
 import Section from '../components/ui/Section'
 import Button from '../components/ui/Button'
+import Snackbar from '../components/ui/Snackbar'
 import { inputClass, inputBase, labelClass, checkboxClass, alertErrorClass, selectClass, selectBase } from '../components/ui/form-classes'
 
 // ── Colori preset ─────────────────────────────────────────────────────────────
@@ -95,8 +97,6 @@ interface FormState {
   codice_fiscale_piva: string
   logo_base64: string
   backup_on_close: boolean
-  backup_dir: string
-  receipt_download_dir: string
   backup_periodic_enabled: boolean
   backup_periodic_hours: number
   backup_retention: number
@@ -177,8 +177,6 @@ export default function SettingsPage(): React.JSX.Element {
     codice_fiscale_piva: '',
     logo_base64: '',
     backup_on_close: true,
-    backup_dir: '',
-    receipt_download_dir: '',
     backup_periodic_enabled: false,
     backup_periodic_hours: 6,
     backup_retention: 10,
@@ -189,11 +187,14 @@ export default function SettingsPage(): React.JSX.Element {
   const [ultimoNumeroAnno, setUltimoNumeroAnno] = useState(0)
   const numeroInizialeMin = Math.max(ultimoNumeroAnno, 1)
   const [isLoading, setIsLoading] = useState(true)
-  const [isSaving, setIsSaving] = useState(false)
   const [successMessage, setSuccessMessage] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [logoError, setLogoError] = useState<string | null>(null)
   const successTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // Ultimo stato del modulo persistito: base per capire cosa è cambiato (salvataggio automatico)
+  const ultimoSalvatoRef = useRef<FormState | null>(null)
+  // Salvataggio in attesa del debounce: eseguito subito se si esce dalla pagina
+  const salvaInSospesoRef = useRef<(() => void) | null>(null)
 
   // Listener eventi aggiornamento (separato — non dipende dalle impostazioni)
   useEffect(() => {
@@ -233,7 +234,7 @@ export default function SettingsPage(): React.JSX.Element {
         const inizialeAncorato =
           (s.receipt_start_number_year ?? 0) === currentYear ? (s.receipt_start_number ?? 1) : 0
         const numeroIniziale = Math.max(ultimo, inizialeAncorato, 1)
-        setForm({
+        const caricato: FormState = {
           theme: s.theme,
           language: s.language ?? 'it',
           primaryColor: s.primaryColor ?? '37,99,235',
@@ -256,12 +257,12 @@ export default function SettingsPage(): React.JSX.Element {
           codice_fiscale_piva: s.codice_fiscale_piva ?? '',
           logo_base64: s.logo_base64 ?? '',
           backup_on_close: s.backup_on_close ?? true,
-          backup_dir: s.backup_dir ?? '',
-          receipt_download_dir: s.receipt_download_dir ?? '',
           backup_periodic_enabled: s.backup_periodic_enabled ?? false,
           backup_periodic_hours: s.backup_periodic_hours ?? 6,
           backup_retention: s.backup_retention ?? 10,
-        })
+        }
+        ultimoSalvatoRef.current = caricato
+        setForm(caricato)
       })
       .catch(() => {
         setSaveError(t('common.error_generic'))
@@ -525,59 +526,56 @@ export default function SettingsPage(): React.JSX.Element {
     void window.api.updater.check()
   }
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>): Promise<void> {
-    e.preventDefault()
-    setSaveError(null)
+  /** Impostazioni persistite dal modulo (senza l'anno di ancoraggio del numero iniziale). */
+  function payloadDa(f: FormState): Partial<AppSettings> {
+    return {
+      theme: f.theme,
+      language: f.language,
+      primaryColor: f.primaryColor,
+      dicitura_pie: f.dicitura_pie,
+      receipt_start_number: parseInt(f.receipt_start_number, 10),
+      expiry_warning_days_certificates: parseInt(f.expiry_warning_days_certificates, 10),
+      expiry_warning_days_memberships: parseInt(f.expiry_warning_days_memberships, 10),
+      expiry_warning_days_subscriptions: parseInt(f.expiry_warning_days_subscriptions, 10),
+      dashboard_widgets: f.dashboard_widgets,
+      ragione_sociale: f.ragione_sociale,
+      indirizzo_attivita: f.indirizzo_attivita,
+      codice_fiscale_piva: f.codice_fiscale_piva,
+      logo_base64: f.logo_base64,
+      backup_on_close: f.backup_on_close,
+      backup_periodic_enabled: f.backup_periodic_enabled,
+      backup_periodic_hours: f.backup_periodic_hours,
+      backup_retention: f.backup_retention,
+    }
+  }
 
-    const errs = validate(form)
-    if (Object.keys(errs).length > 0) {
-      setErrors(errs)
-      return
+  /** Salva solo i campi cambiati rispetto all'ultimo stato persistito. */
+  async function salvaModifiche(f: FormState): Promise<void> {
+    const nuovo = payloadDa(f)
+    const vecchio = ultimoSalvatoRef.current ? payloadDa(ultimoSalvatoRef.current) : {}
+    const modifiche: Partial<AppSettings> = {}
+    for (const k of Object.keys(nuovo) as (keyof AppSettings)[]) {
+      if (JSON.stringify(nuovo[k]) !== JSON.stringify(vecchio[k])) {
+        Object.assign(modifiche, { [k]: nuovo[k] })
+      }
+    }
+    if (Object.keys(modifiche).length === 0) return
+    // Ancora il numero iniziale all'anno corrente: non traboccherà sul prossimo anno
+    if (modifiche.receipt_start_number !== undefined) {
+      modifiche.receipt_start_number_year = currentYear
     }
 
-    setIsSaving(true)
+    setSaveError(null)
     try {
-      const payload: Partial<AppSettings> = {
-        theme: form.theme,
-        language: form.language,
-        primaryColor: form.primaryColor,
-        dicitura_pie: form.dicitura_pie,
-        receipt_start_number: parseInt(form.receipt_start_number, 10),
-        // Ancora il numero iniziale all'anno corrente: non traboccherà sul prossimo anno
-        receipt_start_number_year: currentYear,
-        expiry_warning_days_certificates: parseInt(
-          form.expiry_warning_days_certificates,
-          10
-        ),
-        expiry_warning_days_memberships: parseInt(
-          form.expiry_warning_days_memberships,
-          10
-        ),
-        expiry_warning_days_subscriptions: parseInt(
-          form.expiry_warning_days_subscriptions,
-          10
-        ),
-        dashboard_widgets: form.dashboard_widgets,
-        ragione_sociale: form.ragione_sociale,
-        indirizzo_attivita: form.indirizzo_attivita,
-        codice_fiscale_piva: form.codice_fiscale_piva,
-        logo_base64: form.logo_base64,
-        backup_on_close: form.backup_on_close,
-        backup_dir: form.backup_dir,
-        receipt_download_dir: form.receipt_download_dir,
-        backup_periodic_enabled: form.backup_periodic_enabled,
-        backup_periodic_hours: form.backup_periodic_hours,
-        backup_retention: form.backup_retention,
+      await window.api.settings.set(modifiche)
+      ultimoSalvatoRef.current = f
+      // Applica immediatamente lingua, tema e colore senza riavvio (C4)
+      if (f.language !== i18n.language) {
+        await i18n.changeLanguage(f.language)
       }
-      await window.api.settings.set(payload)
-      // Applica immediatamente il cambio lingua senza riavvio
-      if (form.language !== i18n.language) {
-        await i18n.changeLanguage(form.language)
-      }
-      // Applica immediatamente tema e colore senza riavvio (C4)
-      applyTheme(form.theme as 'light' | 'dark' | 'system')
-      if (form.primaryColor) {
-        applyPrimaryColor(form.primaryColor)
+      applyTheme(f.theme)
+      if (f.primaryColor) {
+        applyPrimaryColor(f.primaryColor)
       }
       // Aggiorna il context delle impostazioni (soglie scadenza, widget, ecc.) (C5)
       refreshSettings()
@@ -588,33 +586,43 @@ export default function SettingsPage(): React.JSX.Element {
       }
       successTimerRef.current = setTimeout(() => {
         setSuccessMessage(false)
-      }, 3000)
+      }, 2000)
     } catch {
       setSaveError(t('common.error_generic'))
-    } finally {
-      setIsSaving(false)
     }
   }
 
-  async function handleSfogliaCartella(): Promise<void> {
-    const res = await window.api.dialog.showOpenDialog({
-      title: t('backup.cartella_label'),
-      properties: ['openDirectory'],
-    })
-    if (!res.canceled && res.filePaths.length > 0) {
-      setForm((prev) => ({ ...prev, backup_dir: res.filePaths[0] }))
-    }
-  }
+  // Riferimento sempre aggiornato, per usarlo dagli effetti senza riavviarli a ogni render
+  const salvaModificheRef = useRef(salvaModifiche)
+  useEffect(() => {
+    salvaModificheRef.current = salvaModifiche
+  })
 
-  async function handleSfogliaCartellaRicevute(): Promise<void> {
-    const res = await window.api.dialog.showOpenDialog({
-      title: t('impostazioni.cartella_ricevute_label'),
-      properties: ['openDirectory'],
-    })
-    if (!res.canceled && res.filePaths.length > 0) {
-      setForm((prev) => ({ ...prev, receipt_download_dir: res.filePaths[0] }))
+  // Salvataggio automatico: ogni modifica valida viene persistita dopo una breve pausa
+  useEffect(() => {
+    salvaInSospesoRef.current = null
+    if (isLoading || ultimoSalvatoRef.current === null) return
+    if (JSON.stringify(form) === JSON.stringify(ultimoSalvatoRef.current)) return
+    const esegui = (): void => {
+      salvaInSospesoRef.current = null
+      const errs = validate(form)
+      if (Object.keys(errs).length > 0) {
+        setErrors(errs)
+        return
+      }
+      void salvaModificheRef.current(form)
     }
-  }
+    salvaInSospesoRef.current = esegui
+    const id = setTimeout(esegui, 600)
+    return () => clearTimeout(id)
+  }, [form, isLoading, validate])
+
+  // Uscendo dalla pagina prima della fine della pausa, la modifica non va persa
+  useEffect(() => {
+    return () => {
+      salvaInSospesoRef.current?.()
+    }
+  }, [])
 
   async function handleBackupNow(): Promise<void> {
     setBackupStatus(null)
@@ -645,7 +653,8 @@ export default function SettingsPage(): React.JSX.Element {
 
   return (
     <div className="max-w-2xl mx-auto">
-      <form onSubmit={(e) => { void handleSubmit(e) }} noValidate>
+      {/* Le impostazioni si salvano da sole: il form serve solo a raggruppare i campi */}
+      <form onSubmit={(e) => { e.preventDefault() }} noValidate>
         <div className="space-y-6">
 
         {/* ── Sezione Dati attività ────────────────────────────────────────── */}
@@ -857,42 +866,13 @@ export default function SettingsPage(): React.JSX.Element {
           </div>
 
           {/* Cartella di salvataggio ricevute */}
-          <div className="mb-5">
-            <label htmlFor="settings-receipt-dir" className={labelClass}>
-              {t('impostazioni.cartella_ricevute_label')}
-            </label>
-            <div className="flex items-center gap-2">
-              <input
-                id="settings-receipt-dir"
-                type="text"
-                readOnly
-                value={form.receipt_download_dir}
-                placeholder={t('impostazioni.cartella_ricevute_placeholder')}
-                aria-describedby="settings-receipt-dir-help"
-                className={`flex-1 ${inputBase} bg-gray-50 dark:bg-gray-800`}
-              />
-              <Button
-                type="button"
-                onClick={() => { void handleSfogliaCartellaRicevute() }}
-              >
-                {t('backup.cartella_sfoglia')}
-              </Button>
-              {form.receipt_download_dir.trim().length > 0 && (
-                <Button
-                  type="button"
-                  onClick={() => setForm((prev) => ({ ...prev, receipt_download_dir: '' }))}
-                >
-                  {t('backup.cartella_reset')}
-                </Button>
-              )}
-            </div>
-            <p
-              id="settings-receipt-dir-help"
-              className="mt-1.5 text-xs text-gray-500 dark:text-gray-400"
-            >
-              {t('impostazioni.cartella_ricevute_help')}
-            </p>
-          </div>
+          <CartellaCampo
+            chiave="receipt_download_dir"
+            id="settings-receipt-dir"
+            labelKey="impostazioni.cartella_ricevute_label"
+            placeholderKey="impostazioni.cartella_ricevute_placeholder"
+            helpKey="impostazioni.cartella_ricevute_help"
+          />
 
           {/* Numero iniziale ricevute */}
           <div>
@@ -1102,38 +1082,14 @@ export default function SettingsPage(): React.JSX.Element {
             </p>
 
             {/* Cartella di destinazione */}
-            <div className="mb-4">
-              <label htmlFor="settings-backup-dir" className={labelClass}>
-                {t('backup.cartella_label')}
-              </label>
-              <div className="flex items-center gap-2">
-                <input
-                  id="settings-backup-dir"
-                  type="text"
-                  readOnly
-                  value={form.backup_dir}
-                  placeholder={t('backup.cartella_predefinita')}
-                  className={`flex-1 ${inputBase} bg-gray-50 dark:bg-gray-800`}
-                />
-                <Button
-                  type="button"
-                  onClick={() => { void handleSfogliaCartella() }}
-                >
-                  {t('backup.cartella_sfoglia')}
-                </Button>
-                {form.backup_dir.trim().length > 0 && (
-                  <Button
-                    type="button"
-                    onClick={() => setForm((prev) => ({ ...prev, backup_dir: '' }))}
-                  >
-                    {t('backup.cartella_reset')}
-                  </Button>
-                )}
-              </div>
-              <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
-                {t('backup.cartella_help')}
-              </p>
-            </div>
+            <CartellaCampo
+              chiave="backup_dir"
+              id="settings-backup-dir"
+              labelKey="backup.cartella_label"
+              placeholderKey="backup.cartella_predefinita"
+              helpKey="backup.cartella_help"
+              className="mb-4"
+            />
 
             {/* Backup automatico alla chiusura */}
             <label className="flex items-center gap-3 mb-4 cursor-pointer">
@@ -1488,35 +1444,25 @@ export default function SettingsPage(): React.JSX.Element {
         </Section>
         </div>
 
-        {/* ── Feedback globale e submit ─────────────────────────────────────── */}
+        {/* ── Feedback del salvataggio automatico ──────────────────────────── */}
 
         {saveError !== null && (
-          <div role="alert" className={`mt-6 ${alertErrorClass}`}>
-            {saveError}
-          </div>
+          <Snackbar
+            message={saveError}
+            variant="error"
+            onClose={() => setSaveError(null)}
+            closeLabel={t('common.close')}
+          />
         )}
 
         {successMessage && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="mb-4 rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 px-4 py-3 text-sm text-green-700 dark:text-green-400 flex items-center gap-2"
-          >
-            <CheckIcon />
-            <span>{t('impostazioni.salvato')}</span>
-          </div>
+          <Snackbar
+            message={t('impostazioni.salvato')}
+            variant="success"
+            onClose={() => setSuccessMessage(false)}
+            closeLabel={t('common.close')}
+          />
         )}
-
-        <div className="mt-6 flex justify-end">
-          <Button
-            variant="primary"
-            size="lg"
-            type="submit"
-            disabled={isSaving}
-          >
-            {isSaving ? t('common.loading') : t('impostazioni.salva')}
-          </Button>
-        </div>
       </form>
 
       {/* ── Sezione Informazioni app (fuori dal form — non salvabile) ──────── */}
