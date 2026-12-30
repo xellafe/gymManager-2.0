@@ -5,6 +5,7 @@ import { useModalDirty } from '../ui/Modal'
 import { formatData } from '../../utils/formato'
 import Button from '../ui/Button'
 import { inputClass, labelClass, checkboxClass, alertErrorClass, selectClass } from '../ui/form-classes'
+import Tendina from '../ui/Tendina'
 import { aggiungiMesiIso, oggiIso } from '../../utils/date'
 
 interface AssegnaIscrizioneFormProps {
@@ -130,23 +131,22 @@ export default function AssegnaIscrizioneForm({
         <label className={labelClass} htmlFor="assegna-iscr-tipo">
           {t('iscrizioni.form.tipo')}
         </label>
-        <select
+        <Tendina
           id="assegna-iscr-tipo"
           data-testid="select-tipo-iscrizione"
           value={tipoId}
-          onChange={(e) => { setTipoId(e.target.value); setTouched(true) }}
+          onChange={(v) => { setTipoId(v); setTouched(true) }}
           disabled={isSubmitting}
           aria-invalid={tipoError ? true : undefined}
           aria-describedby={tipoError ? tipoErrId : undefined}
-          className={selectClass}
-        >
-          <option value="">{t('iscrizioni.form.tipo_seleziona')}</option>
-          {tipiAttivi.map((tipo) => (
-            <option key={tipo.id} value={String(tipo.id)}>
-              {tipo.nome} — {tipo.durata_mesi} {tipo.durata_mesi === 1 ? t('common.mese') : t('common.mesi')}
-            </option>
-          ))}
-        </select>
+          opzioni={[
+            { value: '', label: t('iscrizioni.form.tipo_seleziona') },
+            ...tipiAttivi.map((tipo) => ({
+              value: String(tipo.id),
+              label: `${tipo.nome} — ${tipo.durata_mesi} ${tipo.durata_mesi === 1 ? t('common.mese') : t('common.mesi')}`,
+            })),
+          ]}
+        />
         {tipoError && (
           <p id={tipoErrId} role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">
             {tipoError}
@@ -229,16 +229,17 @@ export default function AssegnaIscrizioneForm({
         <label className={labelClass} htmlFor="assegna-iscr-stato-pag">
           {t('iscrizioni.form.stato_pagamento')}
         </label>
-        <select
+        <Tendina
           id="assegna-iscr-stato-pag"
           value={statoPagamento}
-          onChange={(e) => { setStatoPagamento(e.target.value as 'da_incassare' | 'pagato'); setTouched(true) }}
+          onChange={(v) => { setStatoPagamento(v as 'da_incassare' | 'pagato'); setTouched(true) }}
           disabled={isSubmitting}
           className={selectClass}
-        >
-          <option value="pagato">{t('iscrizioni.pagamento.pagato')}</option>
-          <option value="da_incassare">{t('iscrizioni.pagamento.da_incassare')}</option>
-        </select>
+          opzioni={[
+            { value: 'pagato', label: t('iscrizioni.pagamento.pagato') },
+            { value: 'da_incassare', label: t('iscrizioni.pagamento.da_incassare') },
+          ]}
+        />
       </div>
 
       {/* Metodo pagamento — visibile solo se pagato */}
@@ -247,17 +248,18 @@ export default function AssegnaIscrizioneForm({
           <label className={labelClass} htmlFor="assegna-iscr-metodo">
             {t('iscrizioni.form.metodo_pagamento')}
           </label>
-          <select
+          <Tendina
             id="assegna-iscr-metodo"
             value={metodoPagamento}
-            onChange={(e) => { setMetodoPagamento(e.target.value); setTouched(true) }}
+            onChange={(v) => { setMetodoPagamento(v); setTouched(true) }}
             disabled={isSubmitting}
             className={selectClass}
-          >
-            <option value="contanti">{t('iscrizioni.metodo.contanti')}</option>
-            <option value="pos">{t('iscrizioni.metodo.pos')}</option>
-            <option value="bonifico">{t('iscrizioni.metodo.bonifico')}</option>
-          </select>
+            opzioni={[
+              { value: 'contanti', label: t('iscrizioni.metodo.contanti') },
+              { value: 'pos', label: t('iscrizioni.metodo.pos') },
+              { value: 'bonifico', label: t('iscrizioni.metodo.bonifico') },
+            ]}
+          />
         </div>
       )}
 

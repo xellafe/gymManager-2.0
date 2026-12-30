@@ -22,7 +22,8 @@ interface MenuAzioniProps {
   'data-testid'?: string
 }
 
-const ALTEZZA_VOCE = 40
+/** Altezza di una voce (min-h-11 = 44px): voci ben distanziate e facili da colpire. */
+const ALTEZZA_VOCE = 44
 
 interface Posizione {
   top?: number
@@ -55,7 +56,7 @@ export default function MenuAzioni({ voci, etichetta, testo, 'data-testid': data
   useLayoutEffect(() => {
     if (!aperto || !pulsante.current) return
     const r = pulsante.current.getBoundingClientRect()
-    const altezzaStimata = voci.length * ALTEZZA_VOCE + 16
+    const altezzaStimata = voci.length * ALTEZZA_VOCE + 24
     const right = window.innerWidth - r.right
     setPosizione(
       r.bottom + altezzaStimata > window.innerHeight && r.top > altezzaStimata
@@ -122,7 +123,7 @@ export default function MenuAzioni({ voci, etichetta, testo, 'data-testid': data
           v.onClick()
         }}
         className={[
-          'w-full px-4 py-2 text-left text-sm whitespace-nowrap focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed',
+          'w-full flex items-center min-h-11 px-3 py-2.5 rounded-md text-left text-sm whitespace-nowrap focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed',
           v.pericolosa
             ? 'text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 focus-visible:bg-red-50 dark:focus-visible:bg-red-900/20'
             : 'text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 focus-visible:bg-gray-100 dark:focus-visible:bg-gray-700',
@@ -183,11 +184,11 @@ export default function MenuAzioni({ voci, etichetta, testo, 'data-testid': data
             aria-label={etichetta}
             onKeyDown={handleKeyDown}
             style={{ position: 'fixed', top: posizione.top, bottom: posizione.bottom, right: posizione.right }}
-            className="z-50 min-w-[12rem] rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 py-1 shadow-lg shadow-gray-900/10"
+            className="z-50 min-w-[14rem] rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-1.5 shadow-lg shadow-gray-900/10"
           >
             {normali.map(renderVoce)}
             {normali.length > 0 && pericolose.length > 0 && (
-              <div role="separator" className="my-1 border-t border-gray-100 dark:border-gray-700" />
+              <div role="separator" className="my-1.5 mx-1 border-t border-gray-100 dark:border-gray-700" />
             )}
             {pericolose.map(renderVoce)}
           </div>,

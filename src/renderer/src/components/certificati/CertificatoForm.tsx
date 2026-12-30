@@ -4,6 +4,7 @@ import type { CertificatoRow } from '../../../../types/shared'
 import { useModalDirty } from '../ui/Modal'
 import Button from '../ui/Button'
 import { inputClass, labelClass, alertErrorClass, selectClass } from '../ui/form-classes'
+import Tendina from '../ui/Tendina'
 
 interface CertificatoFormProps {
   clienteId: number
@@ -80,20 +81,21 @@ export default function CertificatoForm({
           {t('clienti.certificato.tipo_label')}
           <span aria-hidden="true" className="text-red-500 ml-0.5">*</span>
         </label>
-        <select
+        <Tendina
           id={tipoId}
           value={tipo}
-          onChange={(e) => setTipo(e.target.value)}
+          onChange={(v) => setTipo(v)}
           disabled={isSubmitting}
           aria-required={true}
           aria-invalid={tipoError ? true : undefined}
           aria-describedby={tipoError ? `${tipoId}-error` : undefined}
           className={selectClass}
-        >
-          <option value="">{t('clienti.certificato.tipo_seleziona')}</option>
-          <option value="non_agonistico">{t('clienti.certificato.tipo_non_agonistico')}</option>
-          <option value="agonistico">{t('clienti.certificato.tipo_agonistico')}</option>
-        </select>
+          opzioni={[
+            { value: '', label: t('clienti.certificato.tipo_seleziona') },
+            { value: 'non_agonistico', label: t('clienti.certificato.tipo_non_agonistico') },
+            { value: 'agonistico', label: t('clienti.certificato.tipo_agonistico') },
+          ]}
+        />
         {tipoError && (
           <p id={`${tipoId}-error`} className="text-xs text-red-600 dark:text-red-400" role="alert">
             {tipoError}

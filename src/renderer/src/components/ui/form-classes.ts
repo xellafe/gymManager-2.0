@@ -7,7 +7,7 @@ export const inputBase =
 /** Campo a tutta larghezza, il caso più comune. */
 export const inputClass = `block w-full ${inputBase}`
 
-/** Menu a tendina: come il campo di testo, con lo spazio a destra per la freccia (plugin forms). */
+/** Menu a tendina (componente Tendina): come il campo di testo, con lo spazio a destra per la freccia. */
 export const selectBase = `${inputBase} pr-10`
 
 /** Menu a tendina a tutta larghezza. */

@@ -33,7 +33,7 @@ function NavLink({ id, active, icon, label, testId, onClick }: NavLinkProps): Re
       onClick={() => onClick(id)}
       aria-current={active ? 'page' : undefined}
       className={[
-        'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-left',
+        'w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition-colors text-left',
         active
           ? 'bg-primary-600 text-white'
           : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100'
@@ -249,7 +249,7 @@ export default function ShellPage(): React.JSX.Element {
         </div>
 
         {/* Navigazione */}
-        <nav data-testid="shell-nav" className="flex-1 px-3 py-4 space-y-1 overflow-y-auto" aria-label={t('shell.nav.aria_label')}>
+        <nav data-testid="shell-nav" className="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto" aria-label={t('shell.nav.aria_label')}>
           {navItems.map((item) => (
             <NavLink
               key={item.id}

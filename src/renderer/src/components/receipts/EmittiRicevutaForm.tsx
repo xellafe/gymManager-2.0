@@ -17,6 +17,7 @@ import Button from '../ui/Button'
 import Badge from '../ui/Badge'
 import Spinner from '../ui/Spinner'
 import { inputClass, labelClass, alertErrorClass, checkboxClass, selectClass } from '../ui/form-classes'
+import Tendina from '../ui/Tendina'
 
 interface EmittiRicevutaFormProps {
   clienteId: number
@@ -460,18 +461,19 @@ export default function EmittiRicevutaForm({
           <label className={labelClass} htmlFor="ricevuta-metodo">
             {t('ricevute.form.metodo_pagamento')}
           </label>
-          <select
+          <Tendina
             id="ricevuta-metodo"
             data-testid="select-metodo-pagamento"
             value={metodoPagamento}
-            onChange={(e) => { setMetodoPagamento(e.target.value as 'contanti' | 'pos' | 'bonifico'); setTouched(true) }}
+            onChange={(v) => { setMetodoPagamento(v as 'contanti' | 'pos' | 'bonifico'); setTouched(true) }}
             disabled={inInvio}
             className={selectClass}
-          >
-            <option value="contanti">{t('iscrizioni.metodo.contanti')}</option>
-            <option value="pos">{t('iscrizioni.metodo.pos')}</option>
-            <option value="bonifico">{t('iscrizioni.metodo.bonifico')}</option>
-          </select>
+            opzioni={[
+              { value: 'contanti', label: t('iscrizioni.metodo.contanti') },
+              { value: 'pos', label: t('iscrizioni.metodo.pos') },
+              { value: 'bonifico', label: t('iscrizioni.metodo.bonifico') },
+            ]}
+          />
         </div>
       </div>
 
@@ -480,17 +482,18 @@ export default function EmittiRicevutaForm({
         <label className={labelClass} htmlFor="ricevuta-stato-pag">
           {t('ricevute.form.stato_pagamento')}
         </label>
-        <select
+        <Tendina
           id="ricevuta-stato-pag"
           value={statoPagamento}
-          onChange={(e) => { setStatoPagamentoScelto(e.target.value as StatoPagamento); setTouched(true) }}
+          onChange={(v) => { setStatoPagamentoScelto(v as StatoPagamento); setTouched(true) }}
           disabled={inInvio}
           aria-describedby="ricevuta-stato-pag-aiuto"
           className={selectClass}
-        >
-          <option value="pagato">{t('iscrizioni.pagamento.pagato')}</option>
-          <option value="da_incassare">{t('iscrizioni.pagamento.da_incassare')}</option>
-        </select>
+          opzioni={[
+            { value: 'pagato', label: t('iscrizioni.pagamento.pagato') },
+            { value: 'da_incassare', label: t('iscrizioni.pagamento.da_incassare') },
+          ]}
+        />
         <p id="ricevuta-stato-pag-aiuto" className="mt-1 text-xs text-gray-600 dark:text-gray-300">
           {t('ricevute.form.stato_pagamento_aiuto')}
         </p>

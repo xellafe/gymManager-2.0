@@ -14,6 +14,7 @@ import { codiceErrore } from '../utils/errori'
 import { numeroRicevuta, parametriAnnullamento } from '../utils/ricevute'
 import { formatNomeCliente } from '../utils/dominio'
 import { inputClass, labelClass, theadClass, thClass, selectBase, alertErrorClass } from '../components/ui/form-classes'
+import Tendina from '../components/ui/Tendina'
 
 /** Periodo di emissione da mostrare (arriva dalla dashboard, "Vedi le ricevute"). */
 export interface ReceiptsFilter {
@@ -296,35 +297,33 @@ export default function ReceiptsPage({ initialFilter }: ReceiptsPageProps = {}):
           <label htmlFor="ricevute-filtro-anno" className={labelClass}>
             {t('ricevute.filtri.anno')}
           </label>
-          <select
+          <Tendina
             id="ricevute-filtro-anno"
             value={String(filtroAnno)}
-            onChange={(e) => setFiltroAnno(e.target.value === 'tutti' ? 'tutti' : Number(e.target.value))}
+            onChange={(v) => setFiltroAnno(v === 'tutti' ? 'tutti' : Number(v))}
             className={selectBase}
-          >
-            <option value="tutti">{t('ricevute.filtri.tutti_anni')}</option>
-            {anni.map((a) => (
-              <option key={a} value={a}>
-                {a}
-              </option>
-            ))}
-          </select>
+            opzioni={[
+              { value: 'tutti', label: t('ricevute.filtri.tutti_anni') },
+              ...anni.map((a) => ({ value: String(a), label: String(a) })),
+            ]}
+          />
         </div>
 
         <div>
           <label htmlFor="ricevute-filtro-stato" className={labelClass}>
             {t('ricevute.filtri.stato')}
           </label>
-          <select
+          <Tendina
             id="ricevute-filtro-stato"
             value={filtroStato}
-            onChange={(e) => setFiltroStato(e.target.value as '' | 'emessa' | 'annullata')}
+            onChange={(v) => setFiltroStato(v as '' | 'emessa' | 'annullata')}
             className={selectBase}
-          >
-            <option value="">{t('ricevute.filtri.stato_tutte')}</option>
-            <option value="emessa">{t('ricevute.filtri.stato_emesse')}</option>
-            <option value="annullata">{t('ricevute.filtri.stato_annullate')}</option>
-          </select>
+            opzioni={[
+              { value: '', label: t('ricevute.filtri.stato_tutte') },
+              { value: 'emessa', label: t('ricevute.filtri.stato_emesse') },
+              { value: 'annullata', label: t('ricevute.filtri.stato_annullate') },
+            ]}
+          />
         </div>
 
         <div className="w-60">

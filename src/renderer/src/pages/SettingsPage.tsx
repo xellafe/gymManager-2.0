@@ -16,6 +16,7 @@ import Section from '../components/ui/Section'
 import Button from '../components/ui/Button'
 import Snackbar from '../components/ui/Snackbar'
 import { inputClass, inputBase, labelClass, checkboxClass, alertErrorClass, selectClass, selectBase } from '../components/ui/form-classes'
+import Tendina from '../components/ui/Tendina'
 
 // ── Colori preset ─────────────────────────────────────────────────────────────
 
@@ -323,13 +324,12 @@ export default function SettingsPage(): React.JSX.Element {
 
   // ── Handlers ────────────────────────────────────────────────────────────────
 
-  function handleThemeChange(e: React.ChangeEvent<HTMLSelectElement>): void {
-    const value = e.target.value as 'light' | 'dark' | 'system'
+  function handleThemeChange(v: string): void {
+    const value = v as 'light' | 'dark' | 'system'
     setForm((prev) => ({ ...prev, theme: value }))
   }
 
-  function handleLanguageChange(e: React.ChangeEvent<HTMLSelectElement>): void {
-    const value = e.target.value
+  function handleLanguageChange(value: string): void {
     setForm((prev) => ({ ...prev, language: value }))
   }
 
@@ -761,16 +761,17 @@ export default function SettingsPage(): React.JSX.Element {
             <label htmlFor="settings-theme" className={labelClass}>
               {t('impostazioni.tema')}
             </label>
-            <select
+            <Tendina
               id="settings-theme"
               value={form.theme}
               onChange={handleThemeChange}
               className={selectClass}
-            >
-              <option value="system">{t('impostazioni.tema_sistema')}</option>
-              <option value="light">{t('impostazioni.tema_chiaro')}</option>
-              <option value="dark">{t('impostazioni.tema_scuro')}</option>
-            </select>
+              opzioni={[
+                { value: 'system', label: t('impostazioni.tema_sistema') },
+                { value: 'light', label: t('impostazioni.tema_chiaro') },
+                { value: 'dark', label: t('impostazioni.tema_scuro') },
+              ]}
+            />
           </div>
 
           {/* Lingua */}
@@ -778,15 +779,16 @@ export default function SettingsPage(): React.JSX.Element {
             <label htmlFor="settings-language" className={labelClass}>
               {t('impostazioni.lingua')}
             </label>
-            <select
+            <Tendina
               id="settings-language"
               value={form.language}
               onChange={handleLanguageChange}
               className={selectClass}
-            >
-              <option value="it">{t('impostazioni.lingua_it')}</option>
-              <option value="en">{t('impostazioni.lingua_en')}</option>
-            </select>
+              opzioni={[
+                { value: 'it', label: t('impostazioni.lingua_it') },
+                { value: 'en', label: t('impostazioni.lingua_en') },
+              ]}
+            />
           </div>
 
           {/* Colore primario */}
@@ -1426,16 +1428,17 @@ export default function SettingsPage(): React.JSX.Element {
                     <label htmlFor="settings-sync-polling" className={labelClass}>
                       {t('sync.intervallo_polling')}
                     </label>
-                    <select
+                    <Tendina
                       id="settings-sync-polling"
-                      value={syncStatus.pollingSec ?? 60}
-                      onChange={(e) => { void handleSyncSetPolling(parseInt(e.target.value, 10)) }}
+                      value={String(syncStatus.pollingSec ?? 60)}
+                      onChange={(v) => { void handleSyncSetPolling(parseInt(v, 10)) }}
                       className={`block w-48 ${selectBase}`}
-                    >
-                      <option value={30}>30 {t('sync.secondi')}</option>
-                      <option value={60}>60 {t('sync.secondi')}</option>
-                      <option value={300}>300 {t('sync.secondi')}</option>
-                    </select>
+                      opzioni={[
+                        { value: '30', label: `30 ${t('sync.secondi')}` },
+                        { value: '60', label: `60 ${t('sync.secondi')}` },
+                        { value: '300', label: `300 ${t('sync.secondi')}` },
+                      ]}
+                    />
                   </div>
                 </>
               )}

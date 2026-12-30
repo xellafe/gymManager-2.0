@@ -25,6 +25,7 @@ import Button from '../ui/Button'
 import Section from '../ui/Section'
 import Spinner from '../ui/Spinner'
 import MenuAzioni from '../ui/MenuAzioni'
+import PallinoColore from '../ui/PallinoColore'
 import Modal from '../ui/Modal'
 import ConfirmDialog from '../ui/ConfirmDialog'
 import ClientBadge, { getStatoCert } from './ClientBadge'
@@ -546,7 +547,7 @@ export default function ClientDetail({
 
         {!anonimizzato && (
           <dl
-            className="mt-5 pt-4 border-t border-gray-100 dark:border-gray-800 grid grid-cols-1 sm:grid-cols-3 gap-4"
+            className="mt-5 pt-4 border-t border-gray-100 dark:border-gray-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
             data-testid="riepilogo-cliente"
           >
             <div>
@@ -573,6 +574,30 @@ export default function ClientDetail({
               <dd className="mt-1 flex flex-wrap items-center gap-2 text-sm text-gray-900 dark:text-gray-100">
                 <ClientBadge statoCert={statoCert} />
                 {certCorrente && t('clienti.dettaglio.fino_al', { data: formatData(certCorrente.data_scadenza) })}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                {t('clienti.dettaglio.riepilogo_abbonamenti')}
+              </dt>
+              <dd className="mt-1 text-sm text-gray-900 dark:text-gray-100" data-testid="riepilogo-abbonamenti">
+                {isLoadingAbbonamenti ? (
+                  '…'
+                ) : abbonamentiAttivi.length === 0 ? (
+                  <span className="text-gray-600 dark:text-gray-400">{t('clienti.dettaglio.riepilogo_nessun_abbonamento')}</span>
+                ) : (
+                  <ul className="space-y-1">
+                    {abbonamentiAttivi.map((abb) => {
+                      const tipo = tipoAbbonamento(abb.tipo_abbonamento_id)
+                      return (
+                        <li key={abb.id} className="flex items-center gap-2 min-w-0">
+                          <PallinoColore colore={tipo?.colore} />
+                          <span className="truncate">{tipo?.nome ?? `#${abb.tipo_abbonamento_id}`}</span>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
               </dd>
             </div>
             <div>
@@ -826,9 +851,7 @@ export default function ClientDetail({
                       return (
                         <li key={abb.id} className="px-5 py-3 flex flex-wrap items-center gap-x-4 gap-y-2">
                           <div className="flex flex-1 min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-                            {tipo?.colore && (
-                              <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: tipo.colore }} aria-hidden="true" />
-                            )}
+                            <PallinoColore colore={tipo?.colore} className="w-3.5 h-3.5" />
                             <span className="text-base font-medium text-gray-900 dark:text-gray-100">
                               {tipo?.nome ?? `#${abb.tipo_abbonamento_id}`}
                             </span>
@@ -906,7 +929,10 @@ export default function ClientDetail({
                             {storicoAbbonamenti.map((abb) => (
                               <tr key={abb.id}>
                                 <td className="px-3 py-2 text-gray-800 dark:text-gray-200">
-                                  {tipoAbbonamento(abb.tipo_abbonamento_id)?.nome ?? `#${abb.tipo_abbonamento_id}`}
+                                  <span className="flex items-center gap-2">
+                                    <PallinoColore colore={tipoAbbonamento(abb.tipo_abbonamento_id)?.colore} />
+                                    {tipoAbbonamento(abb.tipo_abbonamento_id)?.nome ?? `#${abb.tipo_abbonamento_id}`}
+                                  </span>
                                 </td>
                                 <td className="px-3 py-2 text-gray-600 dark:text-gray-400 whitespace-nowrap">
                                   {formatData(abb.data_inizio)} → {formatData(abb.data_scadenza)}

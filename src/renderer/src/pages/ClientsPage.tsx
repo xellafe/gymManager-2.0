@@ -10,6 +10,7 @@ import Button from '../components/ui/Button'
 import SearchInput from '../components/ui/SearchInput'
 import Spinner from '../components/ui/Spinner'
 import { alertErrorClass, selectBase } from '../components/ui/form-classes'
+import Tendina from '../components/ui/Tendina'
 
 type View = 'list' | 'detail'
 
@@ -294,75 +295,73 @@ export default function ClientsPage({
           <label htmlFor="filtro-stato-iscrizione" className={etichettaFiltro}>
             {t('clienti.filtri.stato_iscrizione')}
           </label>
-          <select
+          <Tendina
             id="filtro-stato-iscrizione"
             value={filtri.iscrizione}
-            onChange={(e) => cambiaFiltri({ iscrizione: e.target.value as StatoIscrizioneFilter })}
+            onChange={(v) => cambiaFiltri({ iscrizione: v as StatoIscrizioneFilter })}
             className={selectFiltro(filtri.iscrizione !== '')}
-          >
-            <option value="">{t('clienti.filtri.tutti')}</option>
-            <option value="attiva">{t('clienti.filtri.iscrizione_attiva')}</option>
-            <option value="scaduta">{t('clienti.filtri.iscrizione_scaduta')}</option>
-            <option value="assente">{t('clienti.filtri.iscrizione_assente')}</option>
-          </select>
+            opzioni={[
+              { value: '', label: t('clienti.filtri.tutti') },
+              { value: 'attiva', label: t('clienti.filtri.iscrizione_attiva') },
+              { value: 'scaduta', label: t('clienti.filtri.iscrizione_scaduta') },
+              { value: 'assente', label: t('clienti.filtri.iscrizione_assente') },
+            ]}
+          />
         </div>
 
         <div className="w-56">
           <label htmlFor="filtro-stato-certificato" className={etichettaFiltro}>
             {t('clienti.filtri.certificato')}
           </label>
-          <select
+          <Tendina
             id="filtro-stato-certificato"
             value={filtri.certificato}
-            onChange={(e) => cambiaFiltri({ certificato: e.target.value as StatoCertificatoFilter })}
+            onChange={(v) => cambiaFiltri({ certificato: v as StatoCertificatoFilter })}
             className={selectFiltro(filtri.certificato !== '')}
-          >
-            <option value="">{t('clienti.filtri.tutti')}</option>
-            <option value="valido">{t('clienti.filtri.cert_valido')}</option>
-            <option value="in_scadenza">{t('clienti.filtri.cert_in_scadenza')}</option>
-            <option value="scaduto">{t('clienti.filtri.cert_scaduto')}</option>
-            <option value="mancante">{t('clienti.filtri.cert_mancante')}</option>
-            <option value="da_gestire">{t('clienti.filtri.cert_da_gestire')}</option>
-          </select>
+            opzioni={[
+              { value: '', label: t('clienti.filtri.tutti') },
+              { value: 'valido', label: t('clienti.filtri.cert_valido') },
+              { value: 'in_scadenza', label: t('clienti.filtri.cert_in_scadenza') },
+              { value: 'scaduto', label: t('clienti.filtri.cert_scaduto') },
+              { value: 'mancante', label: t('clienti.filtri.cert_mancante') },
+              { value: 'da_gestire', label: t('clienti.filtri.cert_da_gestire') },
+            ]}
+          />
         </div>
 
         <div className="w-52">
           <label htmlFor="filtro-tipo-abbonamento" className={etichettaFiltro}>
             {t('clienti.filtri.tipo_abbonamento')}
           </label>
-          <select
+          <Tendina
             id="filtro-tipo-abbonamento"
             value={filtri.tipoAbbonamento != null ? String(filtri.tipoAbbonamento) : ''}
-            onChange={(e) =>
-              cambiaFiltri({ tipoAbbonamento: e.target.value ? Number(e.target.value) : null })
-            }
+            onChange={(v) => cambiaFiltri({ tipoAbbonamento: v ? Number(v) : null })}
             disabled={tipiNonDisponibili}
             aria-describedby={tipiNonDisponibili ? 'filtro-tipo-abbonamento-nota' : undefined}
             className={selectFiltro(filtri.tipoAbbonamento !== null)}
-          >
-            <option value="">{t('clienti.filtri.tutti')}</option>
-            {tipiAbbonamento.map((tipo) => (
-              <option key={tipo.id} value={String(tipo.id)}>
-                {tipo.nome}
-              </option>
-            ))}
-          </select>
+            opzioni={[
+              { value: '', label: t('clienti.filtri.tutti') },
+              ...tipiAbbonamento.map((tipo) => ({ value: String(tipo.id), label: tipo.nome, colore: tipo.colore })),
+            ]}
+          />
         </div>
 
         <div className="w-40">
           <label htmlFor="filtro-eta" className={etichettaFiltro}>
             {t('clienti.filtri.eta')}
           </label>
-          <select
+          <Tendina
             id="filtro-eta"
             value={filtri.eta}
-            onChange={(e) => cambiaFiltri({ eta: e.target.value as EtaFilter })}
+            onChange={(v) => cambiaFiltri({ eta: v as EtaFilter })}
             className={selectFiltro(filtri.eta !== '')}
-          >
-            <option value="">{t('clienti.filtri.tutti')}</option>
-            <option value="minorenne">{t('clienti.filtri.eta_minorenni')}</option>
-            <option value="maggiorenne">{t('clienti.filtri.eta_maggiorenni')}</option>
-          </select>
+            opzioni={[
+              { value: '', label: t('clienti.filtri.tutti') },
+              { value: 'minorenne', label: t('clienti.filtri.eta_minorenni') },
+              { value: 'maggiorenne', label: t('clienti.filtri.eta_maggiorenni') },
+            ]}
+          />
         </div>
 
         {filtriAttivi && (

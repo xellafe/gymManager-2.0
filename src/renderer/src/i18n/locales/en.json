@@ -147,6 +147,8 @@
       "tessera": "Card no. {{numero}}",
       "riepilogo_iscrizione": "Membership",
       "riepilogo_pagamenti": "Payments",
+      "riepilogo_abbonamenti": "Active subscriptions",
+      "riepilogo_nessun_abbonamento": "None",
       "fino_al": "until {{data}}",
       "importo_da_incassare": "{{importo}} to collect",
       "tutto_saldato": "All paid",

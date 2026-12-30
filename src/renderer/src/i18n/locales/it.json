@@ -147,6 +147,8 @@
       "tessera": "Tessera n. {{numero}}",
       "riepilogo_iscrizione": "Iscrizione",
       "riepilogo_pagamenti": "Pagamenti",
+      "riepilogo_abbonamenti": "Abbonamenti attivi",
+      "riepilogo_nessun_abbonamento": "Nessuno",
       "fino_al": "fino al {{data}}",
       "importo_da_incassare": "{{importo}} da incassare",
       "tutto_saldato": "Tutto saldato",

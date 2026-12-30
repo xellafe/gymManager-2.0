@@ -70,7 +70,8 @@ test.describe('Flusso critico: crea cliente → iscrizione → abbonamento → r
       await window.locator('[data-testid="btn-nuova-iscrizione"]').click()
 
       // Seleziona tipo iscrizione e date
-      await window.locator('[data-testid="select-tipo-iscrizione"]').selectOption({ index: 0 })
+      await window.locator('[data-testid="select-tipo-iscrizione"]').click()
+      await window.locator('[data-testid="select-tipo-iscrizione-opzione"]').nth(1).click()
       await window.locator('[data-testid="campo-data-inizio-isc"]').fill('01/01/2025')
       await window.locator('[data-testid="campo-data-scadenza-isc"]').fill('31/12/2025')
       await window.locator('[data-testid="btn-salva-iscrizione"]').click()
@@ -83,7 +84,8 @@ test.describe('Flusso critico: crea cliente → iscrizione → abbonamento → r
       await window.locator('[data-testid="btn-nuovo-abbonamento"]').click()
 
       // Seleziona tipo abbonamento e date (entro scadenza iscrizione)
-      await window.locator('[data-testid="select-tipo-abbonamento"]').selectOption({ index: 0 })
+      await window.locator('[data-testid="select-tipo-abbonamento"]').click()
+      await window.locator('[data-testid="select-tipo-abbonamento-opzione"]').nth(1).click()
       await window.locator('[data-testid="campo-data-inizio-abb"]').fill('01/01/2025')
       await window.locator('[data-testid="campo-data-scadenza-abb"]').fill('31/01/2025')
       await window.locator('[data-testid="btn-salva-abbonamento"]').click()
@@ -101,7 +103,8 @@ test.describe('Flusso critico: crea cliente → iscrizione → abbonamento → r
 
       // Imposta data emissione e metodo pagamento
       await window.locator('[data-testid="campo-data-emissione"]').fill('15/03/2025')
-      await window.locator('[data-testid="select-metodo-pagamento"]').selectOption('contanti')
+      await window.locator('[data-testid="select-metodo-pagamento"]').click()
+      await window.locator('[data-testid="select-metodo-pagamento-opzione"][data-value="contanti"]').click()
 
       // Emetti la ricevuta
       await window.locator('[data-testid="btn-emetti-ricevuta"]').click()
@@ -173,7 +176,8 @@ test.describe('Flusso critico: crea cliente → iscrizione → abbonamento → r
 
       // Se il form si apre comunque, il salvataggio deve fallire con errore
       if (!bottoneDisabilitato && !erroreVisibile) {
-        await window.locator('[data-testid="select-tipo-abbonamento"]').selectOption({ index: 0 })
+        await window.locator('[data-testid="select-tipo-abbonamento"]').click()
+        await window.locator('[data-testid="select-tipo-abbonamento-opzione"]').nth(1).click()
         await window.locator('[data-testid="btn-salva-abbonamento"]').click()
 
         // Deve apparire un messaggio di errore NESSUNA_ISCRIZIONE_ATTIVA

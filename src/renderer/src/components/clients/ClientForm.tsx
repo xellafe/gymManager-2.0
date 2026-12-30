@@ -6,6 +6,7 @@ import { useModalDirty } from '../ui/Modal'
 import Button from '../ui/Button'
 import CampoRicerca from '../ui/CampoRicerca'
 import { inputClass, labelClass, alertErrorClass, selectClass } from '../ui/form-classes'
+import Tendina from '../ui/Tendina'
 
 interface ClientFormProps {
   mode: 'create' | 'edit'
@@ -408,17 +409,17 @@ export default function ClientForm({
           </Field>
 
           <Field label={t('clienti.form.sesso')}>
-            <select
-              name="sesso"
+            <Tendina
               value={formData.sesso}
-              onChange={handleChange}
+              onChange={(v) => setFormData((prev) => ({ ...prev, sesso: v }))}
               disabled={isSubmitting}
               className={selectClass}
-            >
-              <option value="">{t('clienti.form.sesso_seleziona')}</option>
-              <option value="M">{t('clienti.form.sesso_m')}</option>
-              <option value="F">{t('clienti.form.sesso_f')}</option>
-            </select>
+              opzioni={[
+                { value: '', label: t('clienti.form.sesso_seleziona') },
+                { value: 'M', label: t('clienti.form.sesso_m') },
+                { value: 'F', label: t('clienti.form.sesso_f') },
+              ]}
+            />
           </Field>
 
           <div className="sm:col-span-2">
