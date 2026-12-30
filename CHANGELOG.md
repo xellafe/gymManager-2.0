@@ -2,6 +2,17 @@
 
 Tutte le modifiche rilevanti di GymManager 2.0. Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/); versionamento [SemVer](https://semver.org/lang/it/) (pre-1.0).
 
+## [0.1.17] — 2026-12-30
+
+### Modificato
+- **Menu a tendina più spaziosi**: le voci di tutti i menu a tendina (filtri dell'elenco clienti e delle ricevute, form di iscrizioni, abbonamenti, ricevute, certificati e Impostazioni) sono più alte e distanziate, facili da leggere e da scegliere. Si usano anche da tastiera: frecce, iniziale della voce, Invio per scegliere, Esc per chiudere.
+- **Menu azioni e barra laterale**: voci più distanziate nel menu «⋯» e nella navigazione a sinistra.
+- **Colori degli abbonamenti visibili**: il colore scelto nel catalogo compare come pallino accanto al nome del tipo di abbonamento quando lo si assegna, nel filtro dell'elenco clienti e nella scheda cliente, dove il riepilogo in alto mostra ora anche gli abbonamenti attivi.
+- **Barra laterale**: tolta l'icona accanto al nome dell'applicazione; la testata è allineata a quella della pagina.
+
+### Corretto
+- **Notifiche**: compaiono nell'angolo in basso a destra; si alzano solo quando in basso c'è il banner di aggiornamento o di sincronizzazione.
+
 ## [0.1.16] — 2026-12-30
 
 ### Modificato
