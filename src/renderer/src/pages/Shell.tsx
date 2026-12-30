@@ -96,23 +96,6 @@ const SettingsIcon = (): React.JSX.Element => (
   </svg>
 )
 
-const AppLogoIcon = (): React.JSX.Element => (
-  <svg
-    className="w-6 h-6 text-white"
-    fill="none"
-    viewBox="0 0 24 24"
-    strokeWidth={1.5}
-    stroke="currentColor"
-    aria-hidden="true"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5"
-    />
-  </svg>
-)
-
 export default function ShellPage(): React.JSX.Element {
   const { t } = useTranslation()
   const [activeNav, setActiveNav] = useState<NavItem>('dashboard')
@@ -238,11 +221,8 @@ export default function ShellPage(): React.JSX.Element {
     <div className="flex h-screen bg-surface overflow-hidden">
       {/* Sidebar */}
       <aside className="w-60 shrink-0 flex flex-col bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800">
-        {/* Logo */}
-        <div className="flex items-center gap-3 px-4 py-5 border-b border-gray-200 dark:border-gray-800">
-          <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-primary-600 shrink-0">
-            <AppLogoIcon />
-          </div>
+        {/* Nome dell'app: stessa altezza fissa della testata della pagina, così i bordi inferiori sono allineati */}
+        <div className="flex items-center h-16 shrink-0 px-6 border-b border-gray-200 dark:border-gray-800">
           <span className="text-base font-semibold text-gray-900 dark:text-gray-100">
             {t('app.name')}
           </span>
@@ -275,7 +255,7 @@ export default function ShellPage(): React.JSX.Element {
       {/* Area contenuto principale */}
       <main className="flex-1 flex flex-col overflow-hidden">
         {/* Header area contenuto */}
-        <header className="px-8 py-5 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
+        <header className="flex items-center h-16 shrink-0 px-8 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
             {navItems.find((n) => n.id === activeNav)?.label ?? ''}
           </h2>

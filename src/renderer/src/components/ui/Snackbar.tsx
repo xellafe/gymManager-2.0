@@ -24,7 +24,8 @@ const VARIANT_CLASSES: Record<SnackbarVariant, string> = {
 }
 
 /**
- * Snackbar effimero non invasivo, ancorato in basso-destra.
+ * Snackbar effimero non invasivo, ancorato in basso-destra. Se in basso è visibile un banner
+ * (aggiornamento, sincronizzazione: marcati con data-banner-basso) si alza per non coprirlo.
  * Presentazionale: non conosce l'i18n né la logica di dominio; riceve testo,
  * variante ed eventuale auto-dismiss dal chiamante.
  */
@@ -45,7 +46,7 @@ export default function Snackbar({
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-24 right-0 z-50 pointer-events-none"
+      className="fixed bottom-0 [body:has([data-banner-basso])_&]:bottom-24 right-0 z-50 pointer-events-none"
     >
       <div
         className={[

@@ -37,6 +37,7 @@ export default function SyncBanner(): React.JSX.Element | null {
     <div
       role="status"
       aria-live="polite"
+      data-banner-basso
       className="fixed bottom-0 inset-x-0 z-40 flex justify-center pointer-events-none"
     >
       <div className="pointer-events-auto mb-4 mx-4 max-w-xl w-full">
