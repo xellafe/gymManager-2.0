@@ -8,6 +8,7 @@ import ReceiptsPage, { type ReceiptsFilter } from './ReceiptsPage'
 import SettingsPage from './SettingsPage'
 import UpdateNotification from '../components/updater/UpdateNotification'
 import UpdateCheckSnackbar from '../components/updater/UpdateCheckSnackbar'
+import Sidebar, { type VoceSidebar } from '../components/Sidebar'
 import ChangelogModal from '../components/ChangelogModal'
 import GeneraChiaveDialog from '../components/sicurezza/GeneraChiaveDialog'
 import type { ClientiFilters, VoceChangelog } from '../../../types/shared'
@@ -15,35 +16,6 @@ import { periodoPredefinito } from '../components/dashboard/PeriodSelector'
 import type { DashboardPeriodo } from '../components/dashboard/types'
 
 type NavItem = 'dashboard' | 'clients' | 'catalog' | 'receipts' | 'settings'
-
-interface NavLinkProps {
-  id: NavItem
-  active: boolean
-  icon: React.ReactNode
-  label: string
-  testId?: string
-  onClick: (id: NavItem) => void
-}
-
-function NavLink({ id, active, icon, label, testId, onClick }: NavLinkProps): React.JSX.Element {
-  return (
-    <button
-      type="button"
-      data-testid={testId}
-      onClick={() => onClick(id)}
-      aria-current={active ? 'page' : undefined}
-      className={[
-        'w-full flex items-center gap-4 px-3 min-h-10 rounded-lg text-sm font-medium transition-colors text-left',
-        active
-          ? 'bg-primary-50 text-primary-700'
-          : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100'
-      ].join(' ')}
-    >
-      <span className="shrink-0 w-5 h-5">{icon}</span>
-      <span>{label}</span>
-    </button>
-  )
-}
 
 const DashboardIcon = (): React.JSX.Element => (
   <svg fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
@@ -179,11 +151,13 @@ export default function ShellPage(): React.JSX.Element {
     }
   }
 
-  const navItems: { id: NavItem; icon: React.ReactNode; label: string; testId: string }[] = [
+  const vociPrincipali: VoceSidebar<NavItem>[] = [
     { id: 'dashboard', icon: <DashboardIcon />, label: t('shell.nav.dashboard'), testId: 'nav-dashboard' },
     { id: 'clients', icon: <ClientsIcon />, label: t('shell.nav.clients'), testId: 'nav-clienti' },
     { id: 'catalog', icon: <CatalogIcon />, label: t('shell.nav.catalog'), testId: 'nav-catalog' },
     { id: 'receipts', icon: <ReceiptsIcon />, label: t('shell.nav.receipts'), testId: 'nav-receipts' },
+  ]
+  const vociInFondo: VoceSidebar<NavItem>[] = [
     { id: 'settings', icon: <SettingsIcon />, label: t('shell.nav.settings'), testId: 'nav-impostazioni' },
   ]
 
@@ -219,45 +193,27 @@ export default function ShellPage(): React.JSX.Element {
   return (
     <SettingsProvider>
     <div className="flex h-screen bg-canvas overflow-hidden">
-      {/* Sidebar */}
-      <aside className="w-60 shrink-0 flex flex-col bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800">
-        {/* Nome dell'app: stessa altezza fissa della testata della pagina, così i bordi inferiori sono allineati */}
-        <div className="flex items-center h-16 shrink-0 px-6 border-b border-gray-200 dark:border-gray-800">
-          <span className="text-base font-semibold text-gray-900 dark:text-gray-100">
-            {t('app.name')}
-          </span>
-        </div>
-
-        {/* Navigazione */}
-        <nav data-testid="shell-nav" className="flex-1 p-4 space-y-1 overflow-y-auto" aria-label={t('shell.nav.aria_label')}>
-          {navItems.map((item) => (
-            <NavLink
-              key={item.id}
-              id={item.id}
-              active={activeNav === item.id}
-              icon={item.icon}
-              label={item.label}
-              testId={item.testId}
-              onClick={(id) => {
-                // Dalla barra laterale si apre sempre la vista piena, senza filtri residui
-                if (id === 'clients') {
-                  setClientFilter(undefined)
-                  setClienteDaAprire(undefined)
-                }
-                if (id === 'receipts') setReceiptsFilter(undefined)
-                setActiveNav(id)
-              }}
-            />
-          ))}
-        </nav>
-      </aside>
+      <Sidebar
+        voci={vociPrincipali}
+        vociInFondo={vociInFondo}
+        attiva={activeNav}
+        onSeleziona={(id) => {
+          // Dalla barra laterale si apre sempre la vista piena, senza filtri residui
+          if (id === 'clients') {
+            setClientFilter(undefined)
+            setClienteDaAprire(undefined)
+          }
+          if (id === 'receipts') setReceiptsFilter(undefined)
+          setActiveNav(id)
+        }}
+      />
 
       {/* Area contenuto principale */}
       <main className="flex-1 flex flex-col overflow-hidden">
         {/* Header area contenuto */}
         <header className="flex items-center h-16 shrink-0 px-8 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
           <h2 className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">
-            {navItems.find((n) => n.id === activeNav)?.label ?? ''}
+            {[...vociPrincipali, ...vociInFondo].find((n) => n.id === activeNav)?.label ?? ''}
           </h2>
         </header>
 

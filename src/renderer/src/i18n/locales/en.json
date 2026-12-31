@@ -60,7 +60,9 @@
       "clients": "Clients",
       "catalog": "Catalog",
       "receipts": "Receipts",
-      "settings": "Settings"
+      "settings": "Settings",
+      "comprimi": "Collapse menu",
+      "espandi": "Expand menu"
     },
     "placeholder": {
       "title": "Phase F0 — structure ready",

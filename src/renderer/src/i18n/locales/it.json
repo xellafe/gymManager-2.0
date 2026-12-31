@@ -60,7 +60,9 @@
       "clients": "Clienti",
       "catalog": "Catalogo",
       "receipts": "Ricevute",
-      "settings": "Impostazioni"
+      "settings": "Impostazioni",
+      "comprimi": "Comprimi il menu",
+      "espandi": "Espandi il menu"
     },
     "placeholder": {
       "title": "Fase F0 — struttura pronta",
