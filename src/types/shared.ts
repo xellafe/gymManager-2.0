@@ -15,13 +15,6 @@ export interface AppSettings {
   expiry_warning_days_subscriptions: number
   /** Testo default a piè di ricevuta (modificabile per singola ricevuta). */
   dicitura_pie: string
-  /** Numero da cui parte la numerazione ricevute per l'anno corrente (configurabile dall'utente). */
-  receipt_start_number: number
-  /**
-   * Anno a cui è ancorato `receipt_start_number` (0 = non impostato). Il numero iniziale
-   * vale solo per questo anno: un anno diverso riparte comunque da 1 (invariante 6).
-   */
-  receipt_start_number_year: number
   /** Widget visibili nella dashboard (es. ['indicatori','scadenze','incassi','abbonamenti','tesseramenti']). */
   dashboard_widgets: string[]
   /** Ragione sociale dell'attività (usata nelle ricevute). */
@@ -695,7 +688,8 @@ export interface ElectronAPI {
     annulla: (id: number) => Promise<RicevutaRow>
     vociPagabili: (clienteId: number) => Promise<VocePagabile[]>
     anni: () => Promise<number[]>
-    ultimoNumero: (anno: number) => Promise<number>
+    numerazione: () => Promise<NumerazioneAnno[]>
+    salvaNumerazione: (voci: VoceNumerazione[]) => Promise<NumerazioneAnno[]>
   }
   pdf: {
     genera: (args: { ricevutaId: number }) => Promise<string>
@@ -785,4 +779,21 @@ export interface UpdateProgress {
   bytesPerSecond: number
   total: number
   transferred: number
+}
+
+// ── Numerazione ricevute ──────────────────────────────────────────────────────
+
+/** Numerazione di un anno, come mostrata all'utente. */
+export interface NumerazioneAnno {
+  anno: number
+  /** Ultimo numero raggiunto: il maggiore tra quello impostato e l'ultima emessa. */
+  ultimo_numero: number
+  /** Ultima ricevuta emessa nell'anno, annullate comprese; 0 = nessuna. */
+  ultimo_emesso: number
+}
+
+/** Valore da salvare per un anno: la ricevuta successiva prende `ultimo_numero + 1`. */
+export interface VoceNumerazione {
+  anno: number
+  ultimo_numero: number
 }

@@ -90,7 +90,6 @@ interface FormState {
   language: string
   primaryColor: string // "R,G,B"
   dicitura_pie: string
-  receipt_start_number: string // stringa per il controllo dell'input
   expiry_warning_days_certificates: string
   expiry_warning_days_memberships: string
   expiry_warning_days_subscriptions: string
@@ -106,7 +105,6 @@ interface FormState {
 }
 
 interface FormErrors {
-  receipt_start_number?: string
   expiry_warning_days_certificates?: string
   expiry_warning_days_memberships?: string
   expiry_warning_days_subscriptions?: string
@@ -153,7 +151,6 @@ export default function SettingsPage(): React.JSX.Element {
     language: 'it',
     primaryColor: '37,99,235',
     dicitura_pie: '',
-    receipt_start_number: '1',
     expiry_warning_days_certificates: '30',
     expiry_warning_days_memberships: '30',
     expiry_warning_days_subscriptions: '30',
@@ -168,10 +165,6 @@ export default function SettingsPage(): React.JSX.Element {
     backup_retention: 10,
   })
   const [errors, setErrors] = useState<FormErrors>({})
-  // Ultimo numero di ricevuta emesso per l'anno corrente: default e minimo del numero iniziale
-  const currentYear = new Date().getFullYear()
-  const [ultimoNumeroAnno, setUltimoNumeroAnno] = useState(0)
-  const numeroInizialeMin = Math.max(ultimoNumeroAnno, 1)
   const [isLoading, setIsLoading] = useState(true)
   const [successMessage, setSuccessMessage] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
@@ -209,23 +202,14 @@ export default function SettingsPage(): React.JSX.Element {
     void window.api.app.getVersion().then(v => setAppVersion(v)).catch(() => {})
     void window.api.changelog.getCurrent().then(v => setNovitaCorrente(v)).catch(() => {})
     void window.api.sync.status().then(s => setSyncStatus(s)).catch(() => {})
-    Promise.all([
-      window.api.settings.get(),
-      window.api.ricevute.ultimoNumero(currentYear).catch(() => 0),
-    ])
-      .then(([s, ultimo]: [AppSettings, number]) => {
-        setUltimoNumeroAnno(ultimo)
-        // Il numero iniziale salvato vale solo se ancorato all'anno corrente.
-        // Default mostrato = massimo tra l'ultimo emesso e l'eventuale salto in sospeso.
-        const inizialeAncorato =
-          (s.receipt_start_number_year ?? 0) === currentYear ? (s.receipt_start_number ?? 1) : 0
-        const numeroIniziale = Math.max(ultimo, inizialeAncorato, 1)
+    window.api.settings
+      .get()
+      .then((s: AppSettings) => {
         const caricato: FormState = {
           theme: s.theme,
           language: s.language ?? 'it',
           primaryColor: s.primaryColor ?? '37,99,235',
           dicitura_pie: s.dicitura_pie ?? '',
-          receipt_start_number: String(numeroIniziale),
           expiry_warning_days_certificates: String(
             s.expiry_warning_days_certificates ?? 30
           ),
@@ -268,7 +252,7 @@ export default function SettingsPage(): React.JSX.Element {
         clearTimeout(syncNowTimerRef.current)
       }
     }
-  }, [t, currentYear])
+  }, [t])
 
   // ── Validazione ─────────────────────────────────────────────────────────────
 
@@ -280,15 +264,6 @@ export default function SettingsPage(): React.JSX.Element {
   const validate = useCallback(
     (data: FormState): FormErrors => {
       const errs: FormErrors = {}
-
-      const startNum = parseInt(data.receipt_start_number, 10)
-      if (!Number.isInteger(startNum) || startNum < 1 || data.receipt_start_number.trim() === '') {
-        errs.receipt_start_number = t('impostazioni.errore_numero_minimo_uno')
-      } else if (startNum < numeroInizialeMin) {
-        errs.receipt_start_number = t('impostazioni.errore_numero_minore_ultimo', {
-          numero: numeroInizialeMin,
-        })
-      }
 
       if (!validateWarningDays(data.expiry_warning_days_certificates)) {
         errs.expiry_warning_days_certificates = t('impostazioni.errore_giorni_range')
@@ -304,7 +279,7 @@ export default function SettingsPage(): React.JSX.Element {
 
       return errs
     },
-    [t, numeroInizialeMin]
+    [t]
   )
 
   // ── Handlers ────────────────────────────────────────────────────────────────
@@ -330,11 +305,6 @@ export default function SettingsPage(): React.JSX.Element {
   function handleDizituraChange(e: React.ChangeEvent<HTMLTextAreaElement>): void {
     const value = e.target.value.slice(0, 200)
     setForm((prev) => ({ ...prev, dicitura_pie: value }))
-  }
-
-  function handleStartNumberChange(e: React.ChangeEvent<HTMLInputElement>): void {
-    setForm((prev) => ({ ...prev, receipt_start_number: e.target.value }))
-    setErrors((prev) => ({ ...prev, receipt_start_number: undefined }))
   }
 
   function handleWarningDaysChange(field: keyof Pick<FormState, 'expiry_warning_days_certificates' | 'expiry_warning_days_memberships' | 'expiry_warning_days_subscriptions'>) {
@@ -511,14 +481,13 @@ export default function SettingsPage(): React.JSX.Element {
     void window.api.updater.check()
   }
 
-  /** Impostazioni persistite dal modulo (senza l'anno di ancoraggio del numero iniziale). */
+  /** Impostazioni persistite dal modulo. */
   function payloadDa(f: FormState): Partial<AppSettings> {
     return {
       theme: f.theme,
       language: f.language,
       primaryColor: f.primaryColor,
       dicitura_pie: f.dicitura_pie,
-      receipt_start_number: parseInt(f.receipt_start_number, 10),
       expiry_warning_days_certificates: parseInt(f.expiry_warning_days_certificates, 10),
       expiry_warning_days_memberships: parseInt(f.expiry_warning_days_memberships, 10),
       expiry_warning_days_subscriptions: parseInt(f.expiry_warning_days_subscriptions, 10),
@@ -545,11 +514,6 @@ export default function SettingsPage(): React.JSX.Element {
       }
     }
     if (Object.keys(modifiche).length === 0) return
-    // Ancora il numero iniziale all'anno corrente: non traboccherà sul prossimo anno
-    if (modifiche.receipt_start_number !== undefined) {
-      modifiche.receipt_start_number_year = currentYear
-    }
-
     setSaveError(null)
     try {
       await window.api.settings.set(modifiche)
@@ -860,47 +824,6 @@ export default function SettingsPage(): React.JSX.Element {
             placeholderKey="impostazioni.cartella_ricevute_placeholder"
             helpKey="impostazioni.cartella_ricevute_help"
           />
-
-          {/* Numero iniziale ricevute */}
-          <div>
-            <label htmlFor="settings-start-number" className={labelClass}>
-              {t('impostazioni.numero_iniziale_ricevute')}
-            </label>
-            <input
-              id="settings-start-number"
-              type="number"
-              min={numeroInizialeMin}
-              step={1}
-              value={form.receipt_start_number}
-              onChange={handleStartNumberChange}
-              className={[
-                inputClass,
-                errors.receipt_start_number ? 'border-red-400 dark:border-red-500' : '',
-              ].join(' ')}
-              aria-describedby={
-                errors.receipt_start_number
-                  ? 'settings-start-number-error'
-                  : 'settings-start-number-hint'
-              }
-              aria-invalid={errors.receipt_start_number !== undefined}
-            />
-            {errors.receipt_start_number ? (
-              <p
-                id="settings-start-number-error"
-                role="alert"
-                className="mt-2 text-sm text-red-600 dark:text-red-400"
-              >
-                {errors.receipt_start_number}
-              </p>
-            ) : (
-              <p
-                id="settings-start-number-hint"
-                className="mt-2 text-sm text-amber-600 dark:text-amber-400"
-              >
-                {t('impostazioni.numero_iniziale_avviso')}
-              </p>
-            )}
-          </div>
         </Section>
 
         {/* ── Sezione Scadenze ─────────────────────────────────────────────── */}

@@ -98,7 +98,8 @@ describe('runMigrations', () => {
     expect(settings).toHaveProperty('theme', 'system')
     expect(settings).toHaveProperty('language', 'it')
     expect(settings).toHaveProperty('primary_color', '59,130,246')
-    expect(settings).toHaveProperty('receipt_start_number', '1')
+    // La 011 sposta la numerazione in numerazione_ricevute
+    expect(settings).not.toHaveProperty('receipt_start_number')
     expect(settings).toHaveProperty('expiry_warning_days_certificates', '30')
     expect(settings).toHaveProperty('expiry_warning_days_memberships', '30')
     expect(settings).toHaveProperty('expiry_warning_days_subscriptions', '30')
@@ -126,7 +127,7 @@ describe('runMigrations', () => {
   it('eseguendo runMigrations due volte non duplica le righe in schema_migrations', () => {
     runMigrations(db)
     runMigrations(db)
-    expect(getAppliedVersions(db)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+    expect(getAppliedVersions(db)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
   })
 
   it('eseguendo runMigrations due volte non duplica le righe in app_settings', () => {
@@ -255,7 +256,7 @@ describe('migrazioni su file temporaneo (persistenza)', () => {
 
     db = new Database(dbPath)
     runMigrations(db) // Seconda esecuzione su file esistente
-    expect(getAppliedVersions(db)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+    expect(getAppliedVersions(db)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
   })
 })
 

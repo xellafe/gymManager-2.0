@@ -145,3 +145,21 @@ describe('pin_visibile', () => {
     }
   })
 })
+
+describe('settings.json con le chiavi della vecchia numerazione', () => {
+  it('le ignora e legge il resto', () => {
+    writeFileSync(
+      getSettingsPath(),
+      JSON.stringify({
+        receipt_start_number: 50,
+        receipt_start_number_year: 2026,
+        ragione_sociale: 'ASD Test'
+      }),
+      'utf-8'
+    )
+    const s = loadSettings()
+    expect(s.ragione_sociale).toBe('ASD Test')
+    expect(s).not.toHaveProperty('receipt_start_number')
+    expect(s).not.toHaveProperty('receipt_start_number_year')
+  })
+})

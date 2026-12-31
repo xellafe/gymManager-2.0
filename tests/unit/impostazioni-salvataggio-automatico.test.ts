@@ -20,8 +20,6 @@ const IMPOSTAZIONI = {
   expiry_warning_days_memberships: 30,
   expiry_warning_days_subscriptions: 30,
   dicitura_pie: '',
-  receipt_start_number: 1,
-  receipt_start_number_year: 0,
   dashboard_widgets: ['indicatori'],
   ragione_sociale: 'Palestra',
   indirizzo_attivita: '',
@@ -70,7 +68,6 @@ describe('Impostazioni: salvataggio automatico', () => {
     ;(window as unknown as { api: unknown }).api = fintaApi({
       'settings.get': vi.fn().mockResolvedValue(IMPOSTAZIONI),
       'settings.set': set,
-      'ricevute.ultimoNumero': vi.fn().mockResolvedValue(0),
       'sicurezza.stato': vi.fn().mockResolvedValue({
         recuperoAttivo: false,
         pinAttivo: false,
@@ -116,17 +113,6 @@ describe('Impostazioni: salvataggio automatico', () => {
     await act(() => attendi(PAUSA_MS))
     expect(set).toHaveBeenCalledTimes(1)
     expect(set).toHaveBeenCalledWith({ ragione_sociale: 'Palestra Nuova' })
-  })
-
-  it("il numero iniziale delle ricevute viene ancorato all'anno corrente", async () => {
-    await act(async () => {
-      scrivi(campo('settings-start-number'), '50')
-    })
-    await act(() => attendi(PAUSA_MS))
-    expect(set).toHaveBeenCalledWith({
-      receipt_start_number: 50,
-      receipt_start_number_year: new Date().getFullYear()
-    })
   })
 
   it('un valore non valido non viene salvato e mostra l’errore', async () => {

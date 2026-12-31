@@ -10,6 +10,7 @@ import migration007 from './migrations/007_tutore_fk'
 import migration008 from './migrations/008_receipt_start_year'
 import migration009 from './migrations/009_receipts_dati_attivita'
 import migration010 from './migrations/010_data_pagamento_voci'
+import migration011 from './migrations/011_numerazione_ricevute'
 
 export interface Migration {
   version: number
@@ -19,7 +20,7 @@ export interface Migration {
 }
 
 /** Elenco ordinato di tutte le migrazioni registrate. */
-const migrations: Migration[] = [migration001, migration002, migration003, migration004, migration005, migration006, migration007, migration008, migration009, migration010]
+const migrations: Migration[] = [migration001, migration002, migration003, migration004, migration005, migration006, migration007, migration008, migration009, migration010, migration011]
 
 /**
  * Applica tutte le migrazioni non ancora applicate al DB.

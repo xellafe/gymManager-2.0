@@ -26,6 +26,8 @@ import type {
   AssegnaAbbonamentoInput,
   RicevutaRow,
   RicevutaConRighe,
+  NumerazioneAnno,
+  VoceNumerazione,
   RicevutaFilters,
   VocePagabile,
   CreaRicevutaInput,
@@ -264,8 +266,11 @@ const api: ElectronAPI = {
     anni(): Promise<number[]> {
       return ipcRenderer.invoke('ricevute:anni')
     },
-    ultimoNumero(anno: number): Promise<number> {
-      return ipcRenderer.invoke('ricevute:ultimoNumero', { anno })
+    numerazione(): Promise<NumerazioneAnno[]> {
+      return ipcRenderer.invoke('ricevute:numerazione')
+    },
+    salvaNumerazione(voci: VoceNumerazione[]): Promise<NumerazioneAnno[]> {
+      return ipcRenderer.invoke('ricevute:salvaNumerazione', { voci })
     }
   },
 

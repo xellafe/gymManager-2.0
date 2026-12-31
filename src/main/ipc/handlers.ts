@@ -116,7 +116,8 @@ import {
   annullaRicevuta,
   getVociPagabili,
   listAnniRicevute,
-  getUltimoNumeroRicevuta,
+  leggiNumerazione,
+  salvaNumerazione,
   setStatoPagamentoIscrizione,
   setStatoPagamentoAbbonamento,
   salvaDatiAttivitaSeMancanti
@@ -157,6 +158,8 @@ import type {
   AssegnaAbbonamentoInput,
   RicevutaRow,
   RicevutaConRighe,
+  NumerazioneAnno,
+  VoceNumerazione,
   RicevutaFilters,
   CreaRicevutaInput,
   VocePagabile,
@@ -1062,18 +1065,27 @@ export function registerIpcHandlers(): void {
     }
   })
 
-  /**
-   * Ultimo numero di ricevuta emesso per un anno (0 se nessuno). Usato dalle
-   * impostazioni per proporre il default e il minimo del numero iniziale.
-   */
-  ipcMain.handle('ricevute:ultimoNumero', (_event, { anno }: { anno: number }): number => {
+  /** Numerazione per anno (vedi leggiNumerazione). */
+  ipcMain.handle('ricevute:numerazione', (): NumerazioneAnno[] => {
     try {
-      return getUltimoNumeroRicevuta(anno)
+      return leggiNumerazione()
     } catch (err) {
-      log.error('[ipc] ricevute:ultimoNumero errore:', err)
-      return 0
+      log.error('[ipc] ricevute:numerazione errore:', err)
+      throw err instanceof Error ? err : new Error('Errore nel recupero della numerazione')
     }
   })
+
+  ipcMain.handle(
+    'ricevute:salvaNumerazione',
+    (_event, { voci }: { voci: VoceNumerazione[] }): NumerazioneAnno[] => {
+      try {
+        return salvaNumerazione(voci)
+      } catch (err) {
+        log.error('[ipc] ricevute:salvaNumerazione errore:', err)
+        throw err instanceof Error ? err : new Error('Errore nel salvataggio della numerazione')
+      }
+    }
+  )
 
   // ── PDF ───────────────────────────────────────────────────────────────────
 

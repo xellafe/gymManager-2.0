@@ -1,5 +1,6 @@
 import { getDatabase } from './database'
 import { isMinorenne } from '../domain/cliente'
+import { validaNumerazione } from '../domain/numerazione'
 import type { ImpostazioniAttivitaSnapshot } from '../domain/ricevuta'
 import type {
   RicevutaRow,
@@ -8,7 +9,9 @@ import type {
   VocePagabile,
   RicevutaFilters,
   CreaRicevutaInput,
-  CreaRigaInput
+  CreaRigaInput,
+  NumerazioneAnno,
+  VoceNumerazione
 } from '../../types/shared'
 
 // Re-esporta per chi importa dal repository (pattern esistente nel progetto)
@@ -16,38 +19,12 @@ export type { RicevutaRow, RigaRicevutaRow, RicevutaConRighe, VocePagabile, Rice
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-/**
- * Legge la configurazione del numero iniziale ricevute da app_settings.
- * `number` è il numero da cui partire (default 1); `year` è l'anno a cui il
- * numero è ancorato (0 = non impostato). Il numero iniziale vale SOLO per il
- * suo anno: così un valore residuo non trabocca sull'anno successivo.
- */
-function getReceiptStartConfig(): { number: number; year: number } {
-  const db = getDatabase()
-  const numRow = db
-    .prepare(`SELECT value FROM app_settings WHERE key = 'receipt_start_number'`)
-    .get() as { value: string } | undefined
-  const yearRow = db
-    .prepare(`SELECT value FROM app_settings WHERE key = 'receipt_start_number_year'`)
-    .get() as { value: string } | undefined
-  const n = numRow ? parseInt(numRow.value, 10) : 1
-  const y = yearRow ? parseInt(yearRow.value, 10) : 0
-  return {
-    number: Number.isNaN(n) || n < 1 ? 1 : n,
-    year: Number.isNaN(y) || y < 0 ? 0 : y
-  }
-}
-
-/**
- * Ultimo numero di ricevuta emesso per l'anno indicato (0 se non ce ne sono).
- * Include le ricevute annullate: il numero resta nella serie (nessun buco).
- */
-export function getUltimoNumeroRicevuta(anno: number): number {
-  const db = getDatabase()
-  const row = db
-    .prepare(`SELECT COALESCE(MAX(numero), 0) AS massimo FROM ricevute WHERE anno = ?`)
-    .get(anno) as { massimo: number }
-  return row.massimo
+/** Numero dell'ultima ricevuta emessa per ogni anno, annullate comprese (nessun buco). */
+function ultimiEmessiPerAnno(): Map<number, number> {
+  const righe = getDatabase()
+    .prepare('SELECT anno, MAX(numero) AS massimo FROM ricevute GROUP BY anno')
+    .all() as { anno: number; massimo: number }[]
+  return new Map(righe.map((r) => [r.anno, r.massimo]))
 }
 
 /** Recupera le righe di una ricevuta. */
@@ -59,6 +36,54 @@ function getRighe(ricevutaId: number): RigaRicevutaRow[] {
 }
 
 // ── Funzioni esportate ────────────────────────────────────────────────────────
+
+/**
+ * Numerazione per anno: anno corrente, anni con ricevute e anni impostati,
+ * dal più recente.
+ */
+export function leggiNumerazione(): NumerazioneAnno[] {
+  const impostati = new Map(
+    (
+      getDatabase()
+        .prepare('SELECT anno, ultimo_numero FROM numerazione_ricevute')
+        .all() as VoceNumerazione[]
+    ).map((v) => [v.anno, v.ultimo_numero])
+  )
+  const emessi = ultimiEmessiPerAnno()
+  const anni = new Set([new Date().getFullYear(), ...emessi.keys(), ...impostati.keys()])
+
+  return [...anni]
+    .sort((a, b) => b - a)
+    .map((anno) => {
+      const ultimo_emesso = emessi.get(anno) ?? 0
+      return {
+        anno,
+        ultimo_numero: Math.max(impostati.get(anno) ?? 0, ultimo_emesso),
+        ultimo_emesso
+      }
+    })
+}
+
+/**
+ * Sostituisce l'intero elenco dei valori impostati, in una transazione: con una
+ * sola voce non valida non cambia nulla. Il controllo sulle ricevute emesse sta
+ * nella stessa transazione. Le ricevute già emesse non si toccano.
+ */
+export function salvaNumerazione(voci: VoceNumerazione[]): NumerazioneAnno[] {
+  const db = getDatabase()
+  const esegui = db.transaction(() => {
+    validaNumerazione(voci, ultimiEmessiPerAnno())
+    db.prepare('DELETE FROM numerazione_ricevute').run()
+    const inserisci = db.prepare(
+      'INSERT INTO numerazione_ricevute (anno, ultimo_numero) VALUES (?, ?)'
+    )
+    for (const voce of voci) {
+      inserisci.run(voce.anno, voce.ultimo_numero)
+    }
+  })
+  esegui.immediate()
+  return leggiNumerazione()
+}
 
 /**
  * Crea una nuova ricevuta.
@@ -185,17 +210,16 @@ export function creaRicevuta(
   let ricevutaId!: number
 
   const esegui = db.transaction(() => {
-    // Invariante 6: numero progressivo per anno.
-    // Il numero iniziale configurato vale solo per l'anno per cui è stato impostato
-    // (startConfig.year): un anno diverso riparte da 1 (il valore non trabocca).
-    // Se il numero iniziale è maggiore dell'ultimo emesso, la serie salta in avanti;
-    // se è minore/uguale, si continua semplicemente da MAX(numero)+1.
-    const startConfig = getReceiptStartConfig()
-    const startNumber = startConfig.year === anno ? startConfig.number : 0
-    const maxRow = db
-      .prepare(`SELECT COALESCE(MAX(numero), 0) AS massimo FROM ricevute WHERE anno = ?`)
-      .get(anno) as { massimo: number }
-    const numero = Math.max(startNumber, maxRow.massimo + 1)
+    // Invariante 6: numero progressivo per anno della data di emissione. Segue il maggiore
+    // tra il valore impostato per quell'anno e l'ultima emessa; senza nessuno dei due, 1.
+    const { impostato, emesso } = db
+      .prepare(
+        `SELECT
+          (SELECT ultimo_numero FROM numerazione_ricevute WHERE anno = @anno) AS impostato,
+          (SELECT MAX(numero) FROM ricevute WHERE anno = @anno) AS emesso`
+      )
+      .get({ anno }) as { impostato: number | null; emesso: number | null }
+    const numero = Math.max(impostato ?? 0, emesso ?? 0) + 1
 
     // Inserisce la ricevuta
     const info = db
