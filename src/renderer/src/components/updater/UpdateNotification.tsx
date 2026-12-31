@@ -99,14 +99,14 @@ export default function UpdateNotification(): React.JSX.Element | null {
     >
       <div className="pointer-events-auto mb-4 mx-4 max-w-xl w-full">
         {stato.fase === 'disponibile' && (
-          <div className="flex items-center gap-4 bg-primary-600 text-white text-sm px-4 py-3 rounded-lg shadow-lg">
+          <div className="flex items-center gap-4 bg-primary-600 text-white text-sm px-4 py-3 rounded-lg shadow-raised">
             <Icona nome="info-circle" />
             <span>{t('aggiornamento.disponibile', { version: stato.version })}</span>
           </div>
         )}
 
         {stato.fase === 'scaricamento' && (
-          <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg px-4 py-3">
+          <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-raised px-4 py-3">
             <p className="text-sm text-gray-700 dark:text-gray-300 mb-2">
               {t('aggiornamento.scaricamento', { percent: stato.percent })}
             </p>
@@ -115,7 +115,7 @@ export default function UpdateNotification(): React.JSX.Element | null {
               aria-valuenow={stato.percent}
               aria-valuemin={0}
               aria-valuemax={100}
-              className="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden"
+              className="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-sm overflow-hidden"
             >
               <div
                 className="h-full bg-primary-600 transition-all duration-300 ease-linear"
@@ -126,7 +126,7 @@ export default function UpdateNotification(): React.JSX.Element | null {
         )}
 
         {stato.fase === 'pronto' && (
-          <div className="flex items-center justify-between gap-4 bg-green-600 text-white text-sm px-4 py-3 rounded-lg shadow-lg">
+          <div className="flex items-center justify-between gap-4 bg-green-700 text-white text-sm px-4 py-3 rounded-lg shadow-raised">
             <div className="flex items-center gap-4 min-w-0">
               <Icona nome="circle-check" />
               <span className="truncate">
@@ -138,7 +138,7 @@ export default function UpdateNotification(): React.JSX.Element | null {
             <button
               type="button"
               onClick={isMac ? handleRevealInFinder : handleInstall}
-              className="shrink-0 bg-white text-green-700 font-semibold text-xs px-3 py-2 rounded-md hover:bg-green-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors"
+              className="shrink-0 h-10 bg-white text-green-800 font-medium text-sm px-4 rounded hover:bg-green-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors"
             >
               {isMac ? t('aggiornamento.apri_finder') : t('aggiornamento.installa')}
             </button>
@@ -146,14 +146,14 @@ export default function UpdateNotification(): React.JSX.Element | null {
         )}
 
         {stato.fase === 'errore' && (
-          <div className="flex items-center gap-2 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 text-xs px-3 py-2 rounded-md shadow-sm">
+          <div className="flex items-center gap-2 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-sm px-4 py-2 rounded shadow-raised">
             <Icona nome="alert-triangle" misura={16} />
             <span className="min-w-0 flex-1">{stato.messaggio ?? t('aggiornamento.errore')}</span>
             <button
               type="button"
               onClick={() => setStato({ fase: 'nessuno' })}
               aria-label={t('common.close')}
-              className="shrink-0 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded"
+              className="shrink-0 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded"
             >
               <Icona nome="x" misura={16} />
             </button>

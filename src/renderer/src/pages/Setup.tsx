@@ -5,6 +5,7 @@ import ChiaveRecuperoModal from '../components/sicurezza/ChiaveRecuperoModal'
 import PinInput from '../components/sicurezza/PinInput'
 import { PIN_REGEX } from '../components/sicurezza/pin'
 import Icona from '../components/ui/Icona'
+import { inputClass, labelClass, alertErrorClass, aiutoClass } from '../components/ui/form-classes'
 
 type SetupState = 'idle' | 'submitting' | 'error'
 type SetupPhase = 'password' | 'chiave' | 'pin'
@@ -120,186 +121,179 @@ export default function SetupPage({ onReady }: SetupPageProps): React.JSX.Elemen
   const isSubmitting = status === 'submitting'
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-surface p-4">
-      <div className="w-full max-w-md">
-        {/* Header / Logo */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary-600 mb-4">
-            <Icona nome="presentation-analytics" misura={32} className="text-white" />
+    <div className="ambient-canvas h-full overflow-y-auto">
+      <div className="min-h-full flex items-center justify-center p-4">
+        <div className="w-full max-w-md">
+          {/* Header / Logo */}
+          <div className="text-center mb-8">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-lg bg-primary-600 mb-4">
+              <Icona nome="presentation-analytics" misura={32} className="text-white" />
+            </div>
+            <h1 className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">
+              {t('setup.title')}
+            </h1>
+            <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">{t('setup.subtitle')}</p>
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">
-            {t('setup.title')}
-          </h1>
-          <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">{t('setup.subtitle')}</p>
-        </div>
 
-        {/* Card */}
-        <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-raised border border-gray-900/5 dark:border-white/5 p-8">
-          {phase === 'pin' ? (
-            <form
-              data-testid="pin-form"
-              onSubmit={(e) => {
-                void handlePinSubmit(e)
-              }}
-              noValidate
-            >
-              <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-1">
-                {t('sicurezza.setup_pin_titolo')}
-              </h2>
-              <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
-                {t('sicurezza.pin_descrizione')}
-              </p>
-              <div className="mb-6">
-                <label
-                  id="setup-pin-label"
-                  htmlFor="setup-pin-1"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
-                >
-                  {t('sicurezza.pin_label')}
-                </label>
-                <PinInput
-                  idPrefix="setup-pin"
-                  testId="pin-input"
-                  value={pin}
-                  onChange={setPin}
-                  visibile={pinVisibile}
-                  disabled={isSubmitting}
-                  autoFocus
-                />
-                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                  {t('sicurezza.pin_hint')}
+          {/* Card */}
+          <div className="card p-8">
+            {phase === 'pin' ? (
+              <form
+                data-testid="pin-form"
+                onSubmit={(e) => {
+                  void handlePinSubmit(e)
+                }}
+                noValidate
+              >
+                <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-1">
+                  {t('sicurezza.setup_pin_titolo')}
+                </h2>
+                <p className="mb-6 text-sm text-gray-600 dark:text-gray-400">
+                  {t('sicurezza.pin_descrizione')}
                 </p>
-              </div>
+                <div className="mb-6">
+                  <label
+                    id="setup-pin-label"
+                    htmlFor="setup-pin-1"
+                    className={labelClass}
+                  >
+                    {t('sicurezza.pin_label')}
+                  </label>
+                  <PinInput
+                    idPrefix="setup-pin"
+                    testId="pin-input"
+                    value={pin}
+                    onChange={setPin}
+                    visibile={pinVisibile}
+                    disabled={isSubmitting}
+                    autoFocus
+                  />
+                  <p className={aiutoClass}>
+                    {t('sicurezza.pin_hint')}
+                  </p>
+                </div>
+                <div className="mb-6">
+                  <label
+                    id="setup-pin-conferma-label"
+                    htmlFor="setup-pin-conferma-1"
+                    className={labelClass}
+                  >
+                    {t('sicurezza.pin_conferma_label')}
+                  </label>
+                  <PinInput
+                    idPrefix="setup-pin-conferma"
+                    testId="pin-confirm-input"
+                    value={pinConferma}
+                    onChange={setPinConferma}
+                    visibile={pinVisibile}
+                    disabled={isSubmitting}
+                  />
+                </div>
+                {errorMessage && (
+                  <div role="alert" className={`mb-6 ${alertErrorClass}`}>
+                    {errorMessage}
+                  </div>
+                )}
+                <div className="flex gap-4">
+                  <Button
+                    variant="secondary"
+                    className="flex-1"
+                    type="button"
+                    data-testid="pin-salta"
+                    onClick={onReady}
+                    disabled={isSubmitting}
+                  >
+                    {t('sicurezza.pin_salta')}
+                  </Button>
+                  <Button
+                    variant="primary"
+                    className="flex-1"
+                    type="submit"
+                    data-testid="pin-imposta"
+                    disabled={isSubmitting}
+                  >
+                    {isSubmitting ? t('common.loading') : t('sicurezza.pin_imposta')}
+                  </Button>
+                </div>
+              </form>
+            ) : (
+            <form data-testid="setup-form" onSubmit={handleSubmit} noValidate>
+              {/* Campo password */}
               <div className="mb-6">
                 <label
-                  id="setup-pin-conferma-label"
-                  htmlFor="setup-pin-conferma-1"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                  htmlFor="password"
+                  className={labelClass}
                 >
-                  {t('sicurezza.pin_conferma_label')}
+                  {t('setup.password_label')}
                 </label>
-                <PinInput
-                  idPrefix="setup-pin-conferma"
-                  testId="pin-confirm-input"
-                  value={pinConferma}
-                  onChange={setPinConferma}
-                  visibile={pinVisibile}
+                <input
+                  id="password"
+                  data-testid="password-input"
+                  type="password"
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   disabled={isSubmitting}
+                  className={inputClass}
+                  required
                 />
               </div>
-              {errorMessage && (
-                <div
-                  role="alert"
-                  className="mb-6 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-400"
+
+              {/* Campo conferma */}
+              <div className="mb-6">
+                <label
+                  htmlFor="confirm"
+                  className={labelClass}
                 >
+                  {t('setup.confirm_label')}
+                </label>
+                <input
+                  id="confirm"
+                  data-testid="password-confirm-input"
+                  type="password"
+                  autoComplete="new-password"
+                  value={confirm}
+                  onChange={(e) => setConfirm(e.target.value)}
+                  disabled={isSubmitting}
+                  className={inputClass}
+                  required
+                />
+              </div>
+
+              {/* Messaggio di errore */}
+              {errorMessage && (
+                <div role="alert" className={`mb-6 ${alertErrorClass}`}>
                   {errorMessage}
                 </div>
               )}
-              <div className="flex gap-4">
-                <Button
-                  variant="secondary"
-                  size="lg"
-                  className="flex-1"
-                  type="button"
-                  data-testid="pin-salta"
-                  onClick={onReady}
-                  disabled={isSubmitting}
-                >
-                  {t('sicurezza.pin_salta')}
-                </Button>
-                <Button
-                  variant="primary"
-                  size="lg"
-                  className="flex-1"
-                  type="submit"
-                  data-testid="pin-imposta"
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting ? t('common.loading') : t('sicurezza.pin_imposta')}
-                </Button>
-              </div>
+
+              {/* Hint password */}
+              <p className="mb-6 text-sm text-gray-600 dark:text-gray-400">{t('setup.password_hint')}</p>
+
+              {/* Bottone submit */}
+              <Button
+                variant="primary"
+                className="w-full"
+                type="submit"
+                data-testid="setup-submit"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? t('common.loading') : t('setup.submit')}
+              </Button>
             </form>
-          ) : (
-          <form data-testid="setup-form" onSubmit={handleSubmit} noValidate>
-            {/* Campo password */}
-            <div className="mb-6">
-              <label
-                htmlFor="password"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
-              >
-                {t('setup.password_label')}
-              </label>
-              <input
-                id="password"
-                data-testid="password-input"
-                type="password"
-                autoComplete="new-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                disabled={isSubmitting}
-                className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-4 py-3 text-sm placeholder-gray-400 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed transition"
-                required
-              />
-            </div>
-
-            {/* Campo conferma */}
-            <div className="mb-6">
-              <label
-                htmlFor="confirm"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
-              >
-                {t('setup.confirm_label')}
-              </label>
-              <input
-                id="confirm"
-                data-testid="password-confirm-input"
-                type="password"
-                autoComplete="new-password"
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                disabled={isSubmitting}
-                className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-4 py-3 text-sm placeholder-gray-400 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed transition"
-                required
-              />
-            </div>
-
-            {/* Messaggio di errore */}
-            {errorMessage && (
-              <div
-                role="alert"
-                className="mb-6 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-400"
-              >
-                {errorMessage}
-              </div>
             )}
-
-            {/* Hint password */}
-            <p className="mb-6 text-xs text-gray-500 dark:text-gray-400">{t('setup.password_hint')}</p>
-
-            {/* Bottone submit */}
-            <Button
-              variant="primary"
-              size="lg"
-              className="w-full"
-              type="submit"
-              data-testid="setup-submit"
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? t('common.loading') : t('setup.submit')}
-            </Button>
-          </form>
-          )}
+          </div>
         </div>
-      </div>
 
-      {phase === 'chiave' && (
-        <ChiaveRecuperoModal
-          chiave={chiave}
-          onClose={() => {
-            void handleChiaveSalvata()
-          }}
-        />
-      )}
+        {phase === 'chiave' && (
+          <ChiaveRecuperoModal
+            chiave={chiave}
+            onClose={() => {
+              void handleChiaveSalvata()
+            }}
+          />
+        )}
+      </div>
     </div>
   )
 }

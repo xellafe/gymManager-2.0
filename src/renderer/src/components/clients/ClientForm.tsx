@@ -5,7 +5,7 @@ import { isMinorenne, decodeCFBasic, isFormatoCFValido } from '../../utils/domin
 import { useModalDirty } from '../ui/Modal'
 import Button from '../ui/Button'
 import CampoRicerca from '../ui/CampoRicerca'
-import { inputClass, labelClass, alertErrorClass, selectClass } from '../ui/form-classes'
+import { inputClass, labelClass, alertErrorClass, alertWarningClass, selectClass, erroreCampoClass, piedeFinestraClass } from '../ui/form-classes'
 import Tendina from '../ui/Tendina'
 
 interface ClientFormProps {
@@ -101,7 +101,7 @@ function Field({ label, error, hint, children, required, className = '' }: Field
     <div className={`flex flex-col ${className}`}>
       <label htmlFor={id} className={labelClass}>
         {label}
-        {required && <span aria-hidden="true" className="text-red-500 ml-1">*</span>}
+        {required && <span aria-hidden="true" className="text-red-700 dark:text-red-400 ml-1">*</span>}
       </label>
       {enhanced}
       {hint && (
@@ -110,7 +110,7 @@ function Field({ label, error, hint, children, required, className = '' }: Field
         </div>
       )}
       {error && (
-        <p id={errorId} className="mt-1 text-xs text-red-600 dark:text-red-400" role="alert">
+        <p id={errorId} className={erroreCampoClass} role="alert">
           {error}
         </p>
       )}
@@ -358,7 +358,7 @@ export default function ClientForm({
 
   return (
     <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-6">
-      <p className="text-xs text-gray-500 dark:text-gray-400">{t('common.campi_obbligatori')}</p>
+      <p className="text-sm text-gray-600 dark:text-gray-400">{t('common.campi_obbligatori')}</p>
       {/* Errore generico */}
       {submitState === 'error' && (
         <div className={alertErrorClass} role="alert">
@@ -434,7 +434,7 @@ export default function ClientForm({
               chiave={(c) => `${c.codiceCatastale}-${c.nome}`}
               renderRisultato={(c) => (
                 <>
-                  {c.nome} <span className="text-xs text-gray-500 dark:text-gray-400">({c.sigla})</span>
+                  {c.nome} <span className="text-gray-600 dark:text-gray-400">({c.sigla})</span>
                 </>
               )}
               onSeleziona={(c) => {
@@ -457,7 +457,7 @@ export default function ClientForm({
             required
             hint={
               (mostraAvvisoCf || cfError) && (
-                <p role="alert" className="text-xs text-amber-700 dark:text-amber-400">
+                <p role="alert" className="text-sm text-amber-700 dark:text-amber-400">
                   {mostraAvvisoCf ? t('clienti.form.cf_formato_invalido') : cfError}
                 </p>
               )
@@ -477,7 +477,7 @@ export default function ClientForm({
               placeholder={t('clienti.form.cf_hint')}
               className={[
                 inputClass,
-                'uppercase font-mono tracking-wide',
+                'uppercase placeholder:normal-case tabular-nums',
                 getFieldError('codice_fiscale') ? inputErrorClass : '',
               ].join(' ')}
             />
@@ -505,7 +505,7 @@ export default function ClientForm({
       {minorenneFlag && (
         <section className="space-y-4 pt-6 border-t border-gray-200 dark:border-gray-700">
           <h3 className={sectionTitleClass}>{t('clienti.form.sezione_tutore')}</h3>
-          <p className="text-sm text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg px-3 py-2">
+          <p className={alertWarningClass}>
             {t('clienti.form.tutore_nota')}
           </p>
 
@@ -520,7 +520,7 @@ export default function ClientForm({
             renderRisultato={(c) => (
               <>
                 {c.cognome} {c.nome}{' '}
-                <span className="text-xs text-gray-500 dark:text-gray-400">({c.codice_fiscale})</span>
+                <span className="text-gray-600 dark:text-gray-400">({c.codice_fiscale})</span>
               </>
             )}
             onSeleziona={(c) => {
@@ -539,7 +539,7 @@ export default function ClientForm({
 
           {/* Tutore selezionato / nessun tutore */}
           {tutoreInfo ? (
-            <div className="flex items-center justify-between gap-4 px-3 py-2 rounded-lg bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-700 text-sm text-primary-800 dark:text-primary-200">
+            <div className="flex items-center justify-between gap-4 px-4 py-2 rounded-lg bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-700 text-sm text-primary-800 dark:text-primary-200">
               <span>
                 {t('clienti.form.tutore_selezionato', {
                   nome: `${tutoreInfo.cognome} ${tutoreInfo.nome}`,
@@ -565,10 +565,7 @@ export default function ClientForm({
 
           {/* Avviso non bloccante se il tutore selezionato è minorenne */}
           {tutoreAvvisoMinorenne && (
-            <p
-              role="alert"
-              className="text-sm text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg px-3 py-2"
-            >
+            <p role="alert" className={alertWarningClass}>
               {t('clienti.form.tutore_avviso_minorenne')}
             </p>
           )}
@@ -689,7 +686,7 @@ export default function ClientForm({
       </section>
 
       {/* Pulsanti azione */}
-      <div className="flex justify-end gap-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+      <div className={piedeFinestraClass}>
         <Button variant="secondary" onClick={onCancel} disabled={isSubmitting}>
           {t('clienti.form.annulla')}
         </Button>

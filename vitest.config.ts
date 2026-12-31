@@ -14,6 +14,7 @@ export default defineConfig({
     environment: 'node',
     globals: true,
     passWithNoTests: true,
+    setupFiles: ['tests/unit/setup-i18n.ts'],
     include: ['tests/unit/**/*.test.ts', 'src/**/*.test.ts'],
     exclude: ['tests/e2e/**', 'node_modules/**', 'out/**'],
     coverage: {

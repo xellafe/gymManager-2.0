@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Button from '../ui/Button'
-import { alertErrorClass } from '../ui/form-classes'
+import { alertErrorClass, checkboxClass, piedeFinestraClass } from '../ui/form-classes'
 
 interface ChiaveRecuperoModalProps {
   chiave: string
@@ -59,18 +59,18 @@ export default function ChiaveRecuperoModal({
       aria-labelledby={titleId}
       data-testid="chiave-recupero-modal"
     >
-      <div className="absolute inset-0 bg-black/50 dark:bg-black/70" aria-hidden="true" />
+      <div className="absolute inset-0 bg-[#0B0F19]/50 dark:bg-black/60" aria-hidden="true" />
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="relative w-full max-w-lg bg-white dark:bg-gray-900 rounded-xl shadow-raised max-h-[90vh] overflow-y-auto focus:outline-none"
+        className="relative w-full max-w-lg rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-raised shadow-raised max-h-[90vh] overflow-y-auto focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
       >
-        <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h2 id={titleId} className="text-base font-semibold text-gray-900 dark:text-gray-100">
+        <div className="px-6 pt-6 pb-2">
+          <h2 id={titleId} className="text-lg font-semibold tracking-tight text-gray-900 dark:text-gray-100">
             {t('sicurezza.chiave_titolo')}
           </h2>
         </div>
-        <div className="px-6 py-6 space-y-4">
+        <div className="px-6 pt-4 pb-6 space-y-4">
           <p className="text-sm text-gray-600 dark:text-gray-300">
             {t('sicurezza.chiave_descrizione')}
           </p>
@@ -119,12 +119,12 @@ export default function ChiaveRecuperoModal({
               data-testid="chiave-recupero-conferma"
               checked={confermata}
               onChange={(e) => setConfermata(e.target.checked)}
-              className="w-4 h-4 rounded text-primary-600 focus:ring-primary-500"
+              className={checkboxClass}
             />
             {t('sicurezza.chiave_conferma')}
           </label>
 
-          <div className="flex justify-end">
+          <div className={piedeFinestraClass}>
             <Button
               variant="primary"
               data-testid="chiave-recupero-chiudi"

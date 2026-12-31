@@ -5,14 +5,12 @@ import Button from '../components/ui/Button'
 import PinInput from '../components/sicurezza/PinInput'
 import { PIN_REGEX } from '../components/sicurezza/pin'
 import Icona from '../components/ui/Icona'
+import { inputClass, labelClass, alertErrorClass, alertWarningClass, aiutoClass, linkClass } from '../components/ui/form-classes'
 
 type UnlockState = 'idle' | 'submitting' | 'error'
 type UnlockMode = 'pin' | 'password' | 'recupero'
 
-const CLASSE_INPUT =
-  'w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-4 py-3 text-sm placeholder-gray-400 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed transition'
-const CLASSE_LINK =
-  'text-sm text-primary-600 dark:text-primary-400 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded'
+const CLASSE_LINK = `text-sm ${linkClass}`
 
 function formatMmSs(secondi: number): string {
   const m = Math.floor(secondi / 60)
@@ -253,313 +251,307 @@ export default function UnlockPage({ onReady }: UnlockPageProps): React.JSX.Elem
 
   const erroreBox =
     errorMessage !== '' ? (
-      <div
-        role="alert"
-        data-testid="unlock-error"
-        className="mb-6 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-400"
-      >
+      <div role="alert" data-testid="unlock-error" className={`mb-6 ${alertErrorClass}`}>
         {errorMessage}
       </div>
     ) : null
 
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-surface p-4">
-      <div className="w-full max-w-sm">
-        {/* Header / Logo */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary-600 mb-4">
-            <Icona nome="presentation-analytics" misura={32} className="text-white" />
+    <div className="ambient-canvas h-full overflow-y-auto">
+      <div className="min-h-full flex items-center justify-center p-4">
+        <div className="w-full max-w-sm">
+          {/* Header / Logo */}
+          <div className="text-center mb-8">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-lg bg-primary-600 mb-4">
+              <Icona nome="presentation-analytics" misura={32} className="text-white" />
+            </div>
+            <h1 className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">
+              {t('unlock.title')}
+            </h1>
+            <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">{t('unlock.subtitle')}</p>
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">
-            {t('unlock.title')}
-          </h1>
-          <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">{t('unlock.subtitle')}</p>
-        </div>
 
-        {/* Card */}
-        <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-raised border border-gray-900/5 dark:border-white/5 p-8">
-          {!recovery && mode === 'pin' && (
-            <form
-              data-testid="unlock-pin-form"
-              onSubmit={(e) => {
-                void handlePinSubmit(e)
-              }}
-              noValidate
-            >
-              <div className="mb-6">
-                <label
-                  id="pin-label"
-                  htmlFor="pin-1"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
-                >
-                  {t('unlock.pin_label')}
-                </label>
-                <PinInput
-                  idPrefix="pin"
-                  testId="pin-input"
-                  value={pin}
-                  onChange={setPin}
-                  visibile={pinVisibile}
-                  disabled={isSubmitting || pinBloccato}
-                  autoFocus
-                  onCompleto={(v) => {
-                    if (!isSubmitting && !pinBloccato) void inviaPin(v)
-                  }}
-                />
-              </div>
-
-              {pinBloccato && (
-                <div
-                  role="status"
-                  data-testid="pin-bloccato"
-                  className="mb-6 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 px-4 py-3 text-sm text-amber-800 dark:text-amber-300"
-                >
-                  {t('unlock.pin_bloccato')}{' '}
-                  <span className="font-mono font-semibold" data-testid="pin-countdown">
-                    {formatMmSs(secondiRimasti)}
-                  </span>
+          {/* Card */}
+          <div className="card p-8">
+            {!recovery && mode === 'pin' && (
+              <form
+                data-testid="unlock-pin-form"
+                onSubmit={(e) => {
+                  void handlePinSubmit(e)
+                }}
+                noValidate
+              >
+                <div className="mb-6">
+                  <label
+                    id="pin-label"
+                    htmlFor="pin-1"
+                    className={labelClass}
+                  >
+                    {t('unlock.pin_label')}
+                  </label>
+                  <PinInput
+                    idPrefix="pin"
+                    testId="pin-input"
+                    value={pin}
+                    onChange={setPin}
+                    visibile={pinVisibile}
+                    disabled={isSubmitting || pinBloccato}
+                    autoFocus
+                    onCompleto={(v) => {
+                      if (!isSubmitting && !pinBloccato) void inviaPin(v)
+                    }}
+                  />
                 </div>
-              )}
-              {erroreBox}
 
-              <Button variant="primary" size="lg" className="w-full" type="submit" data-testid="unlock-pin-submit" disabled={isSubmitting || pinBloccato}>
-                {isSubmitting ? t('common.loading') : t('unlock.submit')}
-              </Button>
+                {pinBloccato && (
+                  <div
+                    role="status"
+                    data-testid="pin-bloccato"
+                    className={`mb-6 ${alertWarningClass}`}
+                  >
+                    {t('unlock.pin_bloccato')}{' '}
+                    <span className="font-mono font-semibold" data-testid="pin-countdown">
+                      {formatMmSs(secondiRimasti)}
+                    </span>
+                  </div>
+                )}
+                {erroreBox}
 
-              <div className="mt-4 flex flex-col items-center gap-2">
-                <button
-                  type="button"
-                  data-testid="usa-password"
-                  onClick={() => cambiaModo('password')}
-                  className={CLASSE_LINK}
-                >
-                  {t('unlock.usa_password')}
-                </button>
-                <button
-                  type="button"
-                  data-testid="password-dimenticata"
-                  onClick={() => cambiaModo('recupero')}
-                  className={CLASSE_LINK}
-                >
-                  {t('unlock.dimenticata')}
-                </button>
-              </div>
-            </form>
-          )}
+                <Button variant="primary" className="w-full" type="submit" data-testid="unlock-pin-submit" disabled={isSubmitting || pinBloccato}>
+                  {isSubmitting ? t('common.loading') : t('unlock.submit')}
+                </Button>
 
-          {!recovery && mode === 'password' && (
-            <form
-              data-testid="unlock-form"
-              onSubmit={(e) => {
-                void handleSubmit(e)
-              }}
-              noValidate
-            >
-              {/* Campo password */}
-              <div className="mb-6">
-                <label
-                  htmlFor="password"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
-                >
-                  {t('unlock.password_label')}
-                </label>
-                <input
-                  id="password"
-                  data-testid="password-input"
-                  type="password"
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  disabled={isSubmitting}
-                  autoFocus
-                  className={CLASSE_INPUT}
-                  required
-                />
-              </div>
-
-              {erroreBox}
-
-              <Button variant="primary" size="lg" className="w-full" type="submit" data-testid="unlock-submit" disabled={isSubmitting}>
-                {isSubmitting ? t('common.loading') : t('unlock.submit')}
-              </Button>
-
-              <div className="mt-4 flex flex-col items-center gap-2">
-                {stato?.pinAttivo && (
+                <div className="mt-4 flex flex-col items-center gap-2">
                   <button
                     type="button"
-                    data-testid="usa-pin"
-                    onClick={() => cambiaModo('pin')}
+                    data-testid="usa-password"
+                    onClick={() => cambiaModo('password')}
                     className={CLASSE_LINK}
                   >
-                    {t('unlock.usa_pin')}
+                    {t('unlock.usa_password')}
                   </button>
-                )}
-                <button
-                  type="button"
-                  data-testid="password-dimenticata"
-                  onClick={() => cambiaModo('recupero')}
-                  className={CLASSE_LINK}
-                >
-                  {t('unlock.dimenticata')}
-                </button>
-              </div>
-            </form>
-          )}
-
-          {!recovery && mode === 'recupero' && (
-            <div data-testid="unlock-recupero">
-              {stato?.recuperoAttivo ? (
-                <form
-                  onSubmit={(e) => {
-                    void handleChiaveSubmit(e)
-                  }}
-                  noValidate
-                >
-                  <p className="mb-4 text-sm text-gray-600 dark:text-gray-400">
-                    {t('unlock.chiave_descrizione')}
-                  </p>
-                  <div className="mb-6">
-                    <label
-                      htmlFor="chiave"
-                      className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
-                    >
-                      {t('unlock.chiave_label')}
-                    </label>
-                    <input
-                      id="chiave"
-                      data-testid="chiave-input"
-                      type="text"
-                      autoComplete="off"
-                      spellCheck={false}
-                      value={chiave}
-                      onChange={(e) => setChiave(e.target.value)}
-                      disabled={isSubmitting}
-                      autoFocus
-                      placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"
-                      className={`${CLASSE_INPUT} font-mono`}
-                    />
-                  </div>
-                  {erroreBox}
-                  <Button variant="primary" size="lg" className="w-full" type="submit" data-testid="unlock-chiave-submit" disabled={isSubmitting}>
-                    {isSubmitting ? t('common.loading') : t('unlock.chiave_submit')}
-                  </Button>
-                </form>
-              ) : (
-                <p
-                  data-testid="unlock-senza-chiave"
-                  className="mb-2 text-sm text-gray-600 dark:text-gray-400"
-                >
-                  {t('unlock.senza_chiave')}
-                </p>
-              )}
-              <div className="mt-4 text-center">
-                <button
-                  type="button"
-                  data-testid="torna-accesso"
-                  onClick={() => cambiaModo(modoPredefinito)}
-                  className={CLASSE_LINK}
-                >
-                  {t('unlock.torna_accesso')}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {recovery && (
-            <div data-testid="recovery-panel">
-              <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-2">
-                {t('unlock.recovery_titolo')}
-              </h2>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                {t('unlock.recovery_spiegazione')}
-              </p>
-              <p className="text-xs text-amber-700 dark:text-amber-400 mb-4">
-                {t('unlock.recovery_limite')}
-              </p>
-
-              {recoveryError && (
-                <div
-                  role="alert"
-                  className="mb-4 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-400"
-                >
-                  {recoveryError}
-                </div>
-              )}
-
-              {mode !== 'password' && (
-                <div className="mb-4">
-                  <label
-                    htmlFor="recovery-password"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                  <button
+                    type="button"
+                    data-testid="password-dimenticata"
+                    onClick={() => cambiaModo('recupero')}
+                    className={CLASSE_LINK}
                   >
-                    {t('unlock.recovery_password_label')}
+                    {t('unlock.dimenticata')}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {!recovery && mode === 'password' && (
+              <form
+                data-testid="unlock-form"
+                onSubmit={(e) => {
+                  void handleSubmit(e)
+                }}
+                noValidate
+              >
+                {/* Campo password */}
+                <div className="mb-6">
+                  <label
+                    htmlFor="password"
+                    className={labelClass}
+                  >
+                    {t('unlock.password_label')}
                   </label>
                   <input
-                    id="recovery-password"
-                    data-testid="recovery-password-input"
+                    id="password"
+                    data-testid="password-input"
                     type="password"
                     autoComplete="current-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    disabled={restoring}
-                    className={CLASSE_INPUT}
+                    disabled={isSubmitting}
+                    autoFocus
+                    className={inputClass}
+                    required
                   />
-                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                    {t('unlock.recovery_password_hint')}
-                  </p>
                 </div>
-              )}
 
-              <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t('unlock.recovery_lista_titolo')}
-              </p>
+                {erroreBox}
 
-              {backups.length === 0 ? (
-                <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
-                  {t('unlock.recovery_vuota')}
-                </p>
-              ) : (
-                <ul className="mb-4 divide-y divide-gray-100 dark:divide-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg">
-                  {backups.map((b) => (
-                    <li key={b.path} className="flex items-center justify-between px-3 py-2">
-                      <span className="text-sm text-gray-700 dark:text-gray-300">
-                        {formatData(b.createdAt)}
-                        {b.appVersion
-                          ? ` · ${t('unlock.recovery_riga_versione', { versione: b.appVersion })}`
-                          : ''}
-                      </span>
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        className="ml-4 shrink-0"
-                        onClick={() => {
-                          void eseguiRipristino(b.path)
-                        }}
-                        disabled={restoring}
+                <Button variant="primary" className="w-full" type="submit" data-testid="unlock-submit" disabled={isSubmitting}>
+                  {isSubmitting ? t('common.loading') : t('unlock.submit')}
+                </Button>
+
+                <div className="mt-4 flex flex-col items-center gap-2">
+                  {stato?.pinAttivo && (
+                    <button
+                      type="button"
+                      data-testid="usa-pin"
+                      onClick={() => cambiaModo('pin')}
+                      className={CLASSE_LINK}
+                    >
+                      {t('unlock.usa_pin')}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    data-testid="password-dimenticata"
+                    onClick={() => cambiaModo('recupero')}
+                    className={CLASSE_LINK}
+                  >
+                    {t('unlock.dimenticata')}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {!recovery && mode === 'recupero' && (
+              <div data-testid="unlock-recupero">
+                {stato?.recuperoAttivo ? (
+                  <form
+                    onSubmit={(e) => {
+                      void handleChiaveSubmit(e)
+                    }}
+                    noValidate
+                  >
+                    <p className="mb-4 text-sm text-gray-600 dark:text-gray-400">
+                      {t('unlock.chiave_descrizione')}
+                    </p>
+                    <div className="mb-6">
+                      <label
+                        htmlFor="chiave"
+                        className={labelClass}
                       >
-                        {restoring
-                          ? t('unlock.recovery_in_corso')
-                          : t('unlock.recovery_ripristina')}
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              )}
+                        {t('unlock.chiave_label')}
+                      </label>
+                      <input
+                        id="chiave"
+                        data-testid="chiave-input"
+                        type="text"
+                        autoComplete="off"
+                        spellCheck={false}
+                        value={chiave}
+                        onChange={(e) => setChiave(e.target.value)}
+                        disabled={isSubmitting}
+                        autoFocus
+                        placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"
+                        className={`${inputClass} font-mono`}
+                      />
+                    </div>
+                    {erroreBox}
+                    <Button variant="primary" className="w-full" type="submit" data-testid="unlock-chiave-submit" disabled={isSubmitting}>
+                      {isSubmitting ? t('common.loading') : t('unlock.chiave_submit')}
+                    </Button>
+                  </form>
+                ) : (
+                  <p
+                    data-testid="unlock-senza-chiave"
+                    className="mb-2 text-sm text-gray-600 dark:text-gray-400"
+                  >
+                    {t('unlock.senza_chiave')}
+                  </p>
+                )}
+                <div className="mt-4 text-center">
+                  <button
+                    type="button"
+                    data-testid="torna-accesso"
+                    onClick={() => cambiaModo(modoPredefinito)}
+                    className={CLASSE_LINK}
+                  >
+                    {t('unlock.torna_accesso')}
+                  </button>
+                </div>
+              </div>
+            )}
 
-              <Button
-                variant="secondary"
-                size="lg"
-                className="w-full"
-                onClick={() => {
-                  void handleSfoglia()
-                }}
-                disabled={restoring}
-              >
-                {t('unlock.recovery_sfoglia')}
-              </Button>
-            </div>
-          )}
+            {recovery && (
+              <div data-testid="recovery-panel">
+                <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-2">
+                  {t('unlock.recovery_titolo')}
+                </h2>
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                  {t('unlock.recovery_spiegazione')}
+                </p>
+                <p className="text-sm text-amber-700 dark:text-amber-400 mb-4">
+                  {t('unlock.recovery_limite')}
+                </p>
+
+                {recoveryError && (
+                  <div role="alert" className={`mb-4 ${alertErrorClass}`}>
+                    {recoveryError}
+                  </div>
+                )}
+
+                {mode !== 'password' && (
+                  <div className="mb-4">
+                    <label
+                      htmlFor="recovery-password"
+                      className={labelClass}
+                    >
+                      {t('unlock.recovery_password_label')}
+                    </label>
+                    <input
+                      id="recovery-password"
+                      data-testid="recovery-password-input"
+                      type="password"
+                      autoComplete="current-password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      disabled={restoring}
+                      className={inputClass}
+                    />
+                    <p className={aiutoClass}>
+                      {t('unlock.recovery_password_hint')}
+                    </p>
+                  </div>
+                )}
+
+                <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  {t('unlock.recovery_lista_titolo')}
+                </p>
+
+                {backups.length === 0 ? (
+                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                    {t('unlock.recovery_vuota')}
+                  </p>
+                ) : (
+                  <ul className="mb-4 divide-y divide-gray-100 dark:divide-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg">
+                    {backups.map((b) => (
+                      <li key={b.path} className="flex items-center justify-between px-4 py-2">
+                        <span className="text-sm text-gray-700 dark:text-gray-300">
+                          {formatData(b.createdAt)}
+                          {b.appVersion
+                            ? ` · ${t('unlock.recovery_riga_versione', { versione: b.appVersion })}`
+                            : ''}
+                        </span>
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          className="ml-4 shrink-0"
+                          onClick={() => {
+                            void eseguiRipristino(b.path)
+                          }}
+                          disabled={restoring}
+                        >
+                          {restoring
+                            ? t('unlock.recovery_in_corso')
+                            : t('unlock.recovery_ripristina')}
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                <Button
+                  variant="secondary"
+                  className="w-full"
+                  onClick={() => {
+                    void handleSfoglia()
+                  }}
+                  disabled={restoring}
+                >
+                  {t('unlock.recovery_sfoglia')}
+                </Button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

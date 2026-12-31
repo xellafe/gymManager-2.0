@@ -2,6 +2,7 @@ import React, { useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Button from '../ui/Button'
 import Modal from '../ui/Modal'
+import { alertErrorClass, piedeFinestraClass } from '../ui/form-classes'
 
 type Scelta = 'remoto' | 'locale' | 'copia'
 
@@ -80,10 +81,7 @@ export default function SyncConflictDialog(): React.JSX.Element | null {
         </p>
 
         {errorMsg !== null && (
-          <div
-            role="alert"
-            className="rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-3 py-2 text-sm text-red-700 dark:text-red-400"
-          >
+          <div role="alert" className={alertErrorClass}>
             {errorMsg}
           </div>
         )}
@@ -91,8 +89,7 @@ export default function SyncConflictDialog(): React.JSX.Element | null {
         <div className="flex flex-col gap-2">
           <Button
             variant="secondary"
-            size="lg"
-            className="w-full justify-start"
+                        className="w-full justify-start"
             onClick={() => { void handleResolve('remoto') }}
             disabled={isResolving}
           >
@@ -100,8 +97,7 @@ export default function SyncConflictDialog(): React.JSX.Element | null {
           </Button>
           <Button
             variant="secondary"
-            size="lg"
-            className="w-full justify-start"
+                        className="w-full justify-start"
             onClick={() => { void handleResolve('locale') }}
             disabled={isResolving}
           >
@@ -109,8 +105,7 @@ export default function SyncConflictDialog(): React.JSX.Element | null {
           </Button>
           <Button
             variant="secondary"
-            size="lg"
-            className="w-full justify-start"
+                        className="w-full justify-start"
             onClick={() => { void handleResolve('copia') }}
             disabled={isResolving}
           >
@@ -125,7 +120,7 @@ export default function SyncConflictDialog(): React.JSX.Element | null {
         )}
 
         {canClose && (
-          <div className="flex justify-end">
+          <div className={piedeFinestraClass}>
             <Button variant="secondary" onClick={handleClose}>
               {t('common.close')}
             </Button>

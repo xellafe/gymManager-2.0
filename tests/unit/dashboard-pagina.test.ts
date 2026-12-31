@@ -284,7 +284,7 @@ describe('Dashboard', () => {
     it('con «Da gestire» spento i pagamenti senza ricevuta si aprono dalla scheda Incassi', async () => {
       await monta({ widgets: ['incassi'], senzaRicevuta: 3 })
       expect(q('riepilogo-incassi')!.textContent).toContain('3 pagamenti senza ricevuta')
-      await clic(document.querySelector<HTMLElement>('[aria-label="Vedi i pagamenti senza ricevuta"]'))
+      await clic(document.querySelector<HTMLElement>('[aria-label="Vedi quali pagamenti sono senza ricevuta"]'))
       expect(finestra()!.textContent).toContain('Pagamenti senza ricevuta')
     })
 

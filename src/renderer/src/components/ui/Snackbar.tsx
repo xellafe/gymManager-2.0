@@ -18,7 +18,7 @@ interface SnackbarProps {
 
 const VARIANT_CLASSES: Record<SnackbarVariant, string> = {
   info: 'bg-primary-600 text-white',
-  success: 'bg-green-600 text-white',
+  success: 'bg-green-700 text-white',
   neutral: 'bg-gray-900 text-white dark:bg-gray-700',
   error:
     'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300 border border-gray-200 dark:border-gray-700',

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { CertificatoRow } from '../../../../types/shared'
 import { useModalDirty } from '../ui/Modal'
 import Button from '../ui/Button'
-import { inputClass, labelClass, alertErrorClass, selectClass } from '../ui/form-classes'
+import { inputClass, labelClass, alertErrorClass, selectClass, erroreCampoClass, piedeFinestraClass } from '../ui/form-classes'
 import Tendina from '../ui/Tendina'
 
 interface CertificatoFormProps {
@@ -67,7 +67,7 @@ export default function CertificatoForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-6">
+    <form onSubmit={handleSubmit} noValidate className="space-y-4">
       {/* Errore generico */}
       {submitState === 'error' && (
         <div className={alertErrorClass} role="alert">
@@ -76,10 +76,10 @@ export default function CertificatoForm({
       )}
 
       {/* Tipo certificato */}
-      <div className="flex flex-col gap-1">
+      <div>
         <label htmlFor={tipoId} className={labelClass}>
           {t('clienti.certificato.tipo_label')}
-          <span aria-hidden="true" className="text-red-500 ml-1">*</span>
+          <span aria-hidden="true" className="text-red-700 dark:text-red-400 ml-1">*</span>
         </label>
         <Tendina
           id={tipoId}
@@ -97,17 +97,17 @@ export default function CertificatoForm({
           ]}
         />
         {tipoError && (
-          <p id={`${tipoId}-error`} className="text-xs text-red-600 dark:text-red-400" role="alert">
+          <p id={`${tipoId}-error`} className={erroreCampoClass} role="alert">
             {tipoError}
           </p>
         )}
       </div>
 
       {/* Data di scadenza */}
-      <div className="flex flex-col gap-1">
+      <div>
         <label htmlFor={dataId} className={labelClass}>
           {t('clienti.certificato.scadenza_label')}
-          <span aria-hidden="true" className="text-red-500 ml-1">*</span>
+          <span aria-hidden="true" className="text-red-700 dark:text-red-400 ml-1">*</span>
         </label>
         <input
           id={dataId}
@@ -121,7 +121,7 @@ export default function CertificatoForm({
           className={inputClass}
         />
         {dataError && (
-          <p id={`${dataId}-error`} className="text-xs text-red-600 dark:text-red-400" role="alert">
+          <p id={`${dataId}-error`} className={erroreCampoClass} role="alert">
             {dataError}
           </p>
         )}
@@ -129,22 +129,22 @@ export default function CertificatoForm({
 
       {/* Legenda stati */}
       <div className="rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 px-4 py-3 space-y-2">
-        <p className="text-xs text-gray-500 dark:text-gray-400">
+        <p className="text-sm text-gray-600 dark:text-gray-400">
           <span className="inline-block w-2 h-2 rounded-sm bg-green-500 mr-2" />
           {t('clienti.certificato.descrizione_valido')}
         </p>
-        <p className="text-xs text-gray-500 dark:text-gray-400">
+        <p className="text-sm text-gray-600 dark:text-gray-400">
           <span className="inline-block w-2 h-2 rounded-sm bg-yellow-500 mr-2" />
           {t('clienti.certificato.descrizione_in_scadenza')}
         </p>
-        <p className="text-xs text-gray-500 dark:text-gray-400">
+        <p className="text-sm text-gray-600 dark:text-gray-400">
           <span className="inline-block w-2 h-2 rounded-sm bg-red-500 mr-2" />
           {t('clienti.certificato.descrizione_scaduto')}
         </p>
       </div>
 
       {/* Pulsanti */}
-      <div className="flex justify-end gap-2">
+      <div className={piedeFinestraClass}>
         <Button
           variant="secondary"
           onClick={onCancel}

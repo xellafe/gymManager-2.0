@@ -6,7 +6,7 @@ import type {
   UpdateTipoAbbonamentoInput,
 } from '../../../../types/shared'
 import Button from '../ui/Button'
-import { inputClass, labelClass, alertErrorClass } from '../ui/form-classes'
+import { inputClass, labelClass, alertErrorClass, erroreCampoClass, piedeFinestraClass } from '../ui/form-classes'
 
 interface TipoAbbonamentoFormProps {
   /** Se fornito, siamo in modalità modifica */
@@ -117,7 +117,7 @@ export default function TipoAbbonamentoForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-6">
+    <form onSubmit={handleSubmit} noValidate className="space-y-4">
       {submitState === 'error' && (
         <div role="alert" className={alertErrorClass}>
           {t('catalogo.form.errore_salvataggio')}
@@ -141,7 +141,7 @@ export default function TipoAbbonamentoForm({
           autoFocus
         />
         {nomeError && (
-          <p id={nomeErrId} role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">
+          <p id={nomeErrId} role="alert" className={erroreCampoClass}>
             {nomeError}
           </p>
         )}
@@ -181,7 +181,7 @@ export default function TipoAbbonamentoForm({
             className={inputClass}
           />
           {durataError && (
-            <p id={durataErrId} role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">
+            <p id={durataErrId} role="alert" className={erroreCampoClass}>
               {durataError}
             </p>
           )}
@@ -203,7 +203,7 @@ export default function TipoAbbonamentoForm({
             className={inputClass}
           />
           {prezzoError && (
-            <p id={prezzoErrId} role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">
+            <p id={prezzoErrId} role="alert" className={erroreCampoClass}>
               {prezzoError}
             </p>
           )}
@@ -238,7 +238,7 @@ export default function TipoAbbonamentoForm({
               aria-label={c}
               aria-pressed={colore === c}
               className={[
-                'w-7 h-7 rounded-full border-2 transition-transform',
+                'w-8 h-8 rounded border-2 transition-transform',
                 colore === c
                   ? 'border-gray-900 dark:border-white scale-110'
                   : 'border-transparent hover:scale-105',
@@ -255,21 +255,21 @@ export default function TipoAbbonamentoForm({
             onChange={(e) => setColore(e.target.value)}
             disabled={isSubmitting}
             aria-label={t('catalogo.form.colore')}
-            className="w-7 h-7 rounded-full cursor-pointer border border-gray-300 dark:border-gray-600 p-0 disabled:cursor-not-allowed"
+            className="w-8 h-8 rounded cursor-pointer border border-gray-300 dark:border-gray-600 p-0 disabled:cursor-not-allowed"
           />
         </div>
         <div className="mt-2 flex items-center gap-2">
           <span
-            className="inline-block w-4 h-4 rounded-full"
+            className="inline-block w-4 h-4 rounded-sm"
             style={{ backgroundColor: colore }}
             aria-hidden="true"
           />
-          <span className="text-xs text-gray-500 dark:text-gray-400 font-mono">{colore}</span>
+          <span className="text-sm text-gray-600 dark:text-gray-400 font-mono">{colore}</span>
         </div>
       </div>
 
       {/* Azioni */}
-      <div className="flex justify-end gap-4 pt-2">
+      <div className={piedeFinestraClass}>
         <Button type="button" onClick={onCancel} disabled={isSubmitting}>
           {t('catalogo.form.annulla')}
         </Button>

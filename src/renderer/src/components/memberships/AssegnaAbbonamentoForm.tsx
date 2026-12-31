@@ -4,7 +4,7 @@ import type { AbbonamentoClienteRow, IscrizioneClienteRow, TipoAbbonamentoRow } 
 import { useModalDirty } from '../ui/Modal'
 import { formatData } from '../../utils/formato'
 import Button from '../ui/Button'
-import { inputClass, labelClass, checkboxClass, alertErrorClass, selectClass } from '../ui/form-classes'
+import { inputClass, labelClass, checkboxClass, alertErrorClass, alertWarningClass, selectClass, erroreCampoClass, piedeFinestraClass } from '../ui/form-classes'
 import Tendina from '../ui/Tendina'
 import { aggiungiMesiIso, oggiIso } from '../../utils/date'
 
@@ -118,11 +118,11 @@ export default function AssegnaAbbonamentoForm({
       <div className="space-y-4">
         <div
           role="alert"
-          className="px-4 py-3 rounded-lg bg-red-50 dark:bg-red-900/20 text-sm text-red-700 dark:text-red-300 border border-red-200 dark:border-red-700"
+          className={alertErrorClass}
         >
           {t('abbonamenti.no_iscrizione_attiva')}
         </div>
-        <div className="flex justify-end">
+        <div className={piedeFinestraClass}>
           <Button
             variant="secondary"
             onClick={onCancel}
@@ -135,12 +135,12 @@ export default function AssegnaAbbonamentoForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-6">
+    <form onSubmit={handleSubmit} noValidate className="space-y-4">
       {/* INVARIANTE 3: banner avviso non bloccante */}
       {superaIscrizione && (
         <div
           role="status"
-          className="px-4 py-3 rounded-lg bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-700 text-sm text-orange-800 dark:text-orange-300"
+          className={alertWarningClass}
         >
           {t('abbonamenti.oltre_scadenza_iscrizione', {
             dataAbb: formatData(dataScadenza),
@@ -185,7 +185,7 @@ export default function AssegnaAbbonamentoForm({
           ]}
         />
         {tipoError && (
-          <p id={tipoErrId} role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">
+          <p id={tipoErrId} role="alert" className={erroreCampoClass}>
             {tipoError}
           </p>
         )}
@@ -209,7 +209,7 @@ export default function AssegnaAbbonamentoForm({
             className={inputClass}
           />
           {dataIniziError && (
-            <p id={dataInizioErrId} role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">
+            <p id={dataInizioErrId} role="alert" className={erroreCampoClass}>
               {dataIniziError}
             </p>
           )}
@@ -230,7 +230,7 @@ export default function AssegnaAbbonamentoForm({
             className={inputClass}
           />
           {dataScadenzaError && (
-            <p id={dataScadenzaErrId} role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">
+            <p id={dataScadenzaErrId} role="alert" className={erroreCampoClass}>
               {dataScadenzaError}
             </p>
           )}
@@ -255,7 +255,7 @@ export default function AssegnaAbbonamentoForm({
           className={inputClass}
         />
         {prezzoError && (
-          <p id={prezzoErrId} role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">
+          <p id={prezzoErrId} role="alert" className={erroreCampoClass}>
             {prezzoError}
           </p>
         )}
@@ -315,7 +315,7 @@ export default function AssegnaAbbonamentoForm({
       </div>
 
       {/* Azioni */}
-      <div className="flex justify-end gap-4 pt-2">
+      <div className={piedeFinestraClass}>
         <Button
           variant="secondary"
           onClick={onCancel}

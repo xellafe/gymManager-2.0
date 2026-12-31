@@ -2,7 +2,7 @@ import React, { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import Modal from './Modal'
 import Button from './Button'
-import { alertErrorClass } from './form-classes'
+import { alertErrorClass, piedeFinestraClass } from './form-classes'
 
 interface ConfirmDialogProps {
   isOpen: boolean
@@ -48,7 +48,7 @@ export default function ConfirmDialog({
           </div>
         )}
 
-        <div className="flex justify-end gap-2">
+        <div className={piedeFinestraClass}>
           <Button onClick={onClose} disabled={isLoading}>
             {cancelLabel ?? t('common.cancel')}
           </Button>

@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Button from '../ui/Button'
 import Modal from '../ui/Modal'
+import { alertErrorClass, alertSuccessClass, piedeFinestraClass, inputClass, labelClass } from '../ui/form-classes'
 import {
   CredenzialeRipristinoCampi,
   costruisciCredenziali,
@@ -100,7 +101,7 @@ export default function RestoreDialog({ isOpen, onClose }: RestoreDialogProps): 
         <div
           role="status"
           aria-live="polite"
-          className="rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 px-4 py-3 text-sm text-green-700 dark:text-green-400"
+          className={alertSuccessClass}
         >
           {t('backup.ripristina_completato')}
         </div>
@@ -109,10 +110,7 @@ export default function RestoreDialog({ isOpen, onClose }: RestoreDialogProps): 
           <div className="space-y-6">
 
             {/* Avviso distruttivo */}
-            <div
-              role="alert"
-              className="rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-400"
-            >
+            <div role="alert" className={alertErrorClass}>
               {t('backup.ripristina_avviso')}
             </div>
 
@@ -120,7 +118,7 @@ export default function RestoreDialog({ isOpen, onClose }: RestoreDialogProps): 
             <div>
               <label
                 htmlFor="restore-path"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                className={labelClass}
               >
                 {t('backup.ripristina_percorso')}
               </label>
@@ -131,7 +129,7 @@ export default function RestoreDialog({ isOpen, onClose }: RestoreDialogProps): 
                   value={backupPath}
                   readOnly
                   placeholder={t('backup.ripristina_percorso_placeholder')}
-                  className="block w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className={`${inputClass} !bg-gray-50 dark:!bg-gray-800`}
                 />
                 <Button
                   variant="secondary"
@@ -158,16 +156,13 @@ export default function RestoreDialog({ isOpen, onClose }: RestoreDialogProps): 
 
             {/* Errore */}
             {error !== null && (
-              <div
-                role="alert"
-                className="rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-400"
-              >
+              <div role="alert" className={alertErrorClass}>
                 {error}
               </div>
             )}
 
             {/* Azioni */}
-            <div className="flex justify-end gap-4 pt-1">
+            <div className={piedeFinestraClass}>
               <Button variant="secondary" onClick={handleClose} disabled={isLoading}>
                 {t('common.cancel')}
               </Button>

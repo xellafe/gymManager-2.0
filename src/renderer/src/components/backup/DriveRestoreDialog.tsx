@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Button from '../ui/Button'
 import Modal from '../ui/Modal'
+import { alertErrorClass, alertSuccessClass, piedeFinestraClass, labelClass, radioClass } from '../ui/form-classes'
 import {
   CredenzialeRipristinoCampi,
   costruisciCredenziali,
@@ -92,7 +93,7 @@ export default function DriveRestoreDialog({
         <div
           role="status"
           aria-live="polite"
-          className="rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 px-4 py-3 text-sm text-green-700 dark:text-green-400"
+          className={alertSuccessClass}
         >
           {t('backup.drive_ripristina_completato')}
         </div>
@@ -101,16 +102,13 @@ export default function DriveRestoreDialog({
           <div className="space-y-6">
 
             {/* Avviso distruttivo */}
-            <div
-              role="alert"
-              className="rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-400"
-            >
+            <div role="alert" className={alertErrorClass}>
               {t('backup.ripristina_avviso')}
             </div>
 
             {/* Lista backup Drive */}
             <div>
-              <p className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <p className={labelClass}>
                 {t('backup.drive_ripristina_scegli')}
               </p>
               {loadingList ? (
@@ -129,16 +127,16 @@ export default function DriveRestoreDialog({
                 <ul className="max-h-48 overflow-y-auto rounded-lg border border-gray-200 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-800">
                   {items.map((it) => (
                     <li key={it.id}>
-                      <label className="flex items-center gap-4 px-3 py-2 text-sm cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800">
+                      <label className="flex items-center gap-4 px-4 py-2 text-sm cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800">
                         <input
                           type="radio"
                           name="drive-backup"
                           checked={selectedId === it.id}
                           onChange={() => setSelectedId(it.id)}
-                          className="w-4 h-4 text-primary-600 focus:ring-primary-500"
+                          className={radioClass}
                         />
                         <span className="text-gray-900 dark:text-gray-100">{it.nome}</span>
-                        <span className="ml-auto text-xs text-gray-400 dark:text-gray-500">
+                        <span className="ml-auto text-gray-600 dark:text-gray-400">
                           {it.createdAt}
                         </span>
                       </label>
@@ -162,16 +160,13 @@ export default function DriveRestoreDialog({
 
             {/* Errore */}
             {error !== null && (
-              <div
-                role="alert"
-                className="rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-400"
-              >
+              <div role="alert" className={alertErrorClass}>
                 {error}
               </div>
             )}
 
             {/* Azioni */}
-            <div className="flex justify-end gap-4 pt-1">
+            <div className={piedeFinestraClass}>
               <Button variant="secondary" onClick={handleClose} disabled={isLoading}>
                 {t('common.cancel')}
               </Button>

@@ -392,6 +392,22 @@ describe('Dettaglio cliente', () => {
     expect(voci()).not.toContain('Emetti ricevuta')
   })
 
+  it('dopo l’emissione Esc e X chiudono senza chiedere di scartare', async () => {
+    for (const chiudi of ['Esc', 'X']) {
+      await monta({ libere: LIBERE })
+      await clic(q('btn-nuova-ricevuta'))
+      // Una voce tolta a mano: prima dell'emissione ci sono modifiche da scartare
+      await clic(q('check-voce-iscrizione'))
+      await clic(q('btn-emetti-ricevuta'))
+      if (chiudi === 'X') await clic(finestra()!.querySelector('button[aria-label="Chiudi"]'))
+      else await act(async () => void document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })))
+      expect(document.querySelector('[role="alertdialog"]'), chiudi).toBeNull()
+      expect(finestra(), chiudi).toBeNull()
+      act(() => root.unmount())
+      root = createRoot(container)
+    }
+  })
+
   it('«Vedi tutte» apre le ricevute di questo cliente', async () => {
     await monta()
     await clic(pulsante('Vedi tutte le ricevute', q('tab-ricevute')!))

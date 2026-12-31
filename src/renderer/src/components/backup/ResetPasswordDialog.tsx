@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Button from '../ui/Button'
 import Modal from '../ui/Modal'
+import { alertErrorClass, alertSuccessClass, piedeFinestraClass, inputClass, labelClass, aiutoClass, alertWarningClass } from '../ui/form-classes'
 
 interface ResetPasswordDialogProps {
   isOpen: boolean
@@ -87,7 +88,7 @@ export default function ResetPasswordDialog({
         <div
           role="status"
           aria-live="polite"
-          className="rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 px-4 py-3 text-sm text-green-700 dark:text-green-400"
+          className={alertSuccessClass}
         >
           {t('backup.reset_completato')}
         </div>
@@ -117,7 +118,7 @@ export default function ResetPasswordDialog({
               type="checkbox"
               checked={checkboxConfirmed}
               onChange={(e) => setCheckboxConfirmed(e.target.checked)}
-              className="mt-1 w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-red-600 focus:ring-red-500 focus:ring-2 cursor-pointer shrink-0"
+              className="mt-1 w-4 h-4 rounded border-[#858C99] dark:border-gray-500 dark:bg-surface-raised text-red-600 focus:ring-red-500 focus:ring-2 cursor-pointer shrink-0"
             />
             <span className="text-sm text-gray-700 dark:text-gray-300 select-none">
               {t('backup.reset_step1_checkbox')}
@@ -125,7 +126,7 @@ export default function ResetPasswordDialog({
           </label>
 
           {/* Azioni */}
-          <div className="flex justify-end gap-4 pt-1">
+          <div className={piedeFinestraClass}>
             <Button variant="secondary" onClick={handleClose}>
               {t('common.cancel')}
             </Button>
@@ -139,7 +140,7 @@ export default function ResetPasswordDialog({
         <form onSubmit={(e) => { void handleSubmit(e) }} noValidate>
           <div className="space-y-6">
             {/* Avviso warning */}
-            <div className="rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 px-4 py-3 text-sm text-amber-700 dark:text-amber-400">
+            <div className={alertWarningClass}>
               {t('backup.reset_step2_avviso')}
             </div>
 
@@ -147,7 +148,7 @@ export default function ResetPasswordDialog({
             <div>
               <label
                 htmlFor="reset-new-password"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                className={labelClass}
               >
                 {t('backup.reset_step2_nuova')}
               </label>
@@ -159,9 +160,9 @@ export default function ResetPasswordDialog({
                 disabled={isLoading}
                 autoComplete="new-password"
                 minLength={8}
-                className="block w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:opacity-60 disabled:cursor-not-allowed"
+                className={inputClass}
               />
-              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+              <p className={aiutoClass}>
                 {t('backup.cambia_password_hint')}
               </p>
             </div>
@@ -170,7 +171,7 @@ export default function ResetPasswordDialog({
             <div>
               <label
                 htmlFor="reset-confirm-password"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                className={labelClass}
               >
                 {t('backup.reset_step2_conferma')}
               </label>
@@ -181,22 +182,19 @@ export default function ResetPasswordDialog({
                 onChange={(e) => { setConfirmPassword(e.target.value); setError(null) }}
                 disabled={isLoading}
                 autoComplete="new-password"
-                className="block w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:opacity-60 disabled:cursor-not-allowed"
+                className={inputClass}
               />
             </div>
 
             {/* Errore */}
             {error !== null && (
-              <div
-                role="alert"
-                className="rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-400"
-              >
+              <div role="alert" className={alertErrorClass}>
                 {error}
               </div>
             )}
 
             {/* Azioni */}
-            <div className="flex justify-end gap-4 pt-1">
+            <div className={piedeFinestraClass}>
               <Button variant="secondary" onClick={handleClose} disabled={isLoading}>
                 {t('common.cancel')}
               </Button>

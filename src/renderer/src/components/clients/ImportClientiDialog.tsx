@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { ImportPreview } from '../../../../types/shared'
 import Modal from '../ui/Modal'
 import Button from '../ui/Button'
-import { theadClass, thClass, tdClass, alertErrorClass } from '../ui/form-classes'
+import { theadClass, thClass, tdClass, alertErrorClass, piedeFinestraClass } from '../ui/form-classes'
 
 interface ImportClientiDialogProps {
   isOpen: boolean
@@ -132,9 +132,9 @@ export default function ImportClientiDialog({
           <div className="space-y-4">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <Contatore label={t('clienti.import.totali')} valore={preview.totali} />
-              <Contatore label={t('clienti.import.nuovi')} valore={preview.nuovi} accent="text-green-600 dark:text-green-400" />
+              <Contatore label={t('clienti.import.nuovi')} valore={preview.nuovi} accent="text-green-700 dark:text-green-400" />
               <Contatore label={t('clienti.import.duplicati')} valore={preview.duplicati} />
-              <Contatore label={t('clienti.import.errori')} valore={preview.errori} accent="text-red-600 dark:text-red-400" />
+              <Contatore label={t('clienti.import.errori')} valore={preview.errori} accent="text-red-700 dark:text-red-400" />
             </div>
 
             {scarti.length > 0 && (
@@ -142,7 +142,7 @@ export default function ImportClientiDialog({
                 <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-2">
                   {t('clienti.import.dettaglio_scarti')}
                 </h3>
-                <div className="max-h-60 overflow-y-auto rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 overflow-hidden">
+                <div className="max-h-60 overflow-y-auto rounded-lg border border-gray-200 dark:border-gray-700">
                   <table className="w-full border-separate border-spacing-0 [&_th]:border-t-0">
                     <thead className={`${theadClass} sticky top-0`}>
                       <tr>
@@ -167,7 +167,7 @@ export default function ImportClientiDialog({
               </div>
             )}
 
-            <div className="flex justify-end gap-4 pt-2">
+            <div className={piedeFinestraClass}>
               <Button
                 variant="secondary"
                 onClick={handleClose}
@@ -199,7 +199,7 @@ export default function ImportClientiDialog({
               <li>{t('clienti.import.esito_saltati', { count: report.saltati })}</li>
               <li>{t('clienti.import.esito_errori', { count: report.errori })}</li>
             </ul>
-            <div className="flex justify-end pt-2">
+            <div className={piedeFinestraClass}>
               <Button
                 variant="primary"
                 onClick={handleClose}
@@ -224,9 +224,9 @@ function Contatore({
   accent?: string
 }): React.JSX.Element {
   return (
-    <div className="rounded-lg border border-gray-200 dark:border-gray-700 p-3">
+    <div className="rounded-lg border border-gray-200 dark:border-gray-700 p-4">
       <div className={`text-2xl font-semibold ${accent ?? 'text-gray-900 dark:text-gray-100'}`}>{valore}</div>
-      <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">{label}</div>
+      <div className="text-sm text-gray-600 dark:text-gray-400 mt-1">{label}</div>
     </div>
   )
 }

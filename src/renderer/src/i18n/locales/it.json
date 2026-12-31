@@ -394,7 +394,6 @@
       "invalidata": "Invalidata",
       "assente": "Nessuna"
     },
-    "scadenza_breve": "Scade {{data}}",
     "pagamento": {
       "pagato": "Pagato",
       "da_incassare": "Da incassare"
@@ -707,7 +706,7 @@
       "vedi_ricevute_aria": "Vedi le ricevute",
       "senza_ricevuta_one": "{{count}} pagamento senza ricevuta",
       "senza_ricevuta_other": "{{count}} pagamenti senza ricevuta",
-      "vedi_senza_ricevuta_aria": "Vedi i pagamenti senza ricevuta"
+      "vedi_senza_ricevuta_aria": "Vedi quali pagamenti sono senza ricevuta"
     },
     "abbonamenti": {
       "titolo": "Abbonamenti attivi per tipo",

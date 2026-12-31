@@ -4,7 +4,7 @@ import type { IscrizioneClienteRow, TipoIscrizioneRow } from '../../../../types/
 import { useModalDirty } from '../ui/Modal'
 import { formatData } from '../../utils/formato'
 import Button from '../ui/Button'
-import { inputClass, labelClass, checkboxClass, alertErrorClass, selectClass } from '../ui/form-classes'
+import { inputClass, labelClass, checkboxClass, alertErrorClass, alertWarningClass, selectClass, erroreCampoClass, piedeFinestraClass } from '../ui/form-classes'
 import Tendina from '../ui/Tendina'
 import { aggiungiMesiIso, oggiIso } from '../../utils/date'
 
@@ -108,12 +108,12 @@ export default function AssegnaIscrizioneForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-6">
+    <form onSubmit={handleSubmit} noValidate className="space-y-4">
       {/* Banner rinnovo */}
       {iscrizioneAttiva && (
         <div
           role="status"
-          className="px-4 py-3 rounded-lg bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 text-sm text-yellow-800 dark:text-yellow-300"
+          className={alertWarningClass}
         >
           {t('iscrizioni.form.nota_rinnovo')}
         </div>
@@ -148,7 +148,7 @@ export default function AssegnaIscrizioneForm({
           ]}
         />
         {tipoError && (
-          <p id={tipoErrId} role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">
+          <p id={tipoErrId} role="alert" className={erroreCampoClass}>
             {tipoError}
           </p>
         )}
@@ -172,7 +172,7 @@ export default function AssegnaIscrizioneForm({
             className={inputClass}
           />
           {dataIniziError && (
-            <p id={dataInizioErrId} role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">
+            <p id={dataInizioErrId} role="alert" className={erroreCampoClass}>
               {dataIniziError}
             </p>
           )}
@@ -193,7 +193,7 @@ export default function AssegnaIscrizioneForm({
             className={inputClass}
           />
           {dataScadenzaError && (
-            <p id={dataScadenzaErrId} role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">
+            <p id={dataScadenzaErrId} role="alert" className={erroreCampoClass}>
               {dataScadenzaError}
             </p>
           )}
@@ -218,7 +218,7 @@ export default function AssegnaIscrizioneForm({
           className={inputClass}
         />
         {prezzoError && (
-          <p id={prezzoErrId} role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">
+          <p id={prezzoErrId} role="alert" className={erroreCampoClass}>
             {prezzoError}
           </p>
         )}
@@ -279,13 +279,13 @@ export default function AssegnaIscrizioneForm({
 
       {/* Mostra scadenza corrente se rinnovo */}
       {iscrizioneAttiva && dataScadenza && (
-        <p className="text-xs text-gray-500 dark:text-gray-400">
+        <p className="text-sm text-gray-600 dark:text-gray-400">
           {t('iscrizioni.periodo')}: {formatData(dataInizio)} → {formatData(dataScadenza)}
         </p>
       )}
 
       {/* Azioni */}
-      <div className="flex justify-end gap-4 pt-2">
+      <div className={piedeFinestraClass}>
         <Button
           variant="secondary"
           onClick={onCancel}

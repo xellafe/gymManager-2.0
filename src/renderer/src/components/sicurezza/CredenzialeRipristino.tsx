@@ -1,6 +1,6 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { inputClass } from '../ui/form-classes'
+import { inputClass, labelClass, radioClass, aiutoClass } from '../ui/form-classes'
 import type { CredenzialiRipristino } from '../../../../types/shared'
 
 export type ModoCredenziale = 'password' | 'chiave'
@@ -44,7 +44,7 @@ export function CredenzialeRipristinoCampi({
               checked={modo === m}
               onChange={() => onModo(m)}
               disabled={disabled}
-              className="w-4 h-4 text-primary-600 focus:ring-primary-500"
+              className={radioClass}
             />
             {m === 'password' ? t('backup.ripristina_con_password') : t('backup.ripristina_con_chiave')}
           </label>
@@ -54,7 +54,7 @@ export function CredenzialeRipristinoCampi({
         <div>
           <label
             htmlFor={`${idPrefix}-password`}
-            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            className={labelClass}
           >
             {t('backup.ripristina_password')}
           </label>
@@ -72,7 +72,7 @@ export function CredenzialeRipristinoCampi({
         <div>
           <label
             htmlFor={`${idPrefix}-chiave`}
-            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            className={labelClass}
           >
             {t('backup.ripristina_chiave')}
           </label>
@@ -87,7 +87,7 @@ export function CredenzialeRipristinoCampi({
             placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"
             className={`${inputClass} font-mono`}
           />
-          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+          <p className={aiutoClass}>
             {t('backup.ripristina_chiave_hint')}
           </p>
         </div>

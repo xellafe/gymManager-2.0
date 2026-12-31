@@ -59,7 +59,7 @@ export default function ScadenzeWidget({
   const prossimeVisibili = espanso ? prossime : prossime.slice(0, RIGHE_VISIBILI - passateVisibili.length)
 
   const filtri = (
-    <div className="-my-4 flex gap-6 " role="group" aria-label={t('dashboard.scadenze.filtro_aria')}>
+    <div className="-my-4 flex gap-6" role="group" aria-label={t('dashboard.scadenze.filtro_aria')}>
       {FILTRI.map((f) => {
         const attivo = filtro === f
         return (

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import Modal from '../ui/Modal'
 import ChiaveRecuperoModal from './ChiaveRecuperoModal'
 import Button from '../ui/Button'
-import { inputClass, alertErrorClass } from '../ui/form-classes'
+import { inputClass, alertErrorClass, labelClass, piedeFinestraClass } from '../ui/form-classes'
 
 export type VarianteGeneraChiave = 'invito' | 'genera' | 'rigenera'
 
@@ -106,7 +106,7 @@ export default function GeneraChiaveDialog({
         <div>
           <label
             htmlFor={`${prefisso}-password`}
-            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            className={labelClass}
           >
             {t('sicurezza.password_label')}
           </label>
@@ -129,7 +129,7 @@ export default function GeneraChiaveDialog({
             {error}
           </div>
         )}
-        <div className="flex justify-end gap-4">
+        <div className={piedeFinestraClass}>
           <Button
             data-testid={variante === 'invito' ? 'invito-chiave-dopo' : undefined}
             onClick={handleClose}

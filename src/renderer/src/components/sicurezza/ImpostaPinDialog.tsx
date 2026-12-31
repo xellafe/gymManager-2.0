@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import Modal from '../ui/Modal'
 import PinInput from './PinInput'
 import Button from '../ui/Button'
-import { inputClass, alertErrorClass } from '../ui/form-classes'
+import { inputClass, alertErrorClass, labelClass, piedeFinestraClass, aiutoClass } from '../ui/form-classes'
 import { PIN_REGEX } from './pin'
 
 interface ImpostaPinDialogProps {
@@ -107,7 +107,7 @@ export default function ImpostaPinDialog({
         <div>
           <label
             htmlFor="imposta-pin-password"
-            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            className={labelClass}
           >
             {t('sicurezza.password_label')}
           </label>
@@ -128,7 +128,7 @@ export default function ImpostaPinDialog({
           <label
             id="imposta-pin-label"
             htmlFor="imposta-pin-1"
-            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            className={labelClass}
           >
             {t('sicurezza.pin_label')}
           </label>
@@ -143,13 +143,13 @@ export default function ImpostaPinDialog({
             visibile={pinVisibile}
             disabled={isLoading}
           />
-          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{t('sicurezza.pin_hint')}</p>
+          <p className={aiutoClass}>{t('sicurezza.pin_hint')}</p>
         </div>
         <div>
           <label
             id="imposta-pin-conferma-label"
             htmlFor="imposta-pin-conferma-1"
-            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+            className={labelClass}
           >
             {t('sicurezza.pin_conferma_label')}
           </label>
@@ -170,7 +170,7 @@ export default function ImpostaPinDialog({
             {error}
           </div>
         )}
-        <div className="flex justify-end gap-4">
+        <div className={piedeFinestraClass}>
           <Button
             onClick={handleClose}
             disabled={isLoading}

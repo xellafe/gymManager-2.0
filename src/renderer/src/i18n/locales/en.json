@@ -394,7 +394,6 @@
       "invalidata": "Invalidated",
       "assente": "None"
     },
-    "scadenza_breve": "Expires {{data}}",
     "pagamento": {
       "pagato": "Paid",
       "da_incassare": "Pending"
@@ -694,7 +693,7 @@
       "clienti_attivi": "Active clients",
       "nuovi_iscritti": "New members",
       "vedi_elenco": "View list",
-      "vedi_elenco_aria": "View client list",
+      "vedi_elenco_aria": "View list of clients",
       "incassi": "Payments",
       "da_incassare": "To collect",
       "incassato": "Collected",
@@ -707,7 +706,7 @@
       "vedi_ricevute_aria": "View receipts",
       "senza_ricevuta_one": "{{count}} payment without receipt",
       "senza_ricevuta_other": "{{count}} payments without receipt",
-      "vedi_senza_ricevuta_aria": "View payments without receipt"
+      "vedi_senza_ricevuta_aria": "See which payments have no receipt"
     },
     "abbonamenti": {
       "titolo": "Active subscriptions by type",

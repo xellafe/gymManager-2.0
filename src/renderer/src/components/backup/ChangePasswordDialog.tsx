@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Button from '../ui/Button'
 import Modal from '../ui/Modal'
+import { inputClass, labelClass, aiutoClass, alertErrorClass, alertSuccessClass, piedeFinestraClass } from '../ui/form-classes'
 
 interface ChangePasswordDialogProps {
   isOpen: boolean
@@ -64,14 +65,10 @@ export default function ChangePasswordDialog({
     <Modal isOpen={isOpen} onClose={handleClose} title={t('backup.cambia_password_titolo')} maxWidth="max-w-lg">
       {success ? (
         <div className="space-y-6">
-          <div
-            role="status"
-            aria-live="polite"
-            className="rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 px-4 py-3 text-sm text-green-700 dark:text-green-400"
-          >
+          <div role="status" aria-live="polite" className={alertSuccessClass}>
             {t('backup.cambia_password_completato')}
           </div>
-          <div className="flex justify-end">
+          <div className={piedeFinestraClass}>
             <Button variant="primary" onClick={handleClose}>
               {t('common.close')}
             </Button>
@@ -83,7 +80,7 @@ export default function ChangePasswordDialog({
             {t('backup.cambia_password_descrizione')}
           </p>
           <div>
-            <label htmlFor="cpw-old" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label htmlFor="cpw-old" className={labelClass}>
               {t('backup.cambia_password_vecchia')}
             </label>
             <input
@@ -93,11 +90,11 @@ export default function ChangePasswordDialog({
               value={oldPassword}
               onChange={(e) => { setOldPassword(e.target.value); setError(null) }}
               disabled={isLoading}
-              className="block w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:opacity-60"
+              className={inputClass}
             />
           </div>
           <div>
-            <label htmlFor="cpw-new" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label htmlFor="cpw-new" className={labelClass}>
               {t('backup.cambia_password_nuova')}
             </label>
             <input
@@ -107,12 +104,12 @@ export default function ChangePasswordDialog({
               value={newPassword}
               onChange={(e) => { setNewPassword(e.target.value); setError(null) }}
               disabled={isLoading}
-              className="block w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:opacity-60"
+              className={inputClass}
             />
-            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{t('backup.cambia_password_hint')}</p>
+            <p className={aiutoClass}>{t('backup.cambia_password_hint')}</p>
           </div>
           <div>
-            <label htmlFor="cpw-confirm" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label htmlFor="cpw-confirm" className={labelClass}>
               {t('backup.cambia_password_conferma')}
             </label>
             <input
@@ -122,15 +119,15 @@ export default function ChangePasswordDialog({
               value={confirmPassword}
               onChange={(e) => { setConfirmPassword(e.target.value); setError(null) }}
               disabled={isLoading}
-              className="block w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:opacity-60"
+              className={inputClass}
             />
           </div>
           {error !== null && (
-            <div role="alert" className="rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-3 py-2 text-sm text-red-700 dark:text-red-400">
+            <div role="alert" className={alertErrorClass}>
               {error}
             </div>
           )}
-          <div className="flex justify-end gap-4">
+          <div className={piedeFinestraClass}>
             <Button variant="secondary" onClick={handleClose} disabled={isLoading}>
               {t('common.cancel')}
             </Button>

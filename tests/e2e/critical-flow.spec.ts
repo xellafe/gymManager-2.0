@@ -61,12 +61,10 @@ test.describe('Flusso critico: crea cliente → iscrizione → abbonamento → r
       await window.locator('[data-testid="campo-data-nascita"]').fill('10/01/1985')
       await window.locator('[data-testid="btn-salva-cliente"]').click()
 
-      // Verifica: il cliente appare nella lista (l'elenco mostra «Cognome Nome»)
-      await expect(window.locator('text=Rossi Mario')).toBeVisible()
+      // Il salvataggio apre subito la scheda, intestata «Cognome Nome»
+      await expect(window.locator('text=Rossi Mario').first()).toBeVisible()
 
       // ── Passo 2: assegna iscrizione ────────────────────────────────────────
-      await window.locator('text=Rossi Mario').click()
-      await window.locator('[data-testid="tab-iscrizioni"]').click()
       await window.locator('[data-testid="btn-nuova-iscrizione"]').click()
 
       // Seleziona tipo iscrizione e date
@@ -80,7 +78,6 @@ test.describe('Flusso critico: crea cliente → iscrizione → abbonamento → r
       await expect(window.locator('[data-testid="badge-iscrizione-attiva"]')).toBeVisible()
 
       // ── Passo 3: assegna abbonamento ───────────────────────────────────────
-      await window.locator('[data-testid="tab-abbonamenti"]').click()
       await window.locator('[data-testid="btn-nuovo-abbonamento"]').click()
 
       // Seleziona tipo abbonamento e date (entro scadenza iscrizione)
@@ -94,7 +91,6 @@ test.describe('Flusso critico: crea cliente → iscrizione → abbonamento → r
       await expect(window.locator('[data-testid="lista-abbonamenti"]')).toBeVisible()
 
       // ── Passo 4: emetti e salva ricevuta ───────────────────────────────────
-      await window.locator('[data-testid="tab-ricevute"]').click()
       await window.locator('[data-testid="btn-nuova-ricevuta"]').click()
 
       // Seleziona le voci pagabili (iscrizione + abbonamento)
@@ -109,10 +105,11 @@ test.describe('Flusso critico: crea cliente → iscrizione → abbonamento → r
       // Emetti la ricevuta
       await window.locator('[data-testid="btn-emetti-ricevuta"]').click()
 
-      // Verifica: la ricevuta ha un numero assegnato
+      // Si chiude l'esito: la ricevuta compare nella scheda con il numero assegnato (AAAA-N)
+      await window.locator('[data-testid="btn-chiudi-ricevuta"]').click()
       const numeroRicevuta = await window.locator('[data-testid="numero-ricevuta"]').textContent()
       expect(numeroRicevuta).toBeTruthy()
-      expect(Number(numeroRicevuta)).toBeGreaterThan(0)
+      expect(numeroRicevuta).toMatch(/^\d{4}-[1-9]\d*$/)
 
       // ── Passo 5: ri-scarica — il numero deve essere lo stesso ──────────────
       const idRicevuta = await window.locator('[data-testid="ricevuta-id"]').getAttribute('data-id')
@@ -127,7 +124,6 @@ test.describe('Flusso critico: crea cliente → iscrizione → abbonamento → r
 
       // ── Passo 6: backup ────────────────────────────────────────────────────
       await window.locator('[data-testid="nav-impostazioni"]').click()
-      await window.locator('[data-testid="tab-backup"]').click()
       await window.locator('[data-testid="btn-backup-locale"]').click()
 
       // Verifica: messaggio di successo backup
@@ -154,35 +150,15 @@ test.describe('Flusso critico: crea cliente → iscrizione → abbonamento → r
       await window.locator('[data-testid="campo-data-nascita"]').fill('01/01/1990')
       await window.locator('[data-testid="btn-salva-cliente"]').click()
 
-      await expect(window.locator('text=Luigi Bianchi')).toBeVisible()
+      await expect(window.locator('text=Bianchi Luigi').first()).toBeVisible()
 
-      // ── Passo 2: tenta di assegnare un abbonamento senza iscrizione ────────
-      await window.locator('text=Luigi Bianchi').click()
-      await window.locator('[data-testid="tab-abbonamenti"]').click()
-      await window.locator('[data-testid="btn-nuovo-abbonamento"]').click()
-
-      // ── Passo 3: verifica che l'azione sia bloccata con messaggio ──────────
-      // L'invariante 2 richiede che l'UI impedisca o segnali l'azione.
-      // Il bottone potrebbe essere disabilitato, oppure appare un messaggio di errore.
-      const bottoneDisabilitato = await window
-        .locator('[data-testid="btn-nuovo-abbonamento"]')
-        .isDisabled()
-
-      const messaggioErrore = window.locator('[data-testid="errore-no-iscrizione"]')
-      const erroreVisibile = await messaggioErrore.isVisible().catch(() => false)
-
-      // Almeno una delle due condizioni deve essere vera
-      expect(bottoneDisabilitato || erroreVisibile).toBe(true)
-
-      // Se il form si apre comunque, il salvataggio deve fallire con errore
-      if (!bottoneDisabilitato && !erroreVisibile) {
-        await window.locator('[data-testid="select-tipo-abbonamento"]').click()
-        await window.locator('[data-testid="select-tipo-abbonamento-opzione"]').nth(1).click()
-        await window.locator('[data-testid="btn-salva-abbonamento"]').click()
-
-        // Deve apparire un messaggio di errore NESSUNA_ISCRIZIONE_ATTIVA
-        await expect(window.locator('[data-testid="errore-salvataggio"]')).toBeVisible()
-      }
+      // ── Passo 2: la scheda, già aperta, spiega perché non si può assegnare ─
+      // Invariante 2: il pulsante resta raggiungibile da tastiera ma è inattivo
+      await expect(window.locator('[data-testid="errore-no-iscrizione"]')).toBeVisible()
+      await expect(window.locator('[data-testid="btn-nuovo-abbonamento"]')).toHaveAttribute(
+        'aria-disabled',
+        'true'
+      )
     }
   )
 })

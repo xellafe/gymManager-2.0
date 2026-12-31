@@ -2,6 +2,7 @@ import React from 'react'
 import { useTranslation } from 'react-i18next'
 import Button from './ui/Button'
 import Modal from './ui/Modal'
+import { piedeFinestraClass } from './ui/form-classes'
 import type { BloccoChangelog, SegmentoChangelog, VoceChangelog } from '../../../types/shared'
 
 interface ChangelogModalProps {
@@ -23,7 +24,7 @@ function Segmenti({ segmenti }: { segmenti: SegmentoChangelog[] }): React.JSX.El
             return (
               <code
                 key={i}
-                className="px-1 py-1 rounded bg-gray-100 dark:bg-gray-800 text-xs font-mono"
+                className="px-1 rounded bg-gray-100 dark:bg-gray-800 font-mono"
               >
                 {s.testo}
               </code>
@@ -104,7 +105,7 @@ export default function ChangelogModal({
           </section>
         ))}
       </div>
-      <div className="flex justify-end mt-6">
+      <div className={`mt-6 ${piedeFinestraClass}`}>
         <Button variant="primary" onClick={onClose}>
           {t('changelog.chiudi')}
         </Button>

@@ -16,7 +16,7 @@ import { codiceErrore, parseImporto } from '../../utils/errori'
 import Button from '../ui/Button'
 import Badge from '../ui/Badge'
 import Spinner from '../ui/Spinner'
-import { inputClass, labelClass, alertErrorClass, checkboxClass, selectClass } from '../ui/form-classes'
+import { inputClass, labelClass, alertErrorClass, checkboxClass, selectClass, alertSuccessClass, alertWarningClass, aiutoClass, piedeFinestraClass } from '../ui/form-classes'
 import Tendina from '../ui/Tendina'
 import Icona from '../ui/Icona'
 
@@ -50,9 +50,6 @@ const MESSAGGI_ERRORE: Record<string, string> = {
   RIFERIMENTO_NON_VALIDO: 'ricevute.errori.RIFERIMENTO_NON_VALIDO',
 }
 
-const avvisoClass =
-  'rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 px-3 py-2 text-sm text-amber-800 dark:text-amber-300'
-
 let rigaLibId = 0
 
 /** Chiave stabile di una voce (l'indice cambierebbe tra i due gruppi). */
@@ -83,13 +80,14 @@ export default function EmittiRicevutaForm({
   const [datiAttivitaCompleti, setDatiAttivitaCompleti] = useState(true)
   const [validationError, setValidationError] = useState('')
   const [touched, setTouched] = useState(false)
-  useModalDirty(touched)
 
   const intestatario = calcolaIntestatario(cliente)
   const tutoreMancante = minoreSenzaTutore(cliente)
   const indirizzoOk = indirizzoIntestatarioCompleto(cliente)
   const [ricevutaEmessa, setRicevutaEmessa] = useState<RicevutaConRighe | null>(null)
   const [pdfError, setPdfError] = useState('')
+  // A ricevuta emessa non c'è più nulla da scartare
+  useModalDirty(touched && !ricevutaEmessa)
 
   const loadVoci = useCallback(async (): Promise<void> => {
     setSubmitState('loading')
@@ -253,11 +251,7 @@ export default function EmittiRicevutaForm({
     }
     return (
       <div className="space-y-6">
-        <div
-          role="status"
-          aria-live="polite"
-          className="rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 px-4 py-3 text-sm text-green-800 dark:text-green-300"
-        >
+        <div role="status" aria-live="polite" className={alertSuccessClass}>
           {t('ricevute.form.emessa_ok', { numero: numeroFmt })}
         </div>
         {pdfError && (
@@ -265,11 +259,15 @@ export default function EmittiRicevutaForm({
             {pdfError}
           </p>
         )}
-        <div className="flex justify-end gap-4">
+        <div className={piedeFinestraClass}>
           <Button variant="secondary" onClick={() => void handleVisualizza()}>
             {t('ricevute.form.visualizza_pdf')}
           </Button>
-          <Button variant="primary" onClick={() => onSuccess(ricevutaEmessa)}>
+          <Button
+            variant="primary"
+            data-testid="btn-chiudi-ricevuta"
+            onClick={() => onSuccess(ricevutaEmessa)}
+          >
             {t('ricevute.form.chiudi')}
           </Button>
         </div>
@@ -311,7 +309,7 @@ export default function EmittiRicevutaForm({
         />
         <span className="flex-1 min-w-0">
           <span className="block text-sm font-medium text-gray-900 dark:text-gray-100">{voce.descrizione}</span>
-          <span className="block text-xs text-gray-600 dark:text-gray-300 mt-1 tabular-nums">
+          <span className="block text-sm text-gray-600 dark:text-gray-400 mt-1 tabular-nums">
             {formatData(voce.dataInizio)} → {formatData(voce.dataFine)}
           </span>
         </span>
@@ -330,13 +328,13 @@ export default function EmittiRicevutaForm({
   return (
     <form onSubmit={(e) => void handleSubmit(e)} noValidate className="space-y-6">
       {/* Intestatario */}
-      <div className="rounded-lg bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 px-3 py-2 text-sm">
+      <div className="rounded-lg bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 px-4 py-3 text-sm">
         <span className="text-gray-600 dark:text-gray-300">{t('ricevute.form.intestatario')}: </span>
         <span className="font-medium text-gray-900 dark:text-gray-100">
           {intestatario.nome} {intestatario.cognome}
         </span>
         {intestatario.isTutore && intestatario.assistitoCf && (
-          <span className="block text-xs text-gray-600 dark:text-gray-300">
+          <span className="block text-sm text-gray-600 dark:text-gray-400">
             {t('ricevute.form.tutore_di', { cf: intestatario.assistitoCf })}
           </span>
         )}
@@ -352,7 +350,7 @@ export default function EmittiRicevutaForm({
       </div>
 
       {!datiAttivitaCompleti && (
-        <p role="note" className={avvisoClass} data-testid="avviso-dati-attivita">
+        <p role="note" className={alertWarningClass} data-testid="avviso-dati-attivita">
           {t('ricevute.form.dati_attivita_mancanti')}
         </p>
       )}
@@ -371,7 +369,7 @@ export default function EmittiRicevutaForm({
             )}
             {vociPrecedenti.length > 0 && (
               <div>
-                <p className="mb-1 text-xs font-semibold text-gray-600 dark:text-gray-300">
+                <p className="mb-1 text-sm font-medium text-gray-600 dark:text-gray-300">
                   {t('ricevute.form.voci_precedenti')}
                 </p>
                 <div className="rounded-lg border border-gray-200 dark:border-gray-700 divide-y divide-gray-200 dark:divide-gray-700">
@@ -388,7 +386,7 @@ export default function EmittiRicevutaForm({
         {righeLibere.map((riga) => (
           <div
             key={riga.id}
-            className="flex gap-2 items-start rounded-lg border border-gray-200 dark:border-gray-700 p-3 bg-gray-50 dark:bg-gray-800/30"
+            className="flex gap-2 items-start rounded-lg border border-gray-200 dark:border-gray-700 p-4 bg-gray-50 dark:bg-gray-800/30"
           >
             <div className="flex-1">
               <input
@@ -420,7 +418,6 @@ export default function EmittiRicevutaForm({
               onClick={() => rimuoviRigaLibera(riga.id)}
               disabled={inInvio}
               aria-label={t('common.delete')}
-              className="mt-1"
             >
               <Icona nome="x" />
             </Button>
@@ -437,7 +434,7 @@ export default function EmittiRicevutaForm({
         <div>
           <label className={labelClass} htmlFor="ricevuta-data">
             {t('ricevute.form.data_emissione')}
-            <span aria-hidden="true" className="text-red-500 ml-1">*</span>
+            <span aria-hidden="true" className="text-red-700 dark:text-red-400 ml-1">*</span>
           </label>
           <input
             id="ricevuta-data"
@@ -495,7 +492,7 @@ export default function EmittiRicevutaForm({
             { value: 'da_incassare', label: t('iscrizioni.pagamento.da_incassare') },
           ]}
         />
-        <p id="ricevuta-stato-pag-aiuto" className="mt-1 text-xs text-gray-600 dark:text-gray-300">
+        <p id="ricevuta-stato-pag-aiuto" className={aiutoClass}>
           {t('ricevute.form.stato_pagamento_aiuto')}
         </p>
       </div>
@@ -535,10 +532,10 @@ export default function EmittiRicevutaForm({
       {/* Totale e conferma */}
       <div className="flex items-center justify-between px-4 py-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700">
         <span className="text-sm font-medium text-gray-700 dark:text-gray-200">{t('ricevute.form.totale')}</span>
-        <span className="text-lg font-bold tabular-nums text-gray-900 dark:text-gray-100">{formatValuta(totale)}</span>
+        <span className="text-lg font-semibold tabular-nums text-gray-900 dark:text-gray-100">{formatValuta(totale)}</span>
       </div>
 
-      <div className="flex justify-end gap-4">
+      <div className={piedeFinestraClass}>
         <Button type="button" variant="secondary" onClick={onCancel} disabled={inInvio}>
           {t('ricevute.form.chiudi_senza')}
         </Button>

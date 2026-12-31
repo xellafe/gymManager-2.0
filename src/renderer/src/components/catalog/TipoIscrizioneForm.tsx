@@ -6,7 +6,7 @@ import type {
   UpdateTipoIscrizioneInput,
 } from '../../../../types/shared'
 import Button from '../ui/Button'
-import { inputClass, labelClass, alertErrorClass } from '../ui/form-classes'
+import { inputClass, labelClass, alertErrorClass, erroreCampoClass, piedeFinestraClass } from '../ui/form-classes'
 
 interface TipoIscrizioneFormProps {
   /** Se fornito, siamo in modalità modifica */
@@ -100,7 +100,7 @@ export default function TipoIscrizioneForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-6">
+    <form onSubmit={handleSubmit} noValidate className="space-y-4">
       {submitState === 'error' && (
         <div role="alert" className={alertErrorClass}>
           {t('catalogo.form.errore_salvataggio')}
@@ -124,7 +124,7 @@ export default function TipoIscrizioneForm({
           autoFocus
         />
         {nomeError && (
-          <p id={nomeErrId} role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">
+          <p id={nomeErrId} role="alert" className={erroreCampoClass}>
             {nomeError}
           </p>
         )}
@@ -164,7 +164,7 @@ export default function TipoIscrizioneForm({
             className={inputClass}
           />
           {durataError && (
-            <p id={durataErrId} role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">
+            <p id={durataErrId} role="alert" className={erroreCampoClass}>
               {durataError}
             </p>
           )}
@@ -186,7 +186,7 @@ export default function TipoIscrizioneForm({
             className={inputClass}
           />
           {prezzoError && (
-            <p id={prezzoErrId} role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">
+            <p id={prezzoErrId} role="alert" className={erroreCampoClass}>
               {prezzoError}
             </p>
           )}
@@ -194,7 +194,7 @@ export default function TipoIscrizioneForm({
       </div>
 
       {/* Azioni */}
-      <div className="flex justify-end gap-4 pt-2">
+      <div className={piedeFinestraClass}>
         <Button type="button" onClick={onCancel} disabled={isSubmitting}>
           {t('catalogo.form.annulla')}
         </Button>
