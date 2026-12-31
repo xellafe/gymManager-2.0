@@ -1,8 +1,10 @@
 /** Classi Tailwind condivise per i controlli dei form: un solo aspetto in tutta l'app. */
 
+/** Bordo di campi e caselle: abbastanza scuro da passare 3:1 sullo sfondo, in entrambi i temi. */
+const bordoCampo = 'border-[#858C99] dark:border-gray-500'
+
 /** Campo di testo/select senza larghezza: componi con w-full, w-24, flex-1… */
-export const inputBase =
-  'rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 dark:[color-scheme:dark] text-gray-900 dark:text-gray-100 h-10 px-3 text-sm placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 disabled:opacity-60 disabled:cursor-not-allowed'
+export const inputBase = `rounded-lg border ${bordoCampo} bg-white dark:bg-surface-raised dark:[color-scheme:dark] text-gray-900 dark:text-gray-100 h-10 px-4 text-sm placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 disabled:opacity-60 disabled:cursor-not-allowed`
 
 /** Campo a tutta larghezza, il caso più comune. */
 export const inputClass = `block w-full ${inputBase}`
@@ -17,12 +19,32 @@ export const selectClass = `block w-full ${selectBase}`
 export const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2'
 
 /** Checkbox. */
-export const checkboxClass =
-  'w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-2 focus:ring-primary-500 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed'
+export const checkboxClass = `w-4 h-4 rounded ${bordoCampo} dark:bg-surface-raised text-primary-600 focus:ring-2 focus:ring-primary-500 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`
 
-/** Testata di tabella (riga <thead>) e cella di intestazione. */
-export const theadClass = 'bg-gray-50/80 dark:bg-gray-800/40 border-y border-gray-100 dark:border-gray-800'
-export const thClass = 'px-4 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300'
+/*
+ * Tabelle: la cella di intestazione porta sfondo e linee, quella del corpo la linea sotto
+ * (non sull'ultima riga). Prima e ultima colonna hanno 24 px verso il bordo della scheda. Sotto i
+ * 1200 px i rientri si dimezzano, come nei mockup, per non far scorrere di lato le tabelle.
+ */
+const thComune =
+  'h-10 py-2 px-4 first:pl-6 last:pr-6 max-[1199px]:px-2 max-[1199px]:first:pl-4 max-[1199px]:last:pr-4 text-sm font-medium text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-[#182132] border-y border-gray-200 dark:border-gray-800'
+const tdComune =
+  'h-16 py-1 px-4 first:pl-6 last:pr-6 max-[1199px]:px-2 max-[1199px]:first:pl-4 max-[1199px]:last:pr-4 text-sm text-gray-900 dark:text-gray-100 border-b border-gray-100 dark:border-gray-800 [tr:last-child>&]:border-b-0'
+
+/** Riga <thead>: stesso sfondo delle celle, anche quando resta ferma in alto. */
+export const theadClass = 'bg-gray-50 dark:bg-[#182132]'
+export const thClass = `${thComune} text-left`
+/** Colonne di stato e di importo. */
+export const thCentroClass = `${thComune} text-center`
+/** Conteggi. */
+export const thDestraClass = `${thComune} text-right`
+export const tdClass = `${tdComune} text-left`
+export const tdCentroClass = `${tdComune} text-center`
+export const tdDestraClass = `${tdComune} text-right`
+
+/** Collegamento di testo nel colore primario. */
+export const linkClass =
+  'rounded font-medium text-primary-700 dark:text-primary-300 hover:underline underline-offset-4'
 
 /** Messaggio d'errore in un riquadro. */
 export const alertErrorClass =

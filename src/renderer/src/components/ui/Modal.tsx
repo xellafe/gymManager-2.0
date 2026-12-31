@@ -128,7 +128,8 @@ export default function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      // !m-0: dentro un contenitore space-y il margine abbasserebbe la finestra e il suo sfondo
+      className="fixed inset-0 z-50 !m-0 flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -136,7 +137,7 @@ export default function Modal({
     >
       {/* Overlay */}
       <div
-        className="absolute inset-0 bg-black/50 dark:bg-black/70"
+        className="absolute inset-0 bg-[#0B0F19]/50 dark:bg-black/60"
         onClick={() => requestClose.current()}
         aria-hidden="true"
       />
@@ -146,16 +147,16 @@ export default function Modal({
         ref={panelRef}
         tabIndex={-1}
         className={[
-          'relative w-full bg-white dark:bg-gray-900 rounded-xl shadow-raised',
+          'relative w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-raised shadow-raised',
           'flex flex-col max-h-[90vh] focus:outline-none',
           maxWidth,
         ].join(' ')}
       >
         {/* Header */}
-        <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-gray-200 dark:border-gray-700 shrink-0">
+        <div className="flex items-center justify-between gap-4 px-6 pt-4 pb-2 shrink-0">
           <h2
             id={titleId}
-            className="text-lg font-semibold text-gray-900 dark:text-gray-100"
+            className="text-lg font-semibold tracking-tight text-gray-900 dark:text-gray-100"
           >
             {title}
           </h2>
@@ -163,25 +164,25 @@ export default function Modal({
             type="button"
             onClick={() => requestClose.current()}
             aria-label={t('common.close')}
-            className="p-2 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+            className="shrink-0 flex items-center justify-center w-10 h-10 -mr-2 rounded-lg text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
           >
             <Icona nome="x" />
           </button>
         </div>
 
         {/* Corpo scrollabile */}
-        <div className="overflow-y-auto flex-1 px-6 py-6">
+        <div className="overflow-y-auto flex-1 px-6 pt-4 pb-6">
           <ModalDirtyContext.Provider value={{ setDirty: setChildDirty }}>
             {children}
           </ModalDirtyContext.Provider>
         </div>
 
         {showDiscard && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/40 rounded-xl p-4">
-            <div role="alertdialog" aria-modal="true" className="bg-white dark:bg-gray-900 rounded-lg shadow-xl max-w-sm w-full p-6 space-y-4">
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/40 rounded-lg p-4">
+            <div role="alertdialog" aria-modal="true" className="bg-white dark:bg-surface-raised border border-gray-200 dark:border-gray-700 rounded-lg shadow-raised max-w-sm w-full p-6 space-y-4">
               <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t('common.modifiche_non_salvate')}</h3>
               <p className="text-sm text-gray-600 dark:text-gray-300">{t('common.scarta_modifiche_msg')}</p>
-              <div className="flex justify-end gap-4">
+              <div className="flex justify-end gap-2">
                 <Button variant="secondary" onClick={() => setShowDiscard(false)}>
                   {t('common.continua_modifica')}
                 </Button>

@@ -120,7 +120,11 @@ body {
       rgb(var(--color-canvas));
   }
 
-  /* Nel tema scuro la scala primaria predefinita è invertita: il tono chiaro è il 500. */
+  /*
+   * A programma aperto applyPrimaryColor (theme.ts) scrive tutta la scala sull'elemento radice, uguale
+   * nei due temi: il 500 è il colore scelto, sotto è più chiaro e sopra più scuro. La scala invertita
+   * di .dark qui sopra vale solo finché quel colore non è stato applicato.
+   */
   .dark .ambient-canvas {
     background:
       radial-gradient(

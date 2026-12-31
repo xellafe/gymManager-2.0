@@ -7,7 +7,7 @@ export default function Chevron(): React.JSX.Element {
     <Icona
       nome="chevron-right"
       misura={16}
-      className="text-gray-400 dark:text-gray-500 group-hover:text-gray-700 dark:group-hover:text-gray-200 transition-colors"
+      className="text-gray-600 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-gray-100 transition-colors"
     />
   )
 }

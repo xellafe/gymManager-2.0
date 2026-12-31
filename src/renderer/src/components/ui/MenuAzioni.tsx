@@ -10,6 +10,8 @@ export interface VoceMenu {
   /** Azione distruttiva: in rosso e separata dalle altre. */
   pericolosa?: boolean
   disabled?: boolean
+  /** Perché la voce è disabilitata: si legge sotto il nome. */
+  motivo?: string
   'data-testid'?: string
 }
 
@@ -24,8 +26,9 @@ interface MenuAzioniProps {
   'data-testid'?: string
 }
 
-/** Altezza di una voce (min-h-11 = 44px): voci ben distanziate e facili da colpire. */
-const ALTEZZA_VOCE = 44
+/** Passo tra le voci (40 px di voce più 8 di distanza) e riga in più del motivo: stima dello spazio. */
+const ALTEZZA_VOCE = 48
+const ALTEZZA_MOTIVO = 40
 
 interface Posizione {
   top?: number
@@ -46,6 +49,9 @@ export default function MenuAzioni({ voci, etichetta, testo, 'data-testid': data
   const menu = useRef<HTMLDivElement>(null)
 
   const vociAttive = voci.filter((v) => !v.disabled)
+  // Con sole voci disabilitate ma spiegate il menu si apre comunque, per leggere il perché
+  const inutile = vociAttive.length === 0 && !voci.some((v) => v.motivo)
+  const righeMotivo = voci.filter((v) => v.disabled && v.motivo).length
   const normali = voci.filter((v) => !v.pericolosa)
   const pericolose = voci.filter((v) => v.pericolosa)
 
@@ -58,18 +64,25 @@ export default function MenuAzioni({ voci, etichetta, testo, 'data-testid': data
   useLayoutEffect(() => {
     if (!aperto || !pulsante.current) return
     const r = pulsante.current.getBoundingClientRect()
-    const altezzaStimata = voci.length * ALTEZZA_VOCE + 24
+    const altezzaStimata = voci.length * ALTEZZA_VOCE + righeMotivo * ALTEZZA_MOTIVO + 24
     const right = window.innerWidth - r.right
     setPosizione(
       r.bottom + altezzaStimata > window.innerHeight && r.top > altezzaStimata
         ? { bottom: window.innerHeight - r.top + 4, right }
         : { top: r.bottom + 4, right },
     )
-  }, [aperto, voci.length])
+  }, [aperto, voci.length, righeMotivo])
+
+  // Alla prima apertura il menu esiste solo dopo il calcolo della posizione: il focus va dato allora
+  const visibile = aperto && posizione !== null
+  useEffect(() => {
+    if (!visibile) return
+    const prima = menu.current?.querySelector<HTMLButtonElement>('[role="menuitem"]:not([disabled])')
+    ;(prima ?? menu.current)?.focus()
+  }, [visibile])
 
   useEffect(() => {
     if (!aperto) return
-    menu.current?.querySelector<HTMLButtonElement>('[role="menuitem"]:not([disabled])')?.focus()
     function fuori(e: MouseEvent): void {
       const target = e.target as Node
       if (!menu.current?.contains(target) && !pulsante.current?.contains(target)) chiudi(false)
@@ -113,25 +126,39 @@ export default function MenuAzioni({ voci, etichetta, testo, 'data-testid': data
   }
 
   function renderVoce(v: VoceMenu): React.JSX.Element {
+    const motivo = v.disabled ? v.motivo : undefined
+    const idNome = `${menuId}-${v.label}-nome`
+    const idMotivo = `${menuId}-${v.label}-motivo`
     return (
       <button
         key={v.label}
         type="button"
         role="menuitem"
         disabled={v.disabled}
+        aria-labelledby={motivo ? idNome : undefined}
+        aria-describedby={motivo ? idMotivo : undefined}
         data-testid={v['data-testid']}
         onClick={() => {
           chiudi(true)
           v.onClick()
         }}
         className={[
-          'w-full flex items-center min-h-11 px-3 py-3 rounded-md text-left text-sm whitespace-nowrap focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed',
-          v.pericolosa
-            ? 'text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 focus-visible:bg-red-50 dark:focus-visible:bg-red-900/20'
-            : 'text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 focus-visible:bg-gray-100 dark:focus-visible:bg-gray-700',
+          'w-full flex flex-col items-start justify-center shrink-0 min-h-10 px-4 py-2 rounded-lg text-left text-sm whitespace-nowrap focus:outline-none disabled:cursor-not-allowed',
+          // Con il motivo niente trasparenza: la spiegazione deve restare leggibile
+          motivo ? 'text-gray-500 dark:text-gray-400' : 'disabled:opacity-50',
+          motivo
+            ? ''
+            : v.pericolosa
+              ? 'text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 focus-visible:bg-red-50 dark:focus-visible:bg-red-900/20'
+              : 'text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 focus-visible:bg-gray-100 dark:focus-visible:bg-gray-700',
         ].join(' ')}
       >
-        {v.label}
+        <span id={idNome}>{v.label}</span>
+        {motivo && (
+          <span id={idMotivo} className="max-w-[16rem] whitespace-normal">
+            {motivo}
+          </span>
+        )}
       </button>
     )
   }
@@ -147,7 +174,7 @@ export default function MenuAzioni({ voci, etichetta, testo, 'data-testid': data
           aria-expanded={aperto}
           aria-controls={aperto ? menuId : undefined}
           aria-label={etichetta === testo ? undefined : etichetta}
-          disabled={vociAttive.length === 0}
+          disabled={inutile}
           data-testid={dataTestId}
         >
           {testo}
@@ -163,9 +190,9 @@ export default function MenuAzioni({ voci, etichetta, testo, 'data-testid': data
             aria-expanded={aperto}
             aria-controls={aperto ? menuId : undefined}
             aria-label={etichetta}
-            disabled={vociAttive.length === 0}
+            disabled={inutile}
             data-testid={dataTestId}
-            className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center justify-center w-10 h-10 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <Icona nome="dots" />
           </button>
@@ -179,13 +206,14 @@ export default function MenuAzioni({ voci, etichetta, testo, 'data-testid': data
             id={menuId}
             role="menu"
             aria-label={etichetta}
+            tabIndex={-1}
             onKeyDown={handleKeyDown}
             style={{ position: 'fixed', top: posizione.top, bottom: posizione.bottom, right: posizione.right }}
-            className="z-50 min-w-[14rem] rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-2 shadow-raised shadow-gray-900/10"
+            className="z-50 flex flex-col gap-2 min-w-[13rem] rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-raised p-2 shadow-raised focus:outline-none"
           >
             {normali.map(renderVoce)}
             {normali.length > 0 && pericolose.length > 0 && (
-              <div role="separator" className="my-2 mx-1 border-t border-gray-100 dark:border-gray-700" />
+              <div role="separator" className="mx-2 border-t border-gray-100 dark:border-gray-700" />
             )}
             {pericolose.map(renderVoce)}
           </div>,

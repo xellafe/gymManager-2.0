@@ -1,6 +1,7 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import Icona from './Icona'
+import { inputBase } from './form-classes'
 
 interface SearchInputProps {
   value: string
@@ -30,13 +31,8 @@ export default function SearchInput({
 
   return (
     <div className={['relative', className].join(' ')}>
-      <span
-        className={[
-          'absolute inset-y-0 flex items-center pointer-events-none text-gray-500 dark:text-gray-400',
-          grande ? 'left-3.5' : 'left-3',
-        ].join(' ')}
-      >
-        <Icona nome="search" misura={grande ? 20 : 16} />
+      <span className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-gray-500 dark:text-gray-400">
+        <Icona nome="search" />
       </span>
       <input
         type="search"
@@ -46,15 +42,8 @@ export default function SearchInput({
         aria-label={label ?? testo}
         autoFocus={autoFocus}
         data-testid={dataTestId}
-        className={[
-          'w-full pr-3 rounded-lg border',
-          grande ? 'pl-12 py-3 text-base' : 'pl-10 py-2 text-sm',
-          'border-gray-300 dark:border-gray-600',
-          'bg-white dark:bg-gray-800 dark:[color-scheme:dark]',
-          'text-gray-900 dark:text-gray-100',
-          'placeholder-gray-500 dark:placeholder-gray-400',
-          'focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent',
-        ].join(' ')}
+        // I ! servono: inputBase fissa altezza e rientri del campo normale
+        className={`w-full ${inputBase} !pl-12 ${grande ? '!h-12 !text-base' : ''}`}
       />
     </div>
   )

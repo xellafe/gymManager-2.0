@@ -131,6 +131,14 @@ describe('Tendina', () => {
     sotto.remove()
   })
 
+  it('con etichettaInterna mostra «Etichetta: valore», solo la scelta, e l’etichetta è nel nome accessibile', () => {
+    monta('2', { etichettaInterna: 'Tipo' })
+    expect(campo().textContent).toBe('Tipo: Trimestrale')
+    const nome = document.getElementById(campo().getAttribute('aria-labelledby') as string)
+    expect(nome?.textContent).toBe('Tipo')
+    expect(campo().classList).not.toContain('w-full')
+  })
+
   it('disabilitata non si apre', () => {
     monta('1', { disabled: true })
     act(() => campo().click())

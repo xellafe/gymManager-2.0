@@ -95,7 +95,7 @@ export default function CampoRicerca<T>({
         role="listbox"
         aria-label={label}
         hidden={!mostraElenco}
-        className="absolute z-10 mt-1 w-full max-h-56 overflow-y-auto rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-raised py-1"
+        className="absolute z-10 mt-1 w-full max-h-56 overflow-y-auto rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-raised shadow-raised p-2"
       >
         {risultati.map((item, i) => (
           <li
@@ -110,8 +110,8 @@ export default function CampoRicerca<T>({
             }}
             onMouseEnter={() => setAttivo(i)}
             className={[
-              'px-3 py-2 text-sm cursor-pointer text-gray-900 dark:text-gray-100',
-              i === attivo ? 'bg-primary-50 dark:bg-primary-900/30' : '',
+              'min-h-10 px-4 py-2 rounded-lg text-sm cursor-pointer text-gray-900 dark:text-gray-100',
+              i === attivo ? 'bg-primary-50 dark:bg-primary-900/40' : '',
             ].join(' ')}
           >
             {renderRisultato(item)}
@@ -121,7 +121,7 @@ export default function CampoRicerca<T>({
       {mostraVuoto && (
         <p
           role="status"
-          className="absolute z-10 mt-1 w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-raised px-3 py-2 text-sm text-gray-600 dark:text-gray-400"
+          className="absolute z-10 mt-1 w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-raised shadow-raised px-4 py-2 text-sm text-gray-600 dark:text-gray-400"
         >
           {messaggioVuoto}
         </p>

@@ -61,10 +61,10 @@ export default function Sidebar<Id extends string>({
         onClick={() => onSeleziona(voce.id)}
         aria-current={attiva === voce.id ? 'page' : undefined}
         className={[
-          'relative w-full shrink-0 flex items-center gap-4 min-h-10 rounded-lg text-sm font-medium transition-colors text-left whitespace-nowrap',
-          compressa ? 'justify-center' : 'px-3',
+          'relative w-full shrink-0 flex items-center gap-2 min-h-10 rounded-lg text-sm font-medium transition-colors text-left whitespace-nowrap',
+          compressa ? 'justify-center' : 'px-4',
           attiva === voce.id
-            ? 'bg-primary-50 text-primary-700 dark:bg-primary-500/20 dark:text-primary-300'
+            ? 'bg-primary-50 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300'
             : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100',
         ].join(' ')}
       >
@@ -110,11 +110,11 @@ export default function Sidebar<Id extends string>({
 
       <nav
         data-testid="shell-nav"
-        className="flex-1 flex flex-col gap-1 p-4 overflow-y-auto overflow-x-hidden"
+        className="flex-1 flex flex-col gap-2 p-4 overflow-y-auto overflow-x-hidden"
         aria-label={t('shell.nav.aria_label')}
       >
         {voci.map(renderVoce)}
-        <div className="mt-auto pt-4 flex flex-col gap-1">{vociInFondo.map(renderVoce)}</div>
+        <div className="mt-auto pt-4 flex flex-col gap-2">{vociInFondo.map(renderVoce)}</div>
       </nav>
     </aside>
   )

@@ -15,6 +15,7 @@ import type { ClientiFilters, VoceChangelog } from '../../../types/shared'
 import { periodoPredefinito } from '../components/dashboard/PeriodSelector'
 import type { DashboardPeriodo } from '../components/dashboard/types'
 import Icona from '../components/ui/Icona'
+import { BarraTestata, TestataProvider } from '../components/ui/Testata'
 
 type NavItem = 'dashboard' | 'clients' | 'catalog' | 'receipts' | 'settings'
 
@@ -159,16 +160,14 @@ export default function ShellPage(): React.JSX.Element {
       />
 
       {/* Area contenuto principale */}
-      <main className="flex-1 flex flex-col overflow-hidden">
-        {/* Header area contenuto */}
-        <header className="flex items-center h-16 shrink-0 px-8 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
-          <h2 className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">
-            {[...vociPrincipali, ...vociInFondo].find((n) => n.id === activeNav)?.label ?? ''}
-          </h2>
-        </header>
+      <main className="flex-1 min-w-0 flex flex-col overflow-hidden">
+        {/* Titolo e azioni: le pagine li dichiarano, la barra li mostra */}
+        <TestataProvider>
+          <BarraTestata titolo={[...vociPrincipali, ...vociInFondo].find((n) => n.id === activeNav)?.label ?? ''} />
 
-        {/* Corpo */}
-        <div className="ambient-canvas flex-1 overflow-y-auto p-8">{renderContent()}</div>
+          {/* Corpo */}
+          <div className="ambient-canvas flex-1 overflow-y-auto p-8 max-[1199px]:p-4">{renderContent()}</div>
+        </TestataProvider>
       </main>
 
       {/* Notifica aggiornamento — overlay non invasivo posizionato in fondo */}

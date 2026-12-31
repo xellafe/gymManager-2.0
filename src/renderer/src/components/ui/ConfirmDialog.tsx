@@ -48,7 +48,7 @@ export default function ConfirmDialog({
           </div>
         )}
 
-        <div className="flex justify-end gap-4">
+        <div className="flex justify-end gap-2">
           <Button onClick={onClose} disabled={isLoading}>
             {cancelLabel ?? t('common.cancel')}
           </Button>

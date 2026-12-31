@@ -834,7 +834,7 @@ export default function ClientDetail({
                       return (
                         <li key={abb.id} className="px-6 py-3 flex flex-wrap items-center gap-x-4 gap-y-2">
                           <div className="flex flex-1 min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
-                            <PallinoColore colore={tipo?.colore} className="w-3.5 h-3.5" />
+                            <PallinoColore colore={tipo?.colore} />
                             <span className="text-base font-medium text-gray-900 dark:text-gray-100">
                               {tipo?.nome ?? `#${abb.tipo_abbonamento_id}`}
                             </span>

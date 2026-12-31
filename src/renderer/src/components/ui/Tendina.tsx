@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import PallinoColore from './PallinoColore'
-import { selectClass } from './form-classes'
+import { selectBase, selectClass } from './form-classes'
 import Icona from './Icona'
 
 export interface OpzioneTendina {
@@ -17,6 +17,8 @@ interface TendinaProps {
   opzioni: OpzioneTendina[]
   id?: string
   disabled?: boolean
+  /** Etichetta dentro il campo chiuso («Etichetta: valore»), che diventa largo quanto il contenuto. */
+  etichettaInterna?: string
   /** Aspetto del campo chiuso: di default quello delle select del form (`selectClass`). */
   className?: string
   'aria-label'?: string
@@ -26,9 +28,9 @@ interface TendinaProps {
   'data-testid'?: string
 }
 
-/** Altezza di una voce dell'elenco (classe min-h-10 = 40px), usata per stimare lo spazio necessario. */
-const ALTEZZA_VOCE = 40
-const ALTEZZA_MASSIMA = 288
+/** Passo tra le voci dell'elenco (40 px più 8 di distanza), usato per stimare lo spazio necessario. */
+const ALTEZZA_VOCE = 48
+const ALTEZZA_MASSIMA = 320
 const PAUSA_RICERCA_MS = 700
 
 interface Posizione {
@@ -53,7 +55,8 @@ export default function Tendina({
   opzioni,
   id,
   disabled,
-  className = selectClass,
+  etichettaInterna,
+  className = etichettaInterna ? selectBase : selectClass,
   'aria-label': ariaLabel,
   'aria-invalid': ariaInvalid,
   'aria-describedby': ariaDescribedBy,
@@ -61,6 +64,7 @@ export default function Tendina({
   'data-testid': dataTestId,
 }: TendinaProps): React.JSX.Element {
   const listaId = useId()
+  const etichettaId = `${listaId}-etichetta`
   const [aperta, setAperta] = useState(false)
   const [attiva, setAttiva] = useState(0)
   const [posizione, setPosizione] = useState<Posizione | null>(null)
@@ -212,6 +216,7 @@ export default function Tendina({
         aria-controls={aperta ? listaId : undefined}
         aria-activedescendant={aperta ? idVoce(attiva) : undefined}
         aria-label={ariaLabel}
+        aria-labelledby={etichettaInterna && !ariaLabel ? etichettaId : undefined}
         aria-invalid={ariaInvalid}
         aria-describedby={ariaDescribedBy}
         aria-required={ariaRequired}
@@ -220,23 +225,33 @@ export default function Tendina({
         data-value={value}
         onClick={() => (aperta ? setAperta(false) : apri())}
         onKeyDown={handleKeyDown}
-        className={`${className} relative text-left cursor-pointer`}
+        className={`${className} relative text-left cursor-pointer ${etichettaInterna ? '!inline-flex !w-auto max-w-full items-center gap-1 whitespace-nowrap' : ''}`}
       >
-        {/* Tutte le etichette nella stessa cella: il campo è largo quanto la più lunga, come la select nativa */}
-        <span className="grid grid-cols-[minmax(0,1fr)]">
-          {opzioni.map((o) => (
-            <span
-              key={o.value}
-              aria-hidden={o !== scelta ? true : undefined}
-              className={`[grid-area:1/1] flex items-center gap-2 min-w-0 ${o === scelta ? '' : 'invisible'}`}
-            >
-              <PallinoColore colore={o.colore} />
-              <span className="truncate">{o.label}</span>
-            </span>
-          ))}
-          {!scelta && <span className="[grid-area:1/1]">&nbsp;</span>}
-        </span>
-        <Icona nome="chevron-down" misura={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
+        {etichettaInterna ? (
+          <>
+            <span data-etichetta className="text-gray-600 dark:text-gray-400">
+              <span id={etichettaId}>{etichettaInterna}</span>:
+            </span>{' '}
+            <PallinoColore colore={scelta?.colore} />
+            <span className="truncate font-medium">{scelta?.label}</span>
+          </>
+        ) : (
+          /* Tutte le etichette nella stessa cella: il campo è largo quanto la più lunga, come la select nativa */
+          <span className="grid grid-cols-[minmax(0,1fr)]">
+            {opzioni.map((o) => (
+              <span
+                key={o.value}
+                aria-hidden={o !== scelta ? true : undefined}
+                className={`[grid-area:1/1] flex items-center gap-2 min-w-0 ${o === scelta ? '' : 'invisible'}`}
+              >
+                <PallinoColore colore={o.colore} />
+                <span className="truncate">{o.label}</span>
+              </span>
+            ))}
+            {!scelta && <span className="[grid-area:1/1]">&nbsp;</span>}
+          </span>
+        )}
+        <Icona nome="chevron-down" misura={16} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
       </button>
       {aperta &&
         posizione &&
@@ -253,7 +268,7 @@ export default function Tendina({
               minWidth: posizione.minWidth,
               maxHeight: ALTEZZA_MASSIMA,
             }}
-            className="z-[60] overflow-y-auto rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-1 shadow-raised shadow-gray-900/10 text-sm"
+            className="z-[60] flex flex-col gap-2 overflow-y-auto rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-raised p-2 shadow-raised text-sm"
           >
             {opzioni.map((o, i) => {
               const selezionata = o === scelta
@@ -273,9 +288,12 @@ export default function Tendina({
                     pulsante.current?.focus()
                   }}
                   className={[
-                    'flex items-center gap-3 min-h-10 px-3 py-2 rounded-md cursor-pointer select-none whitespace-nowrap',
-                    i === attiva ? 'bg-gray-100 dark:bg-gray-700' : '',
-                    selezionata ? 'font-medium text-primary-700 dark:text-primary-300' : 'text-gray-800 dark:text-gray-100',
+                    'flex shrink-0 items-center gap-2 min-h-10 px-4 py-2 rounded-lg cursor-pointer select-none whitespace-nowrap',
+                    selezionata
+                      ? 'font-medium bg-primary-50 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300'
+                      : 'text-gray-900 dark:text-gray-100',
+                    // La voce su cui si trova la tastiera o il mouse, anche quando è quella scelta
+                    i === attiva ? (selezionata ? 'ring-1 ring-inset ring-primary-500' : 'bg-gray-100 dark:bg-gray-700') : '',
                   ].join(' ')}
                 >
                   <PallinoColore colore={o.colore} />

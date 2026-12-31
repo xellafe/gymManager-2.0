@@ -12,14 +12,14 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 const variantClasses: Record<ButtonVariant, string> = {
   primary: 'bg-primary-600 hover:bg-primary-700 text-white border border-transparent',
   secondary: [
-    'bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600',
-    'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700',
+    'bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600',
+    'text-gray-900 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-800',
   ].join(' '),
   danger: [
-    'bg-white dark:bg-gray-800 border border-red-300 dark:border-red-700',
+    'bg-white dark:bg-gray-900 border border-red-300 dark:border-red-700',
     'text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20',
   ].join(' '),
-  dangerSolid: 'bg-red-600 hover:bg-red-700 text-white border border-transparent',
+  dangerSolid: 'bg-red-700 hover:bg-red-800 text-white border border-transparent',
   dangerGhost: [
     'border border-transparent text-red-700 dark:text-red-400',
     'hover:bg-red-50 dark:hover:bg-red-900/20',
@@ -31,7 +31,7 @@ const variantClasses: Record<ButtonVariant, string> = {
 }
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-sm gap-2',
+  sm: 'h-10 px-3 text-sm gap-2',
   md: 'h-10 px-4 text-sm gap-2',
   lg: 'h-12 px-6 text-base gap-2',
 }
