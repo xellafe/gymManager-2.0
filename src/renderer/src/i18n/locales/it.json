@@ -552,7 +552,7 @@
     "widget_scadenze": "Scadenze",
     "widget_incassi": "Incassi del periodo",
     "widget_abbonamenti": "Clienti attivi e abbonamenti per tipo",
-    "widget_tesseramenti": "Nuove iscrizioni del periodo",
+    "widget_tesseramenti": "Nuovi Iscritti del periodo",
     "widget_compleanni": "Compleanni dei prossimi 7 giorni"
   },
   "dashboard": {
@@ -566,12 +566,14 @@
       "questo_mese": "Questo mese",
       "ultimi_30": "Ultimi 30 giorni",
       "quest_anno": "Quest'anno",
-      "personalizzato": "Personalizzato",
+      "personalizzato": "Personalizzato…",
       "dal": "Dal",
-      "al": "al",
+      "al": "Al",
       "intervallo": "Dal {{dal}} al {{al}}",
-      "errore_intervallo": "La data di inizio deve essere uguale o precedente alla data di fine.",
-      "errore_date": "Inserisci entrambe le date."
+      "errore_intervallo": "«Dal» deve venire prima di «Al».",
+      "errore_date": "Inserisci entrambe le date.",
+      "titolo": "Periodo personalizzato",
+      "applica": "Applica"
     },
     "da_gestire": {
       "titolo": "Da gestire",
@@ -584,9 +586,12 @@
       "entro_giorni_one": "Entro {{count}} giorno",
       "entro_giorni_other": "Entro {{count}} giorni",
       "da_rinnovare": "Iscrizioni da rinnovare",
-      "da_rinnovare_dettaglio": "Clienti con l'iscrizione scaduta e nessuna attiva",
+      "da_rinnovare_dettaglio": "Iscrizione scaduta e nessuna attiva",
       "da_incassare": "Da incassare",
-      "da_incassare_dettaglio": "Iscrizioni e abbonamenti non ancora pagati"
+      "da_incassare_dettaglio": "Iscrizioni e abbonamenti non ancora pagati",
+      "senza_ricevuta": "Pagamenti senza ricevuta",
+      "senza_ricevuta_dettaglio_one": "{{count}} pagamento nel periodo",
+      "senza_ricevuta_dettaglio_other": "{{count}} pagamenti nel periodo"
     },
     "scadenze": {
       "titolo": "Scadenze",
@@ -617,30 +622,6 @@
       "vuoto_other": "Nessuna scadenza nei prossimi {{count}} giorni.",
       "vuoto_filtro": "Nessuna scadenza di questo tipo."
     },
-    "andamento": {
-      "titolo": "Andamento del periodo",
-      "incassato": "Incassato",
-      "incassato_dettaglio": "Pagamenti registrati nel periodo",
-      "ricevute": "Ricevute emesse",
-      "ricevute_conteggio_one": "{{count}} ricevuta",
-      "ricevute_conteggio_other": "{{count}} ricevute",
-      "vedi_ricevute": "Vedi le ricevute",
-      "nuove_iscrizioni": "Nuove iscrizioni",
-      "nuove_iscrizioni_dettaglio": "Iscrizioni iniziate nel periodo",
-      "senza_ricevuta_one": "{{importo}} senza ricevuta ({{count}} pagamento)",
-      "senza_ricevuta_other": "{{importo}} senza ricevuta ({{count}} pagamenti)",
-      "vedi_senza_ricevuta": "Vedi quali"
-    },
-    "clienti": {
-      "titolo": "Clienti attivi",
-      "conteggio_one": "cliente con l'iscrizione attiva",
-      "conteggio_other": "clienti con l'iscrizione attiva",
-      "vedi_elenco": "Vedi elenco",
-      "per_tipo": "Abbonamenti attivi per tipo",
-      "nessun_abbonamento": "Nessun abbonamento attivo. Si assegnano dalla scheda del cliente.",
-      "tipo_aria_one": "{{nome}}: {{count}} abbonamento attivo. Mostra i clienti",
-      "tipo_aria_other": "{{nome}}: {{count}} abbonamenti attivi. Mostra i clienti"
-    },
     "compleanni": {
       "titolo": "Compleanni dei prossimi 7 giorni",
       "vuoto": "Nessun compleanno nei prossimi 7 giorni.",
@@ -651,16 +632,16 @@
       "titolo": "Da incassare",
       "riepilogo_one": "{{count}} voce non pagata, per un totale di {{totale}}.",
       "riepilogo_other": "{{count}} voci non pagate, per un totale di {{totale}}.",
-      "istruzioni": "Per segnarle come pagate o emettere la ricevuta, apri la scheda del cliente.",
       "vuoto": "Nessuna voce da incassare.",
       "tabella": "Voci da incassare",
       "colonne": {
         "cliente": "Cliente",
         "voce": "Voce",
-        "periodo": "Periodo",
         "importo": "Importo"
       },
-      "periodo": "{{dal}} – {{al}}"
+      "periodo": "{{dal}} – {{al}}",
+      "apri_scheda": "Apri scheda",
+      "apri_scheda_aria": "Apri scheda: {{nome}}"
     },
     "senza_ricevuta": {
       "titolo": "Pagamenti senza ricevuta",
@@ -669,7 +650,35 @@
       "istruzioni": "Per emetterla apri la scheda del cliente. Se il pagamento è documentato altrove, non serve fare nulla.",
       "vuoto": "Tutti i pagamenti del periodo hanno la ricevuta.",
       "tabella": "Pagamenti senza ricevuta",
-      "pagata_il": "Pagata il"
+      "pagata_il": "Pagata il {{data}}"
+    },
+    "riepilogo": {
+      "titolo": "Riepilogo",
+      "clienti": "Clienti",
+      "clienti_attivi": "Clienti attivi",
+      "nuovi_iscritti": "Nuovi Iscritti",
+      "vedi_elenco": "Vedi elenco",
+      "vedi_elenco_aria": "Vedi elenco clienti",
+      "incassi": "Incassi",
+      "da_incassare": "Da incassare",
+      "incassato": "Incassato",
+      "voci_one": "{{count}} voce",
+      "voci_other": "{{count}} voci",
+      "vedi_voci": "Vedi quali",
+      "ricevute_one": "{{count}} ricevuta",
+      "ricevute_other": "{{count}} ricevute",
+      "vedi": "Vedi",
+      "vedi_ricevute_aria": "Vedi le ricevute"
+    },
+    "abbonamenti": {
+      "titolo": "Abbonamenti attivi per tipo",
+      "vuoto": "Nessun abbonamento attivo. Si assegnano dalla scheda del cliente.",
+      "tipo_aria_one": "{{nome}}: {{count}} abbonamento attivo. Mostra i clienti",
+      "tipo_aria_other": "{{nome}}: {{count}} abbonamenti attivi. Mostra i clienti"
+    },
+    "nascosti": {
+      "testo": "Tutti i riquadri sono nascosti. Si riattivano dalle Impostazioni.",
+      "vai": "Vai alle Impostazioni"
     }
   },
   "changelog": {

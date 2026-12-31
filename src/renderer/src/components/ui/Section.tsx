@@ -31,7 +31,7 @@ export default function Section({
       className={`card overflow-hidden ${className}`}
       data-testid={dataTestId}
     >
-      <div className={`flex items-center justify-between gap-4 px-6 py-4 ${titoloGrande ? 'min-h-[4.5rem]' : ''}`}>
+      <div className={`flex flex-wrap items-center justify-between gap-4 px-6 py-4 ${titoloGrande ? 'min-h-[4.5rem]' : ''}`}>
         <div className="min-w-0">
           <h3
             className={`font-semibold text-gray-900 dark:text-gray-100 ${titoloGrande ? 'text-lg tracking-tight' : 'text-base'}`}

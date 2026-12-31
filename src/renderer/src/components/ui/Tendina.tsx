@@ -9,6 +9,10 @@ export interface OpzioneTendina {
   label: string
   /** Colore del pallino accanto all'etichetta (es. il colore di un tipo di abbonamento). */
   colore?: string | null
+  /** Richiama onChange anche se è già la scelta (es. una voce che apre una finestra). */
+  ripetibile?: boolean
+  /** data-testid della voce, al posto di quello generico. */
+  testId?: string
 }
 
 interface TendinaProps {
@@ -19,6 +23,8 @@ interface TendinaProps {
   disabled?: boolean
   /** Etichetta dentro il campo chiuso («Etichetta: valore»), che diventa largo quanto il contenuto. */
   etichettaInterna?: string
+  /** L'elenco (largo almeno 208 px) si allinea al bordo destro del campo. */
+  allineaDestra?: boolean
   /** Aspetto del campo chiuso: di default quello delle select del form (`selectClass`). */
   className?: string
   'aria-label'?: string
@@ -36,7 +42,8 @@ const PAUSA_RICERCA_MS = 700
 interface Posizione {
   top?: number
   bottom?: number
-  left: number
+  left?: number
+  right?: number
   minWidth: number
 }
 
@@ -56,6 +63,7 @@ export default function Tendina({
   id,
   disabled,
   etichettaInterna,
+  allineaDestra = false,
   className = etichettaInterna ? selectBase : selectClass,
   'aria-label': ariaLabel,
   'aria-invalid': ariaInvalid,
@@ -85,7 +93,7 @@ export default function Tendina({
   function scegli(i: number): void {
     const o = opzioni[i]
     setAperta(false)
-    if (o && o.value !== value) onChange(o.value)
+    if (o && (o.value !== value || o.ripetibile)) onChange(o.value)
   }
 
   /** Prima voce (dopo `da`) la cui etichetta inizia con quanto digitato di recente. */
@@ -110,12 +118,15 @@ export default function Tendina({
     const r = pulsante.current.getBoundingClientRect()
     const altezza = Math.min(opzioni.length * ALTEZZA_VOCE + 8, ALTEZZA_MASSIMA)
     const sotto = window.innerHeight - r.bottom
+    const orizzontale = allineaDestra
+      ? { right: document.documentElement.clientWidth - r.right, minWidth: Math.max(r.width, 208) }
+      : { left: r.left, minWidth: r.width }
     setPosizione(
       sotto < altezza + 8 && r.top > sotto
-        ? { bottom: window.innerHeight - r.top + 4, left: r.left, minWidth: r.width }
-        : { top: r.bottom + 4, left: r.left, minWidth: r.width },
+        ? { bottom: window.innerHeight - r.top + 4, ...orizzontale }
+        : { top: r.bottom + 4, ...orizzontale },
     )
-  }, [aperta, opzioni.length])
+  }, [aperta, opzioni.length, allineaDestra])
 
   // La voce attiva resta visibile mentre si scorre da tastiera
   useEffect(() => {
@@ -265,6 +276,7 @@ export default function Tendina({
               top: posizione.top,
               bottom: posizione.bottom,
               left: posizione.left,
+              right: posizione.right,
               minWidth: posizione.minWidth,
               maxHeight: ALTEZZA_MASSIMA,
             }}
@@ -278,7 +290,7 @@ export default function Tendina({
                   id={idVoce(i)}
                   role="option"
                   aria-selected={selezionata}
-                  data-testid={dataTestId ? `${dataTestId}-opzione` : undefined}
+                  data-testid={o.testId ?? (dataTestId ? `${dataTestId}-opzione` : undefined)}
                   data-value={o.value}
                   // mousedown non deve togliere il focus al campo
                   onMouseDown={(e) => e.preventDefault()}

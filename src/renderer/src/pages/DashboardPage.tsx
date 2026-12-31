@@ -1,6 +1,6 @@
 /**
- * DashboardPage — pagina iniziale: prima ciò che va gestito, poi l'andamento del periodo,
- * infine la situazione dei clienti. I widget visibili seguono settings.dashboard_widgets.
+ * DashboardPage — pagina iniziale: il riepilogo del periodo, poi ciò che va gestito e le
+ * scadenze, infine abbonamenti e compleanni. I widget visibili seguono settings.dashboard_widgets.
  *
  * Due caricamenti separati: la «situazione» (scadenze, da gestire, clienti, compleanni)
  * non dipende dal periodo; l'«andamento» sì, e solo lui si ricarica al cambio di periodo.
@@ -10,13 +10,14 @@ import { useTranslation } from 'react-i18next'
 import { useSettings } from '../context/SettingsContext'
 import DaGestireWidget from '../components/dashboard/DaGestireWidget'
 import ScadenzeWidget, { type FiltroScadenze } from '../components/dashboard/ScadenzeWidget'
-import AndamentoWidget from '../components/dashboard/AndamentoWidget'
-import ClientiAttiviWidget from '../components/dashboard/ClientiAttiviWidget'
+import RiepilogoWidget from '../components/dashboard/RiepilogoWidget'
+import AbbonamentiPerTipoWidget from '../components/dashboard/AbbonamentiPerTipoWidget'
 import CompleanniBadge from '../components/dashboard/CompleanniBadge'
 import VociDaIncassareDialog, { type VarianteVoci } from '../components/dashboard/VociDaIncassareDialog'
 import { calcolaPeriodo } from '../components/dashboard/PeriodSelector'
 import Button from '../components/ui/Button'
 import Spinner from '../components/ui/Spinner'
+import { AzioniTestata } from '../components/ui/Testata'
 import { alertErrorClass } from '../components/ui/form-classes'
 import type {
   WidgetIndicatori,
@@ -38,6 +39,8 @@ interface Situazione {
   scadenze: ClienteInScadenza[]
   abbonamenti: AbbonamentoPerTipo[]
   compleanni: CompleannoDellaSett[]
+  /** Quante voci compongono il totale «da incassare». */
+  vociDaIncassare: number
 }
 
 interface Andamento {
@@ -95,14 +98,15 @@ export default function DashboardPage({
     const oggi = toIso(oggiDate)
     const fra6 = new Date(oggiDate)
     fra6.setDate(oggiDate.getDate() + 6)
-    const [indicatori, scadenze, abbonamenti, compleanni] = await Promise.all([
+    const [indicatori, scadenze, abbonamenti, compleanni, voci] = await Promise.all([
       // dal/al servono solo a incassi_pagati, che qui non si usa: l'andamento ha la sua chiamata
       window.api.dashboard.indicatori({ oggi, giorniCert, giorniIsc, giorniAbb, dal: oggi, al: oggi }),
       window.api.dashboard.scadenze({ oggi, giorniCert, giorniIsc, giorniAbb }),
       window.api.dashboard.abbonamenti({ soloAttivi: true }),
       window.api.dashboard.compleanni({ dalGiorno: oggi, alGiorno: toIso(fra6) }),
+      window.api.dashboard.vociDaIncassare(),
     ])
-    setSituazione({ indicatori, scadenze, abbonamenti, compleanni })
+    setSituazione({ indicatori, scadenze, abbonamenti, compleanni, vociDaIncassare: voci.length })
   }, [giorniCert, giorniIsc, giorniAbb])
 
   const caricaAndamento = useCallback(async (): Promise<void> => {
@@ -179,55 +183,99 @@ export default function DashboardPage({
   }
 
   const giorniFinestra = Math.max(giorniCert, giorniIsc, giorniAbb)
-  const mostraAndamento = mostra.incassi || mostra.iscrizioni
-  const mostraClienti = mostra.daGestire || mostra.abbonamenti
+  const mostraRiepilogo = mostra.abbonamenti || mostra.iscrizioni || mostra.incassi
+  const nienteDaMostrare =
+    !mostraRiepilogo && !mostra.daGestire && !mostra.scadenze && !mostra.compleanni
+  const incassi = andamento?.incassi
 
   return (
     <div data-testid="dashboard" className="space-y-6">
-      {/* Il titolo "Dashboard" è già nella testata della shell */}
-      <div className="flex flex-wrap items-center justify-end gap-4">
-        {aggiornataAlle && (
-          <p className="text-sm text-gray-600 dark:text-gray-300" aria-live="polite">
-            {t('dashboard.stato.aggiornata_alle', {
-              ora: aggiornataAlle.toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' }),
-            })}
-          </p>
-        )}
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={() => void aggiornaTutto()}
-          disabled={inAggiornamento}
-          data-testid="btn-aggiorna-dashboard"
-        >
-          {inAggiornamento ? <Spinner label={null} /> : null}
-          {t('dashboard.stato.aggiorna')}
-        </Button>
-      </div>
+      <AzioniTestata>
+        <div className="flex items-center gap-2">
+          {aggiornataAlle && (
+            <p className="text-sm text-gray-600 dark:text-gray-400" aria-live="polite">
+              {t('dashboard.stato.aggiornata_alle', {
+                ora: aggiornataAlle.toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' }),
+              })}
+            </p>
+          )}
+          <Button
+            variant="secondary"
+            onClick={() => void aggiornaTutto()}
+            disabled={inAggiornamento}
+            aria-busy={inAggiornamento}
+            className="relative"
+            data-testid="btn-aggiorna-dashboard"
+          >
+            {/* Lo spinner si sovrappone al testo: il pulsante non cambia larghezza */}
+            <span className={inAggiornamento ? 'opacity-0' : ''}>{t('dashboard.stato.aggiorna')}</span>
+            {inAggiornamento && (
+              <span className="absolute inset-0 flex items-center justify-center">
+                <Spinner label={null} />
+              </span>
+            )}
+          </Button>
+        </div>
+      </AzioniTestata>
 
       {errore && <BannerErrore onRiprova={() => void aggiornaTutto()} />}
 
-      {/* Prima fascia: ciò che chiede un intervento */}
+      {nienteDaMostrare && (
+        <div className="card flex flex-col items-center gap-4 p-8 text-center">
+          <p className="text-sm text-gray-600 dark:text-gray-400">{t('dashboard.nascosti.testo')}</p>
+          <Button onClick={() => onNavigate('settings')}>{t('dashboard.nascosti.vai')}</Button>
+        </div>
+      )}
+
+      {mostraRiepilogo && (
+        <RiepilogoWidget
+          periodo={periodoEffettivo}
+          onPeriodoChange={onPeriodoChange}
+          inCaricamento={andamentoInCaricamento}
+          mostraClientiAttivi={mostra.abbonamenti}
+          mostraNuoviIscritti={mostra.iscrizioni}
+          mostraIncassi={mostra.incassi}
+          clientiAttivi={situazione.indicatori.soci_attivi}
+          nuoviIscritti={andamento?.nuoveIscrizioni.totale ?? null}
+          daIncassare={situazione.indicatori.incassi_da_incassare}
+          voci={situazione.vociDaIncassare}
+          incassato={incassi?.incassato ?? null}
+          ricevute={incassi?.ricevute_emesse ?? 0}
+          onVediClienti={() => onNavigate('clients', { filtro: 'iscrizione_attiva' })}
+          onVediVoci={() => setVociAperte('da_incassare')}
+          onVediRicevute={() => onNavigate('receipts', { dal, al })}
+        />
+      )}
+
       {(mostra.daGestire || mostra.scadenze) && (
-        <div className={mostra.daGestire && mostra.scadenze ? 'grid gap-6 lg:grid-cols-5 items-start' : ''}>
+        <div
+          className={`grid items-start gap-6 ${
+            mostra.daGestire && mostra.scadenze
+              ? 'grid-cols-1 min-[1200px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]'
+              : 'grid-cols-1'
+          }`}
+        >
           {mostra.daGestire && (
-            <div className="lg:col-span-2">
-              <DaGestireWidget
-                data={situazione.indicatori}
-                giorniCert={giorniCert}
-                giorniIsc={giorniIsc}
-                giorniAbb={giorniAbb}
-                onCertificatiScaduti={filtroDaScadenze && (() => filtroDaScadenze('certificato'))}
-                onCertificatiInScadenza={filtroDaScadenze && (() => filtroDaScadenze('certificato'))}
-                onIscrizioniInScadenza={filtroDaScadenze && (() => filtroDaScadenze('iscrizione'))}
-                onAbbonamentiInScadenza={filtroDaScadenze && (() => filtroDaScadenze('abbonamento'))}
-                onDaRinnovare={() => onNavigate('clients', { filtro: 'iscrizione_scaduta' })}
-                onDaIncassare={() => setVociAperte('da_incassare')}
-              />
-            </div>
+            <DaGestireWidget
+              data={situazione.indicatori}
+              giorniCert={giorniCert}
+              giorniIsc={giorniIsc}
+              giorniAbb={giorniAbb}
+              onCertificatiScaduti={filtroDaScadenze && (() => filtroDaScadenze('certificato'))}
+              onCertificatiInScadenza={filtroDaScadenze && (() => filtroDaScadenze('certificato'))}
+              onIscrizioniInScadenza={filtroDaScadenze && (() => filtroDaScadenze('iscrizione'))}
+              onAbbonamentiInScadenza={filtroDaScadenze && (() => filtroDaScadenze('abbonamento'))}
+              onDaRinnovare={() => onNavigate('clients', { filtro: 'iscrizione_scaduta' })}
+              onDaIncassare={mostra.incassi ? undefined : () => setVociAperte('da_incassare')}
+              senzaRicevuta={
+                incassi ? { voci: incassi.senza_ricevuta_voci, totale: incassi.senza_ricevuta_totale } : null
+              }
+              inCaricamento={andamentoInCaricamento}
+              onSenzaRicevuta={() => setVociAperte('senza_ricevuta')}
+            />
           )}
           {mostra.scadenze && (
-            <div ref={scadenzeRef} className="lg:col-span-3 scroll-mt-4">
+            <div ref={scadenzeRef} className="min-w-0 scroll-mt-4">
               <ScadenzeWidget
                 voci={situazione.scadenze}
                 filtro={filtroScadenze}
@@ -240,29 +288,17 @@ export default function DashboardPage({
         </div>
       )}
 
-      {/* Seconda fascia: l'andamento del periodo scelto */}
-      {mostraAndamento && (
-        <AndamentoWidget
-          periodo={periodoEffettivo}
-          onPeriodoChange={onPeriodoChange}
-          incassi={andamento?.incassi ?? null}
-          nuoveIscrizioni={andamento?.nuoveIscrizioni ?? null}
-          mostraIncassi={mostra.incassi}
-          mostraIscrizioni={mostra.iscrizioni}
-          inCaricamento={andamentoInCaricamento}
-          onVediRicevute={() => onNavigate('receipts', { dal, al })}
-          onVediSenzaRicevuta={() => setVociAperte('senza_ricevuta')}
-        />
-      )}
-
-      {/* Terza fascia: la situazione dei clienti */}
-      {(mostraClienti || mostra.compleanni) && (
-        <div className={mostraClienti && mostra.compleanni ? 'grid gap-6 lg:grid-cols-2 items-start' : ''}>
-          {mostraClienti && (
-            <ClientiAttiviWidget
-              clientiAttivi={mostra.daGestire ? situazione.indicatori.soci_attivi : null}
-              abbonamenti={mostra.abbonamenti ? situazione.abbonamenti : null}
-              onVediClienti={() => onNavigate('clients', { filtro: 'iscrizione_attiva' })}
+      {(mostra.abbonamenti || mostra.compleanni) && (
+        <div
+          className={`grid items-start gap-6 ${
+            mostra.abbonamenti && mostra.compleanni
+              ? 'grid-cols-1 min-[1200px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]'
+              : 'grid-cols-1'
+          }`}
+        >
+          {mostra.abbonamenti && (
+            <AbbonamentiPerTipoWidget
+              abbonamenti={situazione.abbonamenti}
               onVediPerTipo={(tipoId) => onNavigate('clients', { filtro: 'abbonamento', tipoAbbonamentoId: tipoId })}
             />
           )}

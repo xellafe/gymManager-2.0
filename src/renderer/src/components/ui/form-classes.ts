@@ -46,6 +46,10 @@ export const tdDestraClass = `${tdComune} text-right`
 export const linkClass =
   'rounded font-medium text-primary-700 dark:text-primary-300 hover:underline underline-offset-4'
 
+/** Fondo di una finestra: linea a tutta larghezza e pulsanti a destra. */
+export const piedeFinestraClass =
+  '-mx-6 -mb-6 flex justify-end gap-2 border-t border-gray-200 dark:border-gray-700 px-6 py-4'
+
 /** Messaggio d'errore in un riquadro. */
 export const alertErrorClass =
   'rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-400'

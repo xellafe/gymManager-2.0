@@ -552,7 +552,7 @@
     "widget_scadenze": "Expiries",
     "widget_incassi": "Period income",
     "widget_abbonamenti": "Active clients and subscriptions by type",
-    "widget_tesseramenti": "New memberships in the period",
+    "widget_tesseramenti": "New members in the period",
     "widget_compleanni": "Birthdays in the next 7 days"
   },
   "dashboard": {
@@ -566,12 +566,14 @@
       "questo_mese": "This month",
       "ultimi_30": "Last 30 days",
       "quest_anno": "This year",
-      "personalizzato": "Custom",
+      "personalizzato": "Custom…",
       "dal": "From",
-      "al": "to",
+      "al": "To",
       "intervallo": "From {{dal}} to {{al}}",
-      "errore_intervallo": "The start date must be on or before the end date.",
-      "errore_date": "Enter both dates."
+      "errore_intervallo": "“From” must come before “To”.",
+      "errore_date": "Enter both dates.",
+      "titolo": "Custom period",
+      "applica": "Apply"
     },
     "da_gestire": {
       "titolo": "To handle",
@@ -584,9 +586,12 @@
       "entro_giorni_one": "Within {{count}} day",
       "entro_giorni_other": "Within {{count}} days",
       "da_rinnovare": "Memberships to renew",
-      "da_rinnovare_dettaglio": "Clients with an expired membership and no active one",
+      "da_rinnovare_dettaglio": "Membership expired and none active",
       "da_incassare": "To collect",
-      "da_incassare_dettaglio": "Memberships and subscriptions not yet paid"
+      "da_incassare_dettaglio": "Memberships and subscriptions not yet paid",
+      "senza_ricevuta": "Payments without receipt",
+      "senza_ricevuta_dettaglio_one": "{{count}} payment in the period",
+      "senza_ricevuta_dettaglio_other": "{{count}} payments in the period"
     },
     "scadenze": {
       "titolo": "Expiries",
@@ -617,30 +622,6 @@
       "vuoto_other": "No expiries in the next {{count}} days.",
       "vuoto_filtro": "No expiries of this type."
     },
-    "andamento": {
-      "titolo": "Period overview",
-      "incassato": "Collected",
-      "incassato_dettaglio": "Payments recorded in the period",
-      "ricevute": "Receipts issued",
-      "ricevute_conteggio_one": "{{count}} receipt",
-      "ricevute_conteggio_other": "{{count}} receipts",
-      "vedi_ricevute": "View receipts",
-      "nuove_iscrizioni": "New memberships",
-      "nuove_iscrizioni_dettaglio": "Memberships started in the period",
-      "senza_ricevuta_one": "{{importo}} without a receipt ({{count}} payment)",
-      "senza_ricevuta_other": "{{importo}} without a receipt ({{count}} payments)",
-      "vedi_senza_ricevuta": "See which"
-    },
-    "clienti": {
-      "titolo": "Active clients",
-      "conteggio_one": "client with an active membership",
-      "conteggio_other": "clients with an active membership",
-      "vedi_elenco": "View list",
-      "per_tipo": "Active subscriptions by type",
-      "nessun_abbonamento": "No active subscriptions. Assign them from the client's card.",
-      "tipo_aria_one": "{{nome}}: {{count}} active subscription. Show clients",
-      "tipo_aria_other": "{{nome}}: {{count}} active subscriptions. Show clients"
-    },
     "compleanni": {
       "titolo": "Birthdays in the next 7 days",
       "vuoto": "No birthdays in the next 7 days.",
@@ -651,16 +632,16 @@
       "titolo": "To collect",
       "riepilogo_one": "{{count}} unpaid item, totalling {{totale}}.",
       "riepilogo_other": "{{count}} unpaid items, totalling {{totale}}.",
-      "istruzioni": "To mark them as paid or issue the receipt, open the client's card.",
       "vuoto": "Nothing to collect.",
       "tabella": "Items to collect",
       "colonne": {
         "cliente": "Client",
         "voce": "Item",
-        "periodo": "Period",
         "importo": "Amount"
       },
-      "periodo": "{{dal}} – {{al}}"
+      "periodo": "{{dal}} – {{al}}",
+      "apri_scheda": "Open record",
+      "apri_scheda_aria": "Open record: {{nome}}"
     },
     "senza_ricevuta": {
       "titolo": "Payments without a receipt",
@@ -669,7 +650,35 @@
       "istruzioni": "To issue one, open the client record. If the payment is documented elsewhere, nothing else is needed.",
       "vuoto": "Every payment in the period has a receipt.",
       "tabella": "Payments without a receipt",
-      "pagata_il": "Paid on"
+      "pagata_il": "Paid on {{data}}"
+    },
+    "riepilogo": {
+      "titolo": "Summary",
+      "clienti": "Clients",
+      "clienti_attivi": "Active clients",
+      "nuovi_iscritti": "New members",
+      "vedi_elenco": "View list",
+      "vedi_elenco_aria": "View client list",
+      "incassi": "Payments",
+      "da_incassare": "To collect",
+      "incassato": "Collected",
+      "voci_one": "{{count}} item",
+      "voci_other": "{{count}} items",
+      "vedi_voci": "See which",
+      "ricevute_one": "{{count}} receipt",
+      "ricevute_other": "{{count}} receipts",
+      "vedi": "View",
+      "vedi_ricevute_aria": "View receipts"
+    },
+    "abbonamenti": {
+      "titolo": "Active subscriptions by type",
+      "vuoto": "No active subscriptions. Assign them from the client's card.",
+      "tipo_aria_one": "{{nome}}: {{count}} active subscription. Show clients",
+      "tipo_aria_other": "{{nome}}: {{count}} active subscriptions. Show clients"
+    },
+    "nascosti": {
+      "testo": "All panels are hidden. You can turn them back on in Settings.",
+      "vai": "Go to Settings"
     }
   },
   "changelog": {

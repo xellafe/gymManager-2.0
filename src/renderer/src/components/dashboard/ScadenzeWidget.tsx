@@ -6,6 +6,7 @@ import Section from '../ui/Section'
 import { formatNomeCliente } from '../../utils/dominio'
 import { formatData } from '../../utils/formato'
 import Chevron from './Chevron'
+import { linkClass } from '../ui/form-classes'
 
 export type FiltroScadenze = 'tutte' | ClienteInScadenza['tipo']
 
@@ -19,7 +20,8 @@ interface ScadenzeWidgetProps {
 }
 
 const FILTRI: FiltroScadenze[] = ['tutte', 'certificato', 'iscrizione', 'abbonamento']
-const MAX_PER_GRUPPO = 8
+/** Righe visibili in tutto finché non si preme «Mostra tutte». */
+const RIGHE_VISIBILI = 4
 
 /**
  * Scadenze di certificati, iscrizioni e abbonamenti. Le voci arrivano già ordinate per urgenza
@@ -33,6 +35,7 @@ export default function ScadenzeWidget({
   onNavigateCliente,
 }: ScadenzeWidgetProps): React.JSX.Element {
   const { t } = useTranslation()
+  const [espanso, setEspanso] = useState(false)
 
   const conteggi: Record<FiltroScadenze, number> = {
     tutte: voci.length,
@@ -45,60 +48,79 @@ export default function ScadenzeWidget({
   const prossime = filtrate.filter((v) => v.giorni_alla_scadenza >= 0)
   const passate = filtrate.filter((v) => v.giorni_alla_scadenza < 0)
 
-  return (
-    <Section title={t('dashboard.scadenze.titolo')} flush data-testid="widget-scadenze">
-      <div
-        className="flex flex-wrap gap-1 px-6 pt-4"
-        role="group"
-        aria-label={t('dashboard.scadenze.filtro_aria')}
-      >
-        {FILTRI.map((f) => {
-          const attivo = filtro === f
-          return (
-            <button
-              key={f}
-              type="button"
-              aria-pressed={attivo}
-              data-testid={`filtro-scadenze-${f}`}
-              onClick={() => onFiltroChange(f)}
-              className={[
-                'min-h-8 px-3 rounded-full text-sm font-medium border transition-colors',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
-                attivo
-                  ? 'bg-gray-900 dark:bg-gray-100 border-gray-900 dark:border-gray-100 text-white dark:text-gray-900'
-                  : 'bg-white dark:bg-gray-900 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800',
-              ].join(' ')}
-            >
-              {t(`dashboard.scadenze.filtri.${f}`)}
-              <span className="ml-2 tabular-nums opacity-80">{conteggi[f]}</span>
-            </button>
-          )
-        })}
-      </div>
+  // Le passate vengono prima, ma lasciano sempre posto ad almeno una prossima
+  const passateVisibili = espanso
+    ? passate
+    : passate.slice(0, prossime.length > 0 ? RIGHE_VISIBILI - 1 : RIGHE_VISIBILI)
+  const prossimeVisibili = espanso ? prossime : prossime.slice(0, RIGHE_VISIBILI - passateVisibili.length)
 
+  const filtri = (
+    <div className="-my-4 flex gap-6 max-[1279px]:gap-4" role="group" aria-label={t('dashboard.scadenze.filtro_aria')}>
+      {FILTRI.map((f) => {
+        const attivo = filtro === f
+        return (
+          <button
+            key={f}
+            type="button"
+            aria-pressed={attivo}
+            data-testid={`filtro-scadenze-${f}`}
+            onClick={() => onFiltroChange(f)}
+            className={[
+              'h-[4.5rem] border-y-2 border-t-transparent text-sm font-medium whitespace-nowrap transition-colors',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500',
+              attivo
+                ? 'border-b-primary-700 dark:border-b-primary-400 text-primary-700 dark:text-primary-300'
+                : 'border-b-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100',
+            ].join(' ')}
+          >
+            {t(`dashboard.scadenze.filtri.${f}`)} <span className="font-normal tabular-nums">{conteggi[f]}</span>
+          </button>
+        )
+      })}
+    </div>
+  )
+
+  return (
+    <Section title={t('dashboard.scadenze.titolo')} titoloGrande flush actions={filtri} data-testid="widget-scadenze">
       {filtrate.length === 0 ? (
-        <p className="px-6 py-8 text-sm text-gray-600 dark:text-gray-300 text-center">
+        <p className="px-6 py-8 text-sm text-gray-600 dark:text-gray-400 text-center">
           {filtro === 'tutte'
             ? t('dashboard.scadenze.vuoto', { count: giorniFinestra })
             : t('dashboard.scadenze.vuoto_filtro')}
         </p>
       ) : (
-        <div className="pb-2">
-          {prossime.length > 0 && (
-            <GruppoScadenze
-              titolo={t('dashboard.scadenze.prossime')}
-              voci={prossime}
-              onNavigateCliente={onNavigateCliente}
-            />
-          )}
+        <>
           {passate.length > 0 && (
             <GruppoScadenze
               titolo={t('dashboard.scadenze.passate')}
-              voci={passate}
+              totale={passate.length}
+              voci={passateVisibili}
               onNavigateCliente={onNavigateCliente}
             />
           )}
-        </div>
+          {prossime.length > 0 && (
+            <GruppoScadenze
+              titolo={t('dashboard.scadenze.prossime')}
+              totale={prossime.length}
+              voci={prossimeVisibili}
+              onNavigateCliente={onNavigateCliente}
+            />
+          )}
+          {filtrate.length > RIGHE_VISIBILI && (
+            <div className="border-t border-gray-100 dark:border-gray-800 px-6 py-1">
+              <button
+                type="button"
+                aria-expanded={espanso}
+                onClick={() => setEspanso((e) => !e)}
+                className={`${linkClass} min-h-10 text-sm`}
+              >
+                {espanso
+                  ? t('dashboard.scadenze.mostra_meno')
+                  : t('dashboard.scadenze.mostra_tutte', { count: filtrate.length })}
+              </button>
+            </div>
+          )}
+        </>
       )}
     </Section>
   )
@@ -106,41 +128,25 @@ export default function ScadenzeWidget({
 
 interface GruppoProps {
   titolo: string
+  /** Quante sono in tutto, anche se ne vengono mostrate meno. */
+  totale: number
   voci: ClienteInScadenza[]
   onNavigateCliente: (clienteId: number) => void
 }
 
-function GruppoScadenze({ titolo, voci, onNavigateCliente }: GruppoProps): React.JSX.Element {
-  const { t } = useTranslation()
-  const [espanso, setEspanso] = useState(false)
-  const visibili = espanso ? voci : voci.slice(0, MAX_PER_GRUPPO)
-
+function GruppoScadenze({ titolo, totale, voci, onNavigateCliente }: GruppoProps): React.JSX.Element {
   return (
-    <div className="mt-4">
-      <h4 className="px-6 pb-1 text-xs font-semibold text-gray-600 dark:text-gray-300">
-        {titolo} <span className="tabular-nums font-normal">({voci.length})</span>
+    <div className="border-t border-gray-100 dark:border-gray-800 first:border-t-0">
+      <h4 className="flex min-h-8 items-center px-6 bg-gray-50 dark:bg-[#182132] text-sm font-medium text-gray-600 dark:text-gray-400">
+        {titolo} ({totale})
       </h4>
-      <ul className="divide-y divide-gray-100 dark:divide-gray-800">
-        {visibili.map((voce, idx) => (
+      <ul className="divide-y divide-gray-100 dark:divide-gray-800 border-t border-gray-100 dark:border-gray-800">
+        {voci.map((voce, idx) => (
           <li key={`${voce.tipo}-${voce.cliente_id}-${voce.data_scadenza}-${idx}`}>
             <RigaScadenza voce={voce} onNavigateCliente={onNavigateCliente} />
           </li>
         ))}
       </ul>
-      {voci.length > MAX_PER_GRUPPO && (
-        <div className="px-6 pt-2">
-          <button
-            type="button"
-            aria-expanded={espanso}
-            onClick={() => setEspanso((e) => !e)}
-            className="min-h-8 text-sm font-medium text-primary-700 dark:text-primary-400 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded"
-          >
-            {espanso
-              ? t('dashboard.scadenze.mostra_meno')
-              : t('dashboard.scadenze.mostra_tutte', { count: voci.length })}
-          </button>
-        </div>
-      )}
     </div>
   )
 }
@@ -159,22 +165,22 @@ function RigaScadenza({
     <button
       type="button"
       onClick={() => onNavigateCliente(voce.cliente_id)}
-      className="group w-full flex items-center gap-4 px-6 py-3 text-left hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
+      className="group w-full min-h-16 flex items-center gap-4 px-6 py-2 text-left hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
     >
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+        <span className="block text-base font-semibold text-gray-900 dark:text-gray-100 truncate">
           {formatNomeCliente(voce)}
         </span>
-        <span className="block text-xs text-gray-600 dark:text-gray-300 truncate">
+        <span className="block text-sm text-gray-600 dark:text-gray-400 truncate">
           {t(`dashboard.scadenze.tipo.${voce.tipo}`)} · {nomeTipo(voce, t)}
         </span>
       </span>
-      <span className="shrink-0 text-right">
-        <Badge variant={varianteGiorni(giorni)}>{etichettaGiorni(giorni, t)}</Badge>
-        <span className="block mt-1 text-xs text-gray-600 dark:text-gray-300 tabular-nums">
-          {formatData(voce.data_scadenza)}
-        </span>
+      <span className="shrink-0 text-sm text-gray-600 dark:text-gray-400 tabular-nums">
+        {formatData(voce.data_scadenza)}
       </span>
+      <Badge variant={varianteGiorni(giorni)} className="shrink-0">
+        {etichettaGiorni(giorni, t)}
+      </Badge>
       <Chevron />
     </button>
   )

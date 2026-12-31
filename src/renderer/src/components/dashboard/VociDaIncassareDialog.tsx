@@ -5,7 +5,16 @@ import type { DashboardPeriodo } from './types'
 import Modal from '../ui/Modal'
 import Button from '../ui/Button'
 import Spinner from '../ui/Spinner'
-import { alertErrorClass, theadClass, thClass } from '../ui/form-classes'
+import {
+  alertErrorClass,
+  linkClass,
+  piedeFinestraClass,
+  tdCentroClass,
+  tdClass,
+  thCentroClass,
+  theadClass,
+  thClass,
+} from '../ui/form-classes'
 import { formatNomeCliente } from '../../utils/dominio'
 import { formatData, formatValuta } from '../../utils/formato'
 
@@ -65,12 +74,17 @@ export default function VociDaIncassareDialog({
   }, [isOpen, carica])
 
   const totale = voci?.reduce((acc, v) => acc + v.prezzo, 0) ?? 0
-  const conDataPagamento = variante === 'senza_ricevuta'
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={t(`${chiavi}.titolo`)} maxWidth="max-w-3xl">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={t(`${chiavi}.titolo`)}
+      maxWidth="max-w-[45rem]"
+      senzaPulsanteChiudi
+    >
       {errore ? (
-        <div className={`${alertErrorClass} flex items-center justify-between gap-4`} role="alert">
+        <div className={`${alertErrorClass} mb-4 flex items-center justify-between gap-4`} role="alert">
           <span>{t('common.error_generic')}</span>
           <Button variant="secondary" size="sm" onClick={() => void carica()}>
             {t('common.riprova')}
@@ -79,55 +93,62 @@ export default function VociDaIncassareDialog({
       ) : voci === null ? (
         <Spinner className="py-6 justify-center" />
       ) : voci.length === 0 ? (
-        <p className="py-4 text-sm text-gray-600 dark:text-gray-300">{t(`${chiavi}.vuoto`)}</p>
+        <p className="pb-6 text-sm text-gray-600 dark:text-gray-300">{t(`${chiavi}.vuoto`)}</p>
       ) : (
-        <div className="space-y-4">
-          <p className="text-sm text-gray-700 dark:text-gray-200">
-            {t(`${chiavi}.riepilogo`, { count: voci.length, totale: formatValuta(totale) })}{' '}
-            {t(`${chiavi}.istruzioni`)}
+        <>
+          <p className="-mt-2 mb-4 text-sm text-gray-700 dark:text-gray-300">
+            {t(`${chiavi}.riepilogo`, { count: voci.length, totale: formatValuta(totale) })}
+            {variante === 'senza_ricevuta' && ` ${t('dashboard.senza_ricevuta.istruzioni')}`}
           </p>
-          <div className="max-h-[60vh] overflow-y-auto rounded-lg border border-gray-200 dark:border-gray-700">
-            <table className="w-full text-sm" aria-label={t(`${chiavi}.tabella`)}>
+          <div className="-mx-6 max-h-[60vh] overflow-y-auto">
+            <table className="w-full border-separate border-spacing-0" aria-label={t(`${chiavi}.tabella`)}>
               <thead className={`${theadClass} sticky top-0`}>
                 <tr>
                   <th scope="col" className={thClass}>{t('dashboard.da_incassare.colonne.cliente')}</th>
                   <th scope="col" className={thClass}>{t('dashboard.da_incassare.colonne.voce')}</th>
+                  <th scope="col" className={thCentroClass}>{t('dashboard.da_incassare.colonne.importo')}</th>
                   <th scope="col" className={thClass}>
-                    {conDataPagamento ? t('dashboard.senza_ricevuta.pagata_il') : t('dashboard.da_incassare.colonne.periodo')}
+                    <span className="sr-only">{t('common.actions')}</span>
                   </th>
-                  <th scope="col" className={`${thClass} text-right`}>{t('dashboard.da_incassare.colonne.importo')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+              <tbody>
                 {voci.map((v) => (
                   <tr key={`${v.tipo}-${v.voce_id}`}>
-                    <td className="px-4 py-2">
+                    <td className={`${tdClass} font-semibold`}>{formatNomeCliente(v)}</td>
+                    <td className={tdClass}>
+                      {v.nome_tipo}
+                      <span className="block text-gray-600 dark:text-gray-400 tabular-nums">
+                        {t(`dashboard.scadenze.tipo.${v.tipo}`)} ·{' '}
+                        {/* Le date non si spezzano: a capo si va solo dopo il punto */}
+                        <span className="whitespace-nowrap">
+                          {v.data_pagamento
+                            ? t('dashboard.senza_ricevuta.pagata_il', { data: formatData(v.data_pagamento) })
+                            : t('dashboard.da_incassare.periodo', { dal: formatData(v.data_inizio), al: formatData(v.data_scadenza) })}
+                        </span>
+                      </span>
+                    </td>
+                    <td className={`${tdCentroClass} tabular-nums whitespace-nowrap`}>{formatValuta(v.prezzo)}</td>
+                    <td className={`${tdClass} whitespace-nowrap`}>
                       <button
                         type="button"
                         onClick={() => onApriCliente(v.cliente_id)}
-                        className="text-left font-medium text-primary-700 dark:text-primary-400 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded"
+                        aria-label={t('dashboard.da_incassare.apri_scheda_aria', { nome: formatNomeCliente(v) })}
+                        className={`${linkClass} min-h-10`}
                       >
-                        {formatNomeCliente(v)}
+                        {t('dashboard.da_incassare.apri_scheda')}
                       </button>
-                    </td>
-                    <td className="px-4 py-2 text-gray-700 dark:text-gray-200">
-                      {t(`dashboard.scadenze.tipo.${v.tipo}`)} · {v.nome_tipo}
-                    </td>
-                    <td className="px-4 py-2 text-gray-700 dark:text-gray-200 tabular-nums whitespace-nowrap">
-                      {conDataPagamento && v.data_pagamento
-                        ? formatData(v.data_pagamento)
-                        : t('dashboard.da_incassare.periodo', { dal: formatData(v.data_inizio), al: formatData(v.data_scadenza) })}
-                    </td>
-                    <td className="px-4 py-2 text-right text-gray-900 dark:text-gray-100 tabular-nums whitespace-nowrap">
-                      {formatValuta(v.prezzo)}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </div>
+        </>
       )}
+      <div className={piedeFinestraClass}>
+        <Button onClick={onClose}>{t('common.close')}</Button>
+      </div>
     </Modal>
   )
 }

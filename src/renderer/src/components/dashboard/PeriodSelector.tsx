@@ -1,15 +1,14 @@
-import React, { useEffect, useId, useState } from 'react'
+import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DashboardPeriodo, TipoPeriodo } from './types'
-import { inputBase } from '../ui/form-classes'
 import { formatData } from '../../utils/formato'
-import Icona from '../ui/Icona'
+import Tendina from '../ui/Tendina'
+import { selectBase } from '../ui/form-classes'
+import PeriodoPersonalizzatoDialog from './PeriodoPersonalizzatoDialog'
 
 interface PeriodSelectorProps {
   periodo: DashboardPeriodo
   onPeriodoChange: (periodo: DashboardPeriodo) => void
-  /** Accanto al periodo, es. l'indicatore di caricamento. */
-  stato?: React.ReactNode
 }
 
 const OPZIONI: TipoPeriodo[] = ['mese_corrente', 'ultimi_30', 'anno_corrente', 'personalizzato']
@@ -39,49 +38,12 @@ export function periodoPredefinito(): DashboardPeriodo {
 }
 
 /**
- * Riga del periodo dei dati di andamento: a sinistra i periodi pronti (pulsanti a commutazione,
- * aria-pressed), a destra l'intervallo in vigore, così ciò che cambia sta accanto a ciò che si preme. Con «Personalizzato» il testo dell'intervallo
- * diventa le due date da modificare, nello stesso punto: niente seconda riga né doppioni.
- * L'intervallo personalizzato si applica solo se valido.
+ * L'intervallo in vigore e il menu dei periodi. «Personalizzato…» non cambia nulla da sé:
+ * apre la finestra delle date, anche quando il periodo è già personalizzato.
  */
-export default function PeriodSelector({
-  periodo,
-  onPeriodoChange,
-  stato,
-}: PeriodSelectorProps): React.JSX.Element {
+export default function PeriodSelector({ periodo, onPeriodoChange }: PeriodSelectorProps): React.JSX.Element {
   const { t } = useTranslation()
-  const idBase = useId()
-  const idErrore = `${idBase}-errore`
-
-  // Bozza dell'intervallo personalizzato: si propaga solo quando è valido
-  const [dal, setDal] = useState(periodo.dal)
-  const [al, setAl] = useState(periodo.al)
-  useEffect(() => {
-    setDal(periodo.dal)
-    setAl(periodo.al)
-  }, [periodo.dal, periodo.al])
-
-  const errore = !dal || !al
-    ? t('dashboard.periodo.errore_date')
-    : dal > al
-      ? t('dashboard.periodo.errore_intervallo')
-      : null
-
-  function scegliTipo(tipo: TipoPeriodo): void {
-    if (tipo === 'personalizzato') {
-      onPeriodoChange({ tipo, dal: periodo.dal, al: periodo.al })
-    } else {
-      onPeriodoChange(calcolaPeriodo(tipo))
-    }
-  }
-
-  function aggiornaBozza(nuovoDal: string, nuovoAl: string): void {
-    setDal(nuovoDal)
-    setAl(nuovoAl)
-    if (nuovoDal && nuovoAl && nuovoDal <= nuovoAl) {
-      onPeriodoChange({ tipo: 'personalizzato', dal: nuovoDal, al: nuovoAl })
-    }
-  }
+  const [aperta, setAperta] = useState(false)
 
   const etichette: Record<TipoPeriodo, string> = {
     mese_corrente: t('dashboard.periodo.questo_mese'),
@@ -90,79 +52,39 @@ export default function PeriodSelector({
     personalizzato: t('dashboard.periodo.personalizzato'),
   }
 
-  const campoData = `${inputBase} py-2 w-40`
-  const intervallo = t('dashboard.periodo.intervallo', { dal: formatData(periodo.dal), al: formatData(periodo.al) })
+  function scegli(valore: string): void {
+    const tipo = valore as TipoPeriodo
+    if (tipo === 'personalizzato') setAperta(true)
+    else onPeriodoChange(calcolaPeriodo(tipo))
+  }
 
   return (
-    <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
-      {/* A sinistra i periodi pronti: si sceglie qui, e l'effetto si vede subito accanto */}
-      <div
-        className="inline-flex flex-wrap rounded-lg bg-gray-100 dark:bg-gray-800 p-1 gap-1"
-        role="group"
+    <div className="flex flex-wrap items-center justify-end gap-4">
+      <p className="text-sm text-gray-600 dark:text-gray-400 tabular-nums">
+        {t('dashboard.periodo.intervallo', { dal: formatData(periodo.dal), al: formatData(periodo.al) })}
+      </p>
+      <Tendina
+        value={periodo.tipo}
+        onChange={scegli}
+        opzioni={OPZIONI.map((tipo) => ({
+          value: tipo,
+          label: etichette[tipo],
+          testId: `periodo-${tipo}`,
+          ripetibile: tipo === 'personalizzato',
+        }))}
         aria-label={t('common.seleziona_periodo')}
-      >
-        {OPZIONI.map((opzione) => {
-          const attivo = periodo.tipo === opzione
-          return (
-            <button
-              key={opzione}
-              type="button"
-              aria-pressed={attivo}
-              data-testid={`periodo-${opzione}`}
-              onClick={() => scegliTipo(opzione)}
-              className={[
-                'min-h-8 px-3 rounded-md text-sm font-medium transition-colors',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
-                attivo
-                  ? 'bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100 shadow-sm'
-                  : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100',
-              ].join(' ')}
-            >
-              {etichette[opzione]}
-            </button>
-          )
-        })}
-      </div>
-
-      {/* A destra il periodo in vigore: testo per i periodi pronti, date modificabili per il personalizzato */}
-      <div className="flex flex-col items-end gap-1 ml-auto">
-        <div className="flex flex-wrap items-center justify-end gap-2 min-h-10 text-sm font-medium text-gray-700 dark:text-gray-200 tabular-nums">
-          {/* Prima delle date: allineate a destra, così restano ferme quando compare */}
-          {stato}
-          <Icona nome="calendar" misura={16} className="text-gray-500 dark:text-gray-400" />
-          {periodo.tipo === 'personalizzato' ? (
-            <>
-              <label htmlFor={`${idBase}-dal`}>{t('dashboard.periodo.dal')}</label>
-              <input
-                id={`${idBase}-dal`}
-                type="date"
-                value={dal}
-                onChange={(e) => aggiornaBozza(e.target.value, al)}
-                aria-invalid={errore !== null}
-                aria-describedby={errore ? idErrore : undefined}
-                className={campoData}
-              />
-              <label htmlFor={`${idBase}-al`}>{t('dashboard.periodo.al')}</label>
-              <input
-                id={`${idBase}-al`}
-                type="date"
-                value={al}
-                onChange={(e) => aggiornaBozza(dal, e.target.value)}
-                aria-invalid={errore !== null}
-                aria-describedby={errore ? idErrore : undefined}
-                className={campoData}
-              />
-            </>
-          ) : (
-            <span>{intervallo}</span>
-          )}
-        </div>
-        {periodo.tipo === 'personalizzato' && errore && (
-          <p id={idErrore} className="text-right text-sm text-red-700 dark:text-red-400" role="alert">
-            {errore}
-          </p>
-        )}
-      </div>
+        data-testid="periodo-select"
+        allineaDestra
+        className={selectBase}
+      />
+      {aperta && (
+        <PeriodoPersonalizzatoDialog
+          dal={periodo.dal}
+          al={periodo.al}
+          onApplica={(dal, al) => onPeriodoChange({ tipo: 'personalizzato', dal, al })}
+          onClose={() => setAperta(false)}
+        />
+      )}
     </div>
   )
 }

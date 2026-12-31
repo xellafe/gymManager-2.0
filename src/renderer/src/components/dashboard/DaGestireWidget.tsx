@@ -18,7 +18,12 @@ interface DaGestireWidgetProps {
   onIscrizioniInScadenza?: () => void
   onAbbonamentiInScadenza?: () => void
   onDaRinnovare: () => void
-  onDaIncassare: () => void
+  /** Presente solo se la scheda Incassi è nascosta: «Da incassare» torna qui. */
+  onDaIncassare?: () => void
+  /** Pagamenti del periodo senza ricevuta; null finché non sono caricati. */
+  senzaRicevuta: { voci: number; totale: number } | null
+  inCaricamento: boolean
+  onSenzaRicevuta: () => void
 }
 
 interface Riga {
@@ -29,6 +34,7 @@ interface Riga {
   valore: string
   variante: BadgeVariant
   onClick?: () => void
+  attenuata?: boolean
 }
 
 /**
@@ -46,6 +52,9 @@ export default function DaGestireWidget({
   onAbbonamentiInScadenza,
   onDaRinnovare,
   onDaIncassare,
+  senzaRicevuta,
+  inCaricamento,
+  onSenzaRicevuta,
 }: DaGestireWidgetProps): React.JSX.Element {
   const { t } = useTranslation()
 
@@ -58,6 +67,15 @@ export default function DaGestireWidget({
       valore: String(data.certificati_scaduti),
       variante: 'danger',
       onClick: onCertificatiScaduti,
+    },
+    {
+      id: 'da-rinnovare',
+      etichetta: t('dashboard.da_gestire.da_rinnovare'),
+      dettaglio: t('dashboard.da_gestire.da_rinnovare_dettaglio'),
+      conteggio: data.da_rinnovare,
+      valore: String(data.da_rinnovare),
+      variante: 'danger',
+      onClick: onDaRinnovare,
     },
     {
       id: 'cert-in-scadenza',
@@ -86,16 +104,9 @@ export default function DaGestireWidget({
       variante: 'warning',
       onClick: onAbbonamentiInScadenza,
     },
-    {
-      id: 'da-rinnovare',
-      etichetta: t('dashboard.da_gestire.da_rinnovare'),
-      dettaglio: t('dashboard.da_gestire.da_rinnovare_dettaglio'),
-      conteggio: data.da_rinnovare,
-      valore: String(data.da_rinnovare),
-      variante: 'warning',
-      onClick: onDaRinnovare,
-    },
-    {
+  ]
+  if (onDaIncassare) {
+    righe.push({
       id: 'da-incassare',
       etichetta: t('dashboard.da_gestire.da_incassare'),
       dettaglio: t('dashboard.da_gestire.da_incassare_dettaglio'),
@@ -103,13 +114,25 @@ export default function DaGestireWidget({
       valore: formatValuta(data.incassi_da_incassare),
       variante: 'warning',
       onClick: onDaIncassare,
-    },
-  ]
+    })
+  }
+  if (senzaRicevuta && senzaRicevuta.voci > 0) {
+    righe.push({
+      id: 'senza-ricevuta',
+      etichetta: t('dashboard.da_gestire.senza_ricevuta'),
+      dettaglio: t('dashboard.da_gestire.senza_ricevuta_dettaglio', { count: senzaRicevuta.voci }),
+      conteggio: senzaRicevuta.voci,
+      valore: formatValuta(senzaRicevuta.totale),
+      variante: 'warning',
+      onClick: onSenzaRicevuta,
+      attenuata: inCaricamento,
+    })
+  }
 
   const tuttoInRegola = righe.every((r) => r.conteggio === 0)
 
   return (
-    <Section title={t('dashboard.da_gestire.titolo')} flush data-testid="widget-da-gestire">
+    <Section title={t('dashboard.da_gestire.titolo')} titoloGrande flush data-testid="widget-da-gestire">
       {tuttoInRegola ? (
         <p className="flex items-center gap-2 px-6 py-6 text-sm text-green-800 dark:text-green-300">
           <Icona nome="circle-check" />
@@ -137,26 +160,26 @@ function RigaDaGestire({ riga }: { riga: Riga }): React.JSX.Element {
       <span className="min-w-0 flex-1">
         <span
           className={[
-            'block text-sm font-medium',
-            attiva ? 'text-gray-900 dark:text-gray-100' : 'text-gray-600 dark:text-gray-300',
+            'block text-base font-semibold',
+            attiva ? 'text-gray-900 dark:text-gray-100' : 'text-gray-600 dark:text-gray-400',
           ].join(' ')}
         >
           {riga.etichetta}
         </span>
-        <span className="block text-xs text-gray-600 dark:text-gray-300">{riga.dettaglio}</span>
+        <span className="block text-sm text-gray-600 dark:text-gray-400">{riga.dettaglio}</span>
       </span>
       {attiva ? (
-        <Badge variant={riga.variante} className="tabular-nums text-sm">
+        <Badge variant={riga.variante} className="min-w-6 justify-center tabular-nums">
           {riga.valore}
         </Badge>
       ) : (
-        <span className="text-sm text-gray-600 dark:text-gray-300 tabular-nums">{riga.valore}</span>
+        <span className="min-w-6 text-center text-sm text-gray-600 dark:text-gray-400 tabular-nums">{riga.valore}</span>
       )}
       {cliccabile ? <Chevron /> : <span className="w-4 shrink-0" aria-hidden="true" />}
     </>
   )
 
-  const classeBase = 'w-full flex items-center gap-4 px-6 py-3 min-h-14 text-left'
+  const classeBase = `w-full flex items-center gap-4 px-6 py-2 min-h-16 text-left transition-opacity ${riga.attenuata ? 'opacity-60' : ''}`
 
   if (cliccabile) {
     return (
