@@ -178,7 +178,7 @@ function TipiIscrizioneTab({ showNonValidi, searchTipo }: TipiIscrizioneTabProps
           {t('catalogo.nessun_tipo')}
         </div>
       ) : (
-        <div className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 overflow-hidden">
+        <div className="card overflow-hidden">
           <table className="w-full text-sm">
             <caption className="sr-only">{t('common.tabella_tipi_iscrizione')}</caption>
             <thead className={theadClass}>
@@ -284,7 +284,7 @@ function TipoIscrizioneRow({
       <td className="px-4 py-3">
         <p className="font-medium text-gray-900 dark:text-gray-100">{tipo.nome}</p>
         {tipo.descrizione && (
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{tipo.descrizione}</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{tipo.descrizione}</p>
         )}
       </td>
       <td className="px-4 py-3 tabular-nums text-gray-700 dark:text-gray-300">
@@ -304,7 +304,7 @@ function TipoIscrizioneRow({
             type="button"
             onClick={onModifica}
             title={t('catalogo.azioni.modifica')}
-            className="p-1.5 rounded-md text-gray-500 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+            className="p-2 rounded-md text-gray-500 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
           >
             <PencilIcon />
             <span className="sr-only">{t('catalogo.azioni.modifica')}</span>
@@ -314,7 +314,7 @@ function TipoIscrizioneRow({
               type="button"
               onClick={onInvalida}
               title={t('catalogo.azioni.invalida')}
-              className="p-1.5 rounded-md text-gray-500 hover:text-yellow-600 dark:hover:text-yellow-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+              className="p-2 rounded-md text-gray-500 hover:text-yellow-600 dark:hover:text-yellow-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
             >
               <BanIcon />
               <span className="sr-only">{t('catalogo.azioni.invalida')}</span>
@@ -329,7 +329,7 @@ function TipoIscrizioneRow({
                 ? t('catalogo.elimina_non_consentito', { count: tipo.assegnati_count })
                 : t('catalogo.azioni.elimina')
             }
-            className="p-1.5 rounded-md text-gray-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-gray-500 disabled:hover:bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+            className="p-2 rounded-md text-gray-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-gray-500 disabled:hover:bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
           >
             <TrashIcon />
             <span className="sr-only">{t('catalogo.azioni.elimina')}</span>
@@ -464,7 +464,7 @@ function TipiAbbonamentoTab({ showNonValidi, searchTipo }: TipiAbbonamentoTabPro
           {t('catalogo.nessun_tipo')}
         </div>
       ) : (
-        <div className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 overflow-hidden">
+        <div className="card overflow-hidden">
           <table className="w-full text-sm">
             <caption className="sr-only">{t('common.tabella_tipi_abbonamento')}</caption>
             <thead className={theadClass}>
@@ -577,7 +577,7 @@ function TipoAbbonamentoRow({
           <div>
             <p className="font-medium text-gray-900 dark:text-gray-100">{tipo.nome}</p>
             {tipo.descrizione && (
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{tipo.descrizione}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{tipo.descrizione}</p>
             )}
           </div>
         </div>
@@ -602,7 +602,7 @@ function TipoAbbonamentoRow({
             type="button"
             onClick={onModifica}
             title={t('catalogo.azioni.modifica')}
-            className="p-1.5 rounded-md text-gray-500 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+            className="p-2 rounded-md text-gray-500 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
           >
             <PencilIcon />
             <span className="sr-only">{t('catalogo.azioni.modifica')}</span>
@@ -612,7 +612,7 @@ function TipoAbbonamentoRow({
               type="button"
               onClick={onInvalida}
               title={t('catalogo.azioni.invalida')}
-              className="p-1.5 rounded-md text-gray-500 hover:text-yellow-600 dark:hover:text-yellow-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+              className="p-2 rounded-md text-gray-500 hover:text-yellow-600 dark:hover:text-yellow-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
             >
               <BanIcon />
               <span className="sr-only">{t('catalogo.azioni.invalida')}</span>
@@ -627,7 +627,7 @@ function TipoAbbonamentoRow({
                 ? t('catalogo.elimina_non_consentito', { count: tipo.assegnati_count })
                 : t('catalogo.azioni.elimina')
             }
-            className="p-1.5 rounded-md text-gray-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-gray-500 disabled:hover:bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+            className="p-2 rounded-md text-gray-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-gray-500 disabled:hover:bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
           >
             <TrashIcon />
             <span className="sr-only">{t('catalogo.azioni.elimina')}</span>
@@ -648,7 +648,7 @@ export default function CatalogoPage(): React.JSX.Element {
 
   const tabClass = (tab: Tab): string =>
     [
-      'px-4 py-2.5 text-sm font-medium rounded-lg transition-colors',
+      'px-4 py-3 text-sm font-medium rounded-lg transition-colors',
       activeTab === tab
         ? 'bg-primary-600 text-white'
         : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100',
@@ -657,7 +657,7 @@ export default function CatalogoPage(): React.JSX.Element {
   return (
     <div className="space-y-6">
       {/* Barra tab + ricerca + toggle */}
-      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-4">
         <div className="flex gap-1 p-1 bg-gray-100 dark:bg-gray-800 rounded-xl w-fit">
           <button
             type="button"

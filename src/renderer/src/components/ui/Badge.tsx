@@ -22,7 +22,7 @@ export default function Badge({ variant, children, className = '', 'data-testid'
     <span
       data-testid={dataTestId}
       className={[
-        'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap',
+        'inline-flex items-center px-2 py-1 rounded-full text-xs font-medium whitespace-nowrap',
         variantClasses[variant],
         className,
       ].join(' ')}

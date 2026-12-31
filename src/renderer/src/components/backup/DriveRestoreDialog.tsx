@@ -98,7 +98,7 @@ export default function DriveRestoreDialog({
         </div>
       ) : (
         <form onSubmit={(e) => { void handleSubmit(e) }} noValidate>
-          <div className="space-y-5">
+          <div className="space-y-6">
 
             {/* Avviso distruttivo */}
             <div
@@ -110,7 +110,7 @@ export default function DriveRestoreDialog({
 
             {/* Lista backup Drive */}
             <div>
-              <p className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+              <p className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 {t('backup.drive_ripristina_scegli')}
               </p>
               {loadingList ? (
@@ -129,7 +129,7 @@ export default function DriveRestoreDialog({
                 <ul className="max-h-48 overflow-y-auto rounded-lg border border-gray-200 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-800">
                   {items.map((it) => (
                     <li key={it.id}>
-                      <label className="flex items-center gap-3 px-3 py-2 text-sm cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800">
+                      <label className="flex items-center gap-4 px-3 py-2 text-sm cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800">
                         <input
                           type="radio"
                           name="drive-backup"
@@ -171,7 +171,7 @@ export default function DriveRestoreDialog({
             )}
 
             {/* Azioni */}
-            <div className="flex justify-end gap-3 pt-1">
+            <div className="flex justify-end gap-4 pt-1">
               <Button variant="secondary" onClick={handleClose} disabled={isLoading}>
                 {t('common.cancel')}
               </Button>

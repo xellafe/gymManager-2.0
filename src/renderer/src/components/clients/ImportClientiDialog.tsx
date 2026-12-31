@@ -110,7 +110,7 @@ export default function ImportClientiDialog({
             <p className="text-sm text-gray-600 dark:text-gray-400">
               {t('clienti.import.riepilogo')}
             </p>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-4">
               <Button
                 variant="primary"
                 disabled={busy}
@@ -130,7 +130,7 @@ export default function ImportClientiDialog({
 
         {step === 'anteprima' && preview && (
           <div className="space-y-4">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <Contatore label={t('clienti.import.totali')} valore={preview.totali} />
               <Contatore label={t('clienti.import.nuovi')} valore={preview.nuovi} accent="text-green-600 dark:text-green-400" />
               <Contatore label={t('clienti.import.duplicati')} valore={preview.duplicati} />
@@ -167,7 +167,7 @@ export default function ImportClientiDialog({
               </div>
             )}
 
-            <div className="flex justify-end gap-3 pt-2">
+            <div className="flex justify-end gap-4 pt-2">
               <Button
                 variant="secondary"
                 onClick={handleClose}

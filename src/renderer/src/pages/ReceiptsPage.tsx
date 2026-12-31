@@ -190,7 +190,7 @@ export default function ReceiptsPage({ initialFilter }: ReceiptsPageProps = {}):
     }
     if (ricevuteFiltrate.length === 0) {
       return (
-        <div className="px-5 py-12 text-center space-y-2" data-testid="ricevute-vuoto">
+        <div className="px-6 py-12 text-center space-y-2" data-testid="ricevute-vuoto">
           {filtriRestrittivi ? (
             <>
               <p className="text-sm text-gray-700 dark:text-gray-200">{t('ricevute.vuoto_filtri')}</p>
@@ -215,13 +215,13 @@ export default function ReceiptsPage({ initialFilter }: ReceiptsPageProps = {}):
           <caption className="sr-only">{t('common.tabella_ricevute')}</caption>
           <thead className={theadClass}>
             <tr>
-              <th scope="col" className={`${thClass} pl-5`}>{t('ricevute.colonne.numero')}</th>
+              <th scope="col" className={`${thClass} pl-6`}>{t('ricevute.colonne.numero')}</th>
               <th scope="col" className={thClass}>{t('ricevute.colonne.data')}</th>
               <th scope="col" className={thClass}>{t('ricevute.colonne.cliente')}</th>
               <th scope="col" className={`${thClass} text-right`}>{t('ricevute.colonne.importo')}</th>
               <th scope="col" className={thClass}>{t('ricevute.colonne.metodo')}</th>
               <th scope="col" className={thClass}>{t('ricevute.colonne.stato')}</th>
-              <th scope="col" className={`${thClass} pr-5 text-right`}>
+              <th scope="col" className={`${thClass} pr-6 text-right`}>
                 <span className="sr-only">{t('common.actions')}</span>
               </th>
             </tr>
@@ -232,7 +232,7 @@ export default function ReceiptsPage({ initialFilter }: ReceiptsPageProps = {}):
               const numero = numeroRicevuta(r)
               return (
                 <tr key={r.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/40 transition-colors">
-                  <td className="pl-5 pr-4 py-3 tabular-nums font-medium text-gray-900 dark:text-gray-100">{numero}</td>
+                  <td className="pl-6 pr-4 py-3 tabular-nums font-medium text-gray-900 dark:text-gray-100">{numero}</td>
                   <td className="px-4 py-3 tabular-nums text-gray-700 dark:text-gray-200">{formatData(r.data_emissione)}</td>
                   <td className="px-4 py-3 text-gray-900 dark:text-gray-100">{formatNomeCliente({ nome: r.intestatario_nome, cognome: r.intestatario_cognome })}</td>
                   <td
@@ -257,7 +257,7 @@ export default function ReceiptsPage({ initialFilter }: ReceiptsPageProps = {}):
                       <Badge variant="neutral">{t('ricevute.stato.emessa')}</Badge>
                     )}
                   </td>
-                  <td className="pl-4 pr-5 py-2 text-right">
+                  <td className="pl-4 pr-6 py-2 text-right">
                     {pdfLoading === r.id ? (
                       <Spinner label={null} className="justify-end" />
                     ) : (
@@ -292,7 +292,7 @@ export default function ReceiptsPage({ initialFilter }: ReceiptsPageProps = {}):
   return (
     <div className="space-y-6">
       {/* Filtri */}
-      <div className="flex flex-wrap gap-3 items-end">
+      <div className="flex flex-wrap gap-4 items-end">
         <div>
           <label htmlFor="ricevute-filtro-anno" className={labelClass}>
             {t('ricevute.filtri.anno')}
@@ -398,7 +398,7 @@ export default function ReceiptsPage({ initialFilter }: ReceiptsPageProps = {}):
       )}
 
       {loadError && (
-        <div className={`${alertErrorClass} flex items-center justify-between gap-3`} role="alert">
+        <div className={`${alertErrorClass} flex items-center justify-between gap-4`} role="alert">
           <span>{t('ricevute.errore_caricamento')}</span>
           <Button variant="secondary" size="sm" onClick={() => void loadRicevute()}>
             {t('common.riprova')}

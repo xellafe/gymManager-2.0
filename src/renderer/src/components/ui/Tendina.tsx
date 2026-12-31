@@ -261,7 +261,7 @@ export default function Tendina({
               minWidth: posizione.minWidth,
               maxHeight: ALTEZZA_MASSIMA,
             }}
-            className="z-[60] overflow-y-auto rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-1 shadow-lg shadow-gray-900/10 text-sm"
+            className="z-[60] overflow-y-auto rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-1 shadow-raised shadow-gray-900/10 text-sm"
           >
             {opzioni.map((o, i) => {
               const selezionata = o === scelta
@@ -281,7 +281,7 @@ export default function Tendina({
                     pulsante.current?.focus()
                   }}
                   className={[
-                    'flex items-center gap-2.5 min-h-10 px-3 py-2 rounded-md cursor-pointer select-none whitespace-nowrap',
+                    'flex items-center gap-3 min-h-10 px-3 py-2 rounded-md cursor-pointer select-none whitespace-nowrap',
                     i === attiva ? 'bg-gray-100 dark:bg-gray-700' : '',
                     selezionata ? 'font-medium text-primary-700 dark:text-primary-300' : 'text-gray-800 dark:text-gray-100',
                   ].join(' ')}

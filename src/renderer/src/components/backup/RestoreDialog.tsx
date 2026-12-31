@@ -106,7 +106,7 @@ export default function RestoreDialog({ isOpen, onClose }: RestoreDialogProps): 
         </div>
       ) : (
         <form onSubmit={(e) => { void handleSubmit(e) }} noValidate>
-          <div className="space-y-5">
+          <div className="space-y-6">
 
             {/* Avviso distruttivo */}
             <div
@@ -120,7 +120,7 @@ export default function RestoreDialog({ isOpen, onClose }: RestoreDialogProps): 
             <div>
               <label
                 htmlFor="restore-path"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
               >
                 {t('backup.ripristina_percorso')}
               </label>
@@ -167,7 +167,7 @@ export default function RestoreDialog({ isOpen, onClose }: RestoreDialogProps): 
             )}
 
             {/* Azioni */}
-            <div className="flex justify-end gap-3 pt-1">
+            <div className="flex justify-end gap-4 pt-1">
               <Button variant="secondary" onClick={handleClose} disabled={isLoading}>
                 {t('common.cancel')}
               </Button>

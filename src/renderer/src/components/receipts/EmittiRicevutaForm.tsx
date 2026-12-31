@@ -247,7 +247,7 @@ export default function EmittiRicevutaForm({
       }
     }
     return (
-      <div className="space-y-5">
+      <div className="space-y-6">
         <div
           role="status"
           aria-live="polite"
@@ -260,7 +260,7 @@ export default function EmittiRicevutaForm({
             {pdfError}
           </p>
         )}
-        <div className="flex justify-end gap-3">
+        <div className="flex justify-end gap-4">
           <Button variant="secondary" onClick={() => void handleVisualizza()}>
             {t('ricevute.form.visualizza_pdf')}
           </Button>
@@ -294,7 +294,7 @@ export default function EmittiRicevutaForm({
     return (
       <label
         key={chiaveVoce(voce)}
-        className="flex items-start gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800/40 transition-colors"
+        className="flex items-start gap-4 px-4 py-3 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800/40 transition-colors"
       >
         <input
           data-testid={voce.tipo === 'iscrizione' ? 'check-voce-iscrizione' : 'check-voce-abbonamento'}
@@ -302,11 +302,11 @@ export default function EmittiRicevutaForm({
           checked={vociSelezionate.has(chiaveVoce(voce))}
           onChange={() => toggleVoce(voce)}
           disabled={inInvio}
-          className={`mt-0.5 ${checkboxClass}`}
+          className={`mt-1 ${checkboxClass}`}
         />
         <span className="flex-1 min-w-0">
           <span className="block text-sm font-medium text-gray-900 dark:text-gray-100">{voce.descrizione}</span>
-          <span className="block text-xs text-gray-600 dark:text-gray-300 mt-0.5 tabular-nums">
+          <span className="block text-xs text-gray-600 dark:text-gray-300 mt-1 tabular-nums">
             {formatData(voce.dataInizio)} → {formatData(voce.dataFine)}
           </span>
         </span>
@@ -358,7 +358,7 @@ export default function EmittiRicevutaForm({
         {vociPagabili.length === 0 ? (
           <p className="text-sm text-gray-600 dark:text-gray-300">{t('ricevute.form.nessuna_voce')}</p>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-4">
             {vociCorrenti.length > 0 && (
               <div className="rounded-lg border border-gray-200 dark:border-gray-700 divide-y divide-gray-200 dark:divide-gray-700">
                 {vociCorrenti.map(rigaVoce)}
@@ -415,7 +415,7 @@ export default function EmittiRicevutaForm({
               onClick={() => rimuoviRigaLibera(riga.id)}
               disabled={inInvio}
               aria-label={t('common.delete')}
-              className="mt-0.5"
+              className="mt-1"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -436,7 +436,7 @@ export default function EmittiRicevutaForm({
         <div>
           <label className={labelClass} htmlFor="ricevuta-data">
             {t('ricevute.form.data_emissione')}
-            <span aria-hidden="true" className="text-red-500 ml-0.5">*</span>
+            <span aria-hidden="true" className="text-red-500 ml-1">*</span>
           </label>
           <input
             id="ricevuta-data"
@@ -537,7 +537,7 @@ export default function EmittiRicevutaForm({
         <span className="text-lg font-bold tabular-nums text-gray-900 dark:text-gray-100">{formatValuta(totale)}</span>
       </div>
 
-      <div className="flex justify-end gap-3">
+      <div className="flex justify-end gap-4">
         <Button type="button" variant="secondary" onClick={onCancel} disabled={inInvio}>
           {t('ricevute.form.chiudi_senza')}
         </Button>

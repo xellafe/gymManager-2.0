@@ -22,14 +22,14 @@ export default function Section({
 }: SectionProps): React.JSX.Element {
   return (
     <section
-      className={`rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 overflow-hidden ${className}`}
+      className={`card overflow-hidden ${className}`}
       data-testid={dataTestId}
     >
-      <div className="flex items-center justify-between gap-3 px-5 py-3 bg-gray-50 dark:bg-gray-800/60 border-b border-gray-200 dark:border-gray-700">
-        <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-200">{title}</h3>
+      <div className="flex items-center justify-between gap-4 px-6 pt-6 pb-4">
+        <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100">{title}</h3>
         {actions && <div className="flex items-center gap-2">{actions}</div>}
       </div>
-      <div className={flush ? '' : 'px-5 py-4'}>{children}</div>
+      <div className={flush ? '' : 'px-6 pb-6'}>{children}</div>
     </section>
   )
 }

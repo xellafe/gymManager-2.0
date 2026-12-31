@@ -185,7 +185,7 @@ export default function DashboardPage({
   return (
     <div data-testid="dashboard" className="space-y-6">
       {/* Il titolo "Dashboard" è già nella testata della shell */}
-      <div className="flex flex-wrap items-center justify-end gap-3">
+      <div className="flex flex-wrap items-center justify-end gap-4">
         {aggiornataAlle && (
           <p className="text-sm text-gray-600 dark:text-gray-300" aria-live="polite">
             {t('dashboard.stato.aggiornata_alle', {
@@ -289,7 +289,7 @@ export default function DashboardPage({
 function BannerErrore({ onRiprova }: { onRiprova: () => void }): React.JSX.Element {
   const { t } = useTranslation()
   return (
-    <div className={`${alertErrorClass} flex items-center justify-between gap-3`} role="alert">
+    <div className={`${alertErrorClass} flex items-center justify-between gap-4`} role="alert">
       <span>{t('dashboard.stato.errore')}</span>
       <Button variant="secondary" size="sm" onClick={onRiprova}>
         {t('common.riprova')}

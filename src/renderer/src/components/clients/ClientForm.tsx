@@ -101,7 +101,7 @@ function Field({ label, error, hint, children, required, className = '' }: Field
     <div className={`flex flex-col ${className}`}>
       <label htmlFor={id} className={labelClass}>
         {label}
-        {required && <span aria-hidden="true" className="text-red-500 ml-0.5">*</span>}
+        {required && <span aria-hidden="true" className="text-red-500 ml-1">*</span>}
       </label>
       {enhanced}
       {hint && (
@@ -539,7 +539,7 @@ export default function ClientForm({
 
           {/* Tutore selezionato / nessun tutore */}
           {tutoreInfo ? (
-            <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-700 text-sm text-primary-800 dark:text-primary-200">
+            <div className="flex items-center justify-between gap-4 px-3 py-2 rounded-lg bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-700 text-sm text-primary-800 dark:text-primary-200">
               <span>
                 {t('clienti.form.tutore_selezionato', {
                   nome: `${tutoreInfo.cognome} ${tutoreInfo.nome}`,
@@ -689,7 +689,7 @@ export default function ClientForm({
       </section>
 
       {/* Pulsanti azione */}
-      <div className="flex justify-end gap-3 pt-4 border-t border-gray-200 dark:border-gray-700">
+      <div className="flex justify-end gap-4 pt-4 border-t border-gray-200 dark:border-gray-700">
         <Button variant="secondary" onClick={onCancel} disabled={isSubmitting}>
           {t('clienti.form.annulla')}
         </Button>

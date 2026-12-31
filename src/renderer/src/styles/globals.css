@@ -23,6 +23,9 @@
   --color-surface: 255 255 255;
   --color-surface-raised: 249 250 251;
   --color-surface-overlay: 243 244 246;
+
+  /* Fondo dell'area di lavoro: un passo sotto le schede, così la luce le stacca */
+  --color-canvas: 246 247 249;
 }
 
 /* ── Variabili tema scuro ────────────────────────────────────────────── */
@@ -43,6 +46,8 @@
   --color-surface: 17 24 39;
   --color-surface-raised: 31 41 55;
   --color-surface-overlay: 55 65 81;
+
+  --color-canvas: 11 15 25;
 }
 
 /* ── Reset e base ────────────────────────────────────────────────────── */
@@ -99,4 +104,30 @@ body {
 /* ── Focus ring accessibile ─────────────────────────────────────────── */
 :focus-visible {
   @apply outline-none ring-2 ring-primary-500 ring-offset-2 ring-offset-white dark:ring-offset-gray-900;
+}
+
+/* ── Luce ambientale ────────────────────────────────────────────────── */
+@layer components {
+  /* Area di lavoro: alone tenue del colore primario dall'alto (segue il colore scelto nelle Impostazioni). */
+  .ambient-canvas {
+    background:
+      radial-gradient(1000px 360px at 15% 0, rgb(var(--color-primary-500) / 0.07), transparent 70%),
+      rgb(var(--color-canvas));
+  }
+
+  .dark .ambient-canvas {
+    background:
+      radial-gradient(1000px 360px at 15% 0, rgb(var(--color-primary-500) / 0.1), transparent 70%),
+      rgb(var(--color-canvas));
+  }
+
+  /* Scheda: superficie in rilievo con ombra morbida; nel tema scuro un riflesso sul bordo alto. */
+  .card {
+    @apply rounded-xl bg-white border border-gray-900/5 shadow-card;
+  }
+
+  .dark .card {
+    @apply bg-gray-900 border-white/5;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.5);
+  }
 }

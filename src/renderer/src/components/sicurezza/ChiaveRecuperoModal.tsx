@@ -63,14 +63,14 @@ export default function ChiaveRecuperoModal({
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="relative w-full max-w-lg bg-white dark:bg-gray-900 rounded-xl shadow-xl max-h-[90vh] overflow-y-auto focus:outline-none"
+        className="relative w-full max-w-lg bg-white dark:bg-gray-900 rounded-xl shadow-raised max-h-[90vh] overflow-y-auto focus:outline-none"
       >
         <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
           <h2 id={titleId} className="text-base font-semibold text-gray-900 dark:text-gray-100">
             {t('sicurezza.chiave_titolo')}
           </h2>
         </div>
-        <div className="px-6 py-5 space-y-4">
+        <div className="px-6 py-6 space-y-4">
           <p className="text-sm text-gray-600 dark:text-gray-300">
             {t('sicurezza.chiave_descrizione')}
           </p>
@@ -82,7 +82,7 @@ export default function ChiaveRecuperoModal({
             {chiave}
           </div>
 
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-4">
             <Button
               data-testid="chiave-recupero-copia"
               onClick={() => { void copia() }}

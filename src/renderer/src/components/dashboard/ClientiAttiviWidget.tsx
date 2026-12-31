@@ -37,7 +37,7 @@ export default function ClientiAttiviWidget({
     >
       {clientiAttivi !== null && (
         <p className="text-sm text-gray-700 dark:text-gray-200">
-          <span className="text-2xl font-semibold text-gray-900 dark:text-gray-100 tabular-nums mr-1">
+          <span className="text-3xl font-semibold tracking-tight text-gray-900 dark:text-gray-100 tabular-nums mr-2">
             {clientiAttivi}
           </span>
           {/* Il numero è a parte, in evidenza: la chiave porta solo il testo, al plurale giusto */}
@@ -46,7 +46,7 @@ export default function ClientiAttiviWidget({
       )}
 
       {abbonamenti !== null && (
-        <div className={clientiAttivi !== null ? 'mt-5' : ''}>
+        <div className={clientiAttivi !== null ? 'mt-6' : ''}>
           <h4 className="text-xs font-semibold text-gray-600 dark:text-gray-300 mb-2">
             {t('dashboard.clienti.per_tipo')}
           </h4>
@@ -63,7 +63,7 @@ export default function ClientiAttiviWidget({
                       type="button"
                       onClick={() => onVediPerTipo(riga.tipo_abbonamento_id)}
                       aria-label={t('dashboard.clienti.tipo_aria', { nome: riga.nome, count: riga.totale })}
-                      className="w-full min-h-10 px-2 py-1.5 text-left rounded-md hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                      className="w-full min-h-10 px-2 py-2 text-left rounded-md hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
                     >
                       <span className="flex items-center gap-2">
                         <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: colore }} aria-hidden="true" />

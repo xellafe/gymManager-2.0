@@ -23,7 +23,7 @@ function Segmenti({ segmenti }: { segmenti: SegmentoChangelog[] }): React.JSX.El
             return (
               <code
                 key={i}
-                className="px-1 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-xs font-mono"
+                className="px-1 py-1 rounded bg-gray-100 dark:bg-gray-800 text-xs font-mono"
               >
                 {s.testo}
               </code>
@@ -51,7 +51,7 @@ function Blocchi({ blocchi }: { blocchi: BloccoChangelog[] }): React.JSX.Element
       nodi.push(
         <ul
           key={`ul-${inizio}`}
-          className="list-disc pl-5 space-y-1 text-sm text-gray-700 dark:text-gray-300"
+          className="list-disc pl-6 space-y-1 text-sm text-gray-700 dark:text-gray-300"
         >
           {voci.map((v, j) => (
             <li key={j}>
@@ -104,7 +104,7 @@ export default function ChangelogModal({
           </section>
         ))}
       </div>
-      <div className="flex justify-end mt-5">
+      <div className="flex justify-end mt-6">
         <Button variant="primary" onClick={onClose}>
           {t('changelog.chiudi')}
         </Button>

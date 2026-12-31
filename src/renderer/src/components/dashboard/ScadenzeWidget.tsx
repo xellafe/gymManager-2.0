@@ -48,7 +48,7 @@ export default function ScadenzeWidget({
   return (
     <Section title={t('dashboard.scadenze.titolo')} flush data-testid="widget-scadenze">
       <div
-        className="flex flex-wrap gap-1 px-5 pt-4"
+        className="flex flex-wrap gap-1 px-6 pt-4"
         role="group"
         aria-label={t('dashboard.scadenze.filtro_aria')}
       >
@@ -70,14 +70,14 @@ export default function ScadenzeWidget({
               ].join(' ')}
             >
               {t(`dashboard.scadenze.filtri.${f}`)}
-              <span className="ml-1.5 tabular-nums opacity-80">{conteggi[f]}</span>
+              <span className="ml-2 tabular-nums opacity-80">{conteggi[f]}</span>
             </button>
           )
         })}
       </div>
 
       {filtrate.length === 0 ? (
-        <p className="px-5 py-8 text-sm text-gray-600 dark:text-gray-300 text-center">
+        <p className="px-6 py-8 text-sm text-gray-600 dark:text-gray-300 text-center">
           {filtro === 'tutte'
             ? t('dashboard.scadenze.vuoto', { count: giorniFinestra })
             : t('dashboard.scadenze.vuoto_filtro')}
@@ -117,7 +117,7 @@ function GruppoScadenze({ titolo, voci, onNavigateCliente }: GruppoProps): React
 
   return (
     <div className="mt-4">
-      <h4 className="px-5 pb-1 text-xs font-semibold text-gray-600 dark:text-gray-300">
+      <h4 className="px-6 pb-1 text-xs font-semibold text-gray-600 dark:text-gray-300">
         {titolo} <span className="tabular-nums font-normal">({voci.length})</span>
       </h4>
       <ul className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -128,7 +128,7 @@ function GruppoScadenze({ titolo, voci, onNavigateCliente }: GruppoProps): React
         ))}
       </ul>
       {voci.length > MAX_PER_GRUPPO && (
-        <div className="px-5 pt-2">
+        <div className="px-6 pt-2">
           <button
             type="button"
             aria-expanded={espanso}
@@ -159,7 +159,7 @@ function RigaScadenza({
     <button
       type="button"
       onClick={() => onNavigateCliente(voce.cliente_id)}
-      className="group w-full flex items-center gap-3 px-5 py-2.5 text-left hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
+      className="group w-full flex items-center gap-4 px-6 py-3 text-left hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
     >
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
@@ -171,7 +171,7 @@ function RigaScadenza({
       </span>
       <span className="shrink-0 text-right">
         <Badge variant={varianteGiorni(giorni)}>{etichettaGiorni(giorni, t)}</Badge>
-        <span className="block mt-0.5 text-xs text-gray-600 dark:text-gray-300 tabular-nums">
+        <span className="block mt-1 text-xs text-gray-600 dark:text-gray-300 tabular-nums">
           {formatData(voce.data_scadenza)}
         </span>
       </span>

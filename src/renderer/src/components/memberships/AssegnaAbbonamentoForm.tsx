@@ -135,7 +135,7 @@ export default function AssegnaAbbonamentoForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <form onSubmit={handleSubmit} noValidate className="space-y-6">
       {/* INVARIANTE 3: banner avviso non bloccante */}
       {superaIscrizione && (
         <div
@@ -315,7 +315,7 @@ export default function AssegnaAbbonamentoForm({
       </div>
 
       {/* Azioni */}
-      <div className="flex justify-end gap-3 pt-2">
+      <div className="flex justify-end gap-4 pt-2">
         <Button
           variant="secondary"
           onClick={onCancel}

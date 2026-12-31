@@ -106,7 +106,7 @@ export default function GeneraChiaveDialog({
         <div>
           <label
             htmlFor={`${prefisso}-password`}
-            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
           >
             {t('sicurezza.password_label')}
           </label>
@@ -129,7 +129,7 @@ export default function GeneraChiaveDialog({
             {error}
           </div>
         )}
-        <div className="flex justify-end gap-3">
+        <div className="flex justify-end gap-4">
           <Button
             data-testid={variante === 'invito' ? 'invito-chiave-dopo' : undefined}
             onClick={handleClose}

@@ -139,14 +139,14 @@ export default function SetupPage({ onReady }: SetupPageProps): React.JSX.Elemen
               />
             </svg>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+          <h1 className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">
             {t('setup.title')}
           </h1>
           <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">{t('setup.subtitle')}</p>
         </div>
 
         {/* Card */}
-        <div className="bg-surface-raised dark:bg-surface-raised rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-8">
+        <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-raised border border-gray-900/5 dark:border-white/5 p-8">
           {phase === 'pin' ? (
             <form
               data-testid="pin-form"
@@ -158,14 +158,14 @@ export default function SetupPage({ onReady }: SetupPageProps): React.JSX.Elemen
               <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-1">
                 {t('sicurezza.setup_pin_titolo')}
               </h2>
-              <p className="mb-5 text-sm text-gray-500 dark:text-gray-400">
+              <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
                 {t('sicurezza.pin_descrizione')}
               </p>
-              <div className="mb-5">
+              <div className="mb-6">
                 <label
                   id="setup-pin-label"
                   htmlFor="setup-pin-1"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
                 >
                   {t('sicurezza.pin_label')}
                 </label>
@@ -182,11 +182,11 @@ export default function SetupPage({ onReady }: SetupPageProps): React.JSX.Elemen
                   {t('sicurezza.pin_hint')}
                 </p>
               </div>
-              <div className="mb-5">
+              <div className="mb-6">
                 <label
                   id="setup-pin-conferma-label"
                   htmlFor="setup-pin-conferma-1"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
                 >
                   {t('sicurezza.pin_conferma_label')}
                 </label>
@@ -202,12 +202,12 @@ export default function SetupPage({ onReady }: SetupPageProps): React.JSX.Elemen
               {errorMessage && (
                 <div
                   role="alert"
-                  className="mb-5 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-400"
+                  className="mb-6 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-400"
                 >
                   {errorMessage}
                 </div>
               )}
-              <div className="flex gap-3">
+              <div className="flex gap-4">
                 <Button
                   variant="secondary"
                   size="lg"
@@ -234,10 +234,10 @@ export default function SetupPage({ onReady }: SetupPageProps): React.JSX.Elemen
           ) : (
           <form data-testid="setup-form" onSubmit={handleSubmit} noValidate>
             {/* Campo password */}
-            <div className="mb-5">
+            <div className="mb-6">
               <label
                 htmlFor="password"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
               >
                 {t('setup.password_label')}
               </label>
@@ -249,16 +249,16 @@ export default function SetupPage({ onReady }: SetupPageProps): React.JSX.Elemen
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={isSubmitting}
-                className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3.5 py-2.5 text-sm placeholder-gray-400 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-4 py-3 text-sm placeholder-gray-400 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed transition"
                 required
               />
             </div>
 
             {/* Campo conferma */}
-            <div className="mb-5">
+            <div className="mb-6">
               <label
                 htmlFor="confirm"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
               >
                 {t('setup.confirm_label')}
               </label>
@@ -270,7 +270,7 @@ export default function SetupPage({ onReady }: SetupPageProps): React.JSX.Elemen
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
                 disabled={isSubmitting}
-                className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3.5 py-2.5 text-sm placeholder-gray-400 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-4 py-3 text-sm placeholder-gray-400 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed transition"
                 required
               />
             </div>
@@ -279,7 +279,7 @@ export default function SetupPage({ onReady }: SetupPageProps): React.JSX.Elemen
             {errorMessage && (
               <div
                 role="alert"
-                className="mb-5 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-400"
+                className="mb-6 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-400"
               >
                 {errorMessage}
               </div>

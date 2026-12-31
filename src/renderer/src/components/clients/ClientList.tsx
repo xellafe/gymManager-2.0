@@ -138,7 +138,7 @@ function ElencoVuoto({
     <div className="px-6 py-14 text-center" data-testid="clienti-vuoto">
       <p className="text-base font-semibold text-gray-900 dark:text-gray-100">{titolo}</p>
       <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">{descrizione}</p>
-      <div className="mt-5 flex flex-wrap justify-center gap-2">{azioni}</div>
+      <div className="mt-6 flex flex-wrap justify-center gap-2">{azioni}</div>
     </div>
   )
 }
@@ -150,7 +150,7 @@ export default function ClientList(props: ClientListProps): React.JSX.Element {
 
   if (isLoading) {
     return (
-      <div className="rounded-xl border border-gray-200 dark:border-gray-700 py-14">
+      <div className="card py-16">
         <Spinner className="justify-center" />
       </div>
     )
@@ -158,7 +158,7 @@ export default function ClientList(props: ClientListProps): React.JSX.Element {
 
   if (clienti.length === 0) {
     return (
-      <div className="rounded-xl border border-gray-200 dark:border-gray-700">
+      <div className="card">
         <ElencoVuoto {...props} />
       </div>
     )
@@ -169,7 +169,7 @@ export default function ClientList(props: ClientListProps): React.JSX.Element {
   const thSticky = `${thClass} sticky top-0 z-10 bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 text-sm`
 
   return (
-    <div className="rounded-xl border border-gray-200 dark:border-gray-700 overflow-clip">
+    <div className="card overflow-clip">
       <table
         data-testid="client-list-table"
         aria-busy={isUpdating}
@@ -232,7 +232,7 @@ export default function ClientList(props: ClientListProps): React.JSX.Element {
                     )}
                   </div>
                   {/* Seconda riga per distinguere gli omonimi */}
-                  <p className="mt-0.5 text-sm text-gray-600 dark:text-gray-400 tabular-nums">
+                  <p className="mt-1 text-sm text-gray-600 dark:text-gray-400 tabular-nums">
                     {t('clienti.lista.cf', { cf: cliente.codice_fiscale })}
                   </p>
                 </td>

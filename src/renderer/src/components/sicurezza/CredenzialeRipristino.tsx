@@ -29,8 +29,8 @@ export function CredenzialeRipristinoCampi({
 }: CredenzialeRipristinoCampiProps): React.JSX.Element {
   const { t } = useTranslation()
   return (
-    <div className="space-y-3">
-      <fieldset className="flex gap-5">
+    <div className="space-y-4">
+      <fieldset className="flex gap-6">
         <legend className="sr-only">{t('backup.ripristina_credenziale')}</legend>
         {(['password', 'chiave'] as const).map((m) => (
           <label
@@ -54,7 +54,7 @@ export function CredenzialeRipristinoCampi({
         <div>
           <label
             htmlFor={`${idPrefix}-password`}
-            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
           >
             {t('backup.ripristina_password')}
           </label>
@@ -72,7 +72,7 @@ export function CredenzialeRipristinoCampi({
         <div>
           <label
             htmlFor={`${idPrefix}-chiave`}
-            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
           >
             {t('backup.ripristina_chiave')}
           </label>

@@ -78,13 +78,13 @@ export default function SicurezzaSezione(): React.JSX.Element | null {
     <>
       {/* Chiave di recupero */}
       <div className="mb-6" data-testid="sicurezza-chiave">
-        <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+        <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-2">
           {t('sicurezza.chiave_titolo')}
         </h4>
         <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
           {t('sicurezza.chiave_sezione_descrizione')}
         </p>
-        <p className="text-xs text-gray-600 dark:text-gray-300 mb-3">
+        <p className="text-xs text-gray-600 dark:text-gray-300 mb-4">
           {stato.recuperoAttivo
             ? t('sicurezza.chiave_stato_attiva')
             : t('sicurezza.chiave_stato_assente')}
@@ -102,10 +102,10 @@ export default function SicurezzaSezione(): React.JSX.Element | null {
 
       {/* PIN */}
       <div className="mb-6" data-testid="sicurezza-pin">
-        <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+        <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-2">
           {t('sicurezza.pin_titolo')}
         </h4>
-        <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
+        <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
           {stato.pinDisponibile
             ? t('sicurezza.pin_sezione_descrizione')
             : t('sicurezza.pin_non_disponibile')}
@@ -119,7 +119,7 @@ export default function SicurezzaSezione(): React.JSX.Element | null {
               >
                 {t('sicurezza.pin_mostra')}
               </p>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                 {t('sicurezza.pin_mostra_descrizione')}
               </p>
               {pinVisibileErrore !== null && (
@@ -153,7 +153,7 @@ export default function SicurezzaSezione(): React.JSX.Element | null {
           </div>
         )}
         {stato.pinDisponibile && (
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-4">
             <Button
               variant="primary"
               data-testid="btn-pin-imposta"

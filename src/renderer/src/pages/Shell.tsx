@@ -33,9 +33,9 @@ function NavLink({ id, active, icon, label, testId, onClick }: NavLinkProps): Re
       onClick={() => onClick(id)}
       aria-current={active ? 'page' : undefined}
       className={[
-        'w-full flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition-colors text-left',
+        'w-full flex items-center gap-4 px-3 min-h-10 rounded-lg text-sm font-medium transition-colors text-left',
         active
-          ? 'bg-primary-600 text-white'
+          ? 'bg-primary-50 text-primary-700'
           : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100'
       ].join(' ')}
     >
@@ -218,7 +218,7 @@ export default function ShellPage(): React.JSX.Element {
 
   return (
     <SettingsProvider>
-    <div className="flex h-screen bg-surface overflow-hidden">
+    <div className="flex h-screen bg-canvas overflow-hidden">
       {/* Sidebar */}
       <aside className="w-60 shrink-0 flex flex-col bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800">
         {/* Nome dell'app: stessa altezza fissa della testata della pagina, così i bordi inferiori sono allineati */}
@@ -229,7 +229,7 @@ export default function ShellPage(): React.JSX.Element {
         </div>
 
         {/* Navigazione */}
-        <nav data-testid="shell-nav" className="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto" aria-label={t('shell.nav.aria_label')}>
+        <nav data-testid="shell-nav" className="flex-1 p-4 space-y-1 overflow-y-auto" aria-label={t('shell.nav.aria_label')}>
           {navItems.map((item) => (
             <NavLink
               key={item.id}
@@ -256,13 +256,13 @@ export default function ShellPage(): React.JSX.Element {
       <main className="flex-1 flex flex-col overflow-hidden">
         {/* Header area contenuto */}
         <header className="flex items-center h-16 shrink-0 px-8 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+          <h2 className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">
             {navItems.find((n) => n.id === activeNav)?.label ?? ''}
           </h2>
         </header>
 
         {/* Corpo */}
-        <div className="flex-1 overflow-y-auto p-8">{renderContent()}</div>
+        <div className="ambient-canvas flex-1 overflow-y-auto p-8">{renderContent()}</div>
       </main>
 
       {/* Notifica aggiornamento — overlay non invasivo posizionato in fondo */}

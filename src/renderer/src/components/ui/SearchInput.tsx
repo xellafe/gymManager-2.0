@@ -60,7 +60,7 @@ export default function SearchInput({
         data-testid={dataTestId}
         className={[
           'w-full pr-3 rounded-lg border',
-          grande ? 'pl-11 py-2.5 text-base' : 'pl-9 py-2 text-sm',
+          grande ? 'pl-12 py-3 text-base' : 'pl-10 py-2 text-sm',
           'border-gray-300 dark:border-gray-600',
           'bg-white dark:bg-gray-800 dark:[color-scheme:dark]',
           'text-gray-900 dark:text-gray-100',

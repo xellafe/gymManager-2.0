@@ -424,7 +424,7 @@ export default function ClientDetail({
 
   if (isLoadingCliente) {
     return (
-      <div className="flex items-center justify-center py-24 gap-3 text-gray-600 dark:text-gray-400" role="status" aria-live="polite">
+      <div className="flex items-center justify-center py-24 gap-4 text-gray-600 dark:text-gray-400" role="status" aria-live="polite">
         <div className="w-6 h-6 rounded-full border-2 border-gray-300 border-t-primary-600 animate-spin" aria-hidden="true" />
         <span className="text-sm">{t('common.loading')}</span>
       </div>
@@ -491,7 +491,7 @@ export default function ClientDetail({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+          className="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
         >
           <Icona d={ICONA_INDIETRO} />
           {t('clienti.titolo')}
@@ -499,7 +499,7 @@ export default function ClientDetail({
       </div>
 
       {/* Intestazione: identità, azioni principali e riepilogo dello stato */}
-      <header className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-6 py-5">
+      <header className="card px-6 py-6">
         <div className="flex flex-col lg:flex-row lg:items-start gap-4">
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
@@ -547,7 +547,7 @@ export default function ClientDetail({
 
         {!anonimizzato && (
           <dl
-            className="mt-5 pt-4 border-t border-gray-100 dark:border-gray-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+            className="mt-6 pt-4 border-t border-gray-100 dark:border-gray-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
             data-testid="riepilogo-cliente"
           >
             <div>
@@ -624,7 +624,7 @@ export default function ClientDetail({
       {erroreAzione && (
         <div
           role="alert"
-          className="flex items-start gap-3 rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 px-4 py-3 text-sm text-red-800 dark:text-red-300"
+          className="flex items-start gap-4 rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 px-4 py-3 text-sm text-red-800 dark:text-red-300"
         >
           <Icona d={ICONA_AVVISO} className="w-5 h-5 shrink-0" />
           <p className="flex-1">{t('common.error_generic')}</p>
@@ -650,7 +650,7 @@ export default function ClientDetail({
                 {iscrizioneAttiva ? (
                   <>
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                      <div className="flex flex-1 min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                      <div className="flex flex-1 min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
                         <p className="text-base font-medium text-gray-900 dark:text-gray-100">
                           {nomeTipoIscrizione(iscrizioneAttiva.tipo_iscrizione_id)}
                         </p>
@@ -664,7 +664,7 @@ export default function ClientDetail({
                           {formatData(iscrizioneAttiva.data_inizio)} → {formatData(iscrizioneAttiva.data_scadenza)}
                         </span>
                       </div>
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-4">
                         <span className="text-base font-medium tabular-nums text-gray-900 dark:text-gray-100">
                           {formatValuta(iscrizioneAttiva.prezzo)}
                         </span>
@@ -707,8 +707,8 @@ export default function ClientDetail({
 
                     {/* Modifica date inline */}
                     {showModificaDateIscrizione && (
-                      <div className="rounded-lg border border-gray-200 dark:border-gray-700 p-4 space-y-3 bg-gray-50 dark:bg-gray-800/40">
-                        <div className="grid grid-cols-2 gap-3">
+                      <div className="rounded-lg border border-gray-200 dark:border-gray-700 p-4 space-y-4 bg-gray-50 dark:bg-gray-800/40">
+                        <div className="grid grid-cols-2 gap-4">
                           <div>
                             <label htmlFor="iscr-data-inizio" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                               {t('iscrizioni.form.data_inizio')}
@@ -767,7 +767,7 @@ export default function ClientDetail({
                       onToggle={() => setShowStoricoIscrizioni((v) => !v)}
                     />
                     {showStoricoIscrizioni && (
-                      <div className="mt-3 rounded-lg border border-gray-200 dark:border-gray-700 overflow-x-auto">
+                      <div className="mt-4 rounded-lg border border-gray-200 dark:border-gray-700 overflow-x-auto">
                         <table className="w-full text-sm">
                           <caption className="sr-only">{t('common.tabella_iscrizioni')}</caption>
                           <thead className="bg-gray-50 dark:bg-gray-800/60">
@@ -821,11 +821,11 @@ export default function ClientDetail({
             }
           >
             {isLoadingAbbonamenti ? (
-              <div className="px-5 py-4"><Spinner /></div>
+              <div className="px-6 py-4"><Spinner /></div>
             ) : (
               <div>
                 {!iscrizioneAttiva && !isLoadingIscrizione && !anonimizzato && (
-                  <div className="px-5 pt-4">
+                  <div className="px-6 pt-4">
                     <div
                       data-testid="errore-no-iscrizione"
                       id="errore-no-iscrizione-msg"
@@ -838,7 +838,7 @@ export default function ClientDetail({
                 )}
 
                 {abbonamentiAttivi.length === 0 ? (
-                  <p className="px-5 py-4 text-sm text-gray-600 dark:text-gray-400">{t('abbonamenti.nessuno')}</p>
+                  <p className="px-6 py-4 text-sm text-gray-600 dark:text-gray-400">{t('abbonamenti.nessuno')}</p>
                 ) : (
                   <ul
                     data-testid="lista-abbonamenti"
@@ -849,8 +849,8 @@ export default function ClientDetail({
                       const superaIscrizione =
                         iscrizioneAttiva !== null && abb.data_scadenza > iscrizioneAttiva.data_scadenza
                       return (
-                        <li key={abb.id} className="px-5 py-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-                          <div className="flex flex-1 min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                        <li key={abb.id} className="px-6 py-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                          <div className="flex flex-1 min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
                             <PallinoColore colore={tipo?.colore} className="w-3.5 h-3.5" />
                             <span className="text-base font-medium text-gray-900 dark:text-gray-100">
                               {tipo?.nome ?? `#${abb.tipo_abbonamento_id}`}
@@ -865,7 +865,7 @@ export default function ClientDetail({
                               </Badge>
                             )}
                           </div>
-                          <div className="flex items-center gap-3">
+                          <div className="flex items-center gap-4">
                             <span className="text-base font-medium tabular-nums text-gray-900 dark:text-gray-100">
                               {formatValuta(abb.prezzo)}
                             </span>
@@ -907,14 +907,14 @@ export default function ClientDetail({
 
                 {/* Storico abbonamenti (scaduti e invalidati) */}
                 {storicoAbbonamenti.length > 0 && (
-                  <div className="px-5 py-4 border-t border-gray-100 dark:border-gray-800">
+                  <div className="px-6 py-4 border-t border-gray-100 dark:border-gray-800">
                     <StoricoToggle
                       aperto={showStoricoAbbonamenti}
                       conteggio={storicoAbbonamenti.length}
                       onToggle={() => setShowStoricoAbbonamenti((v) => !v)}
                     />
                     {showStoricoAbbonamenti && (
-                      <div className="mt-3 rounded-lg border border-gray-200 dark:border-gray-700 overflow-x-auto">
+                      <div className="mt-4 rounded-lg border border-gray-200 dark:border-gray-700 overflow-x-auto">
                         <table className="w-full text-sm">
                           <caption className="sr-only">{t('common.tabella_abbonamenti')}</caption>
                           <thead className="bg-gray-50 dark:bg-gray-800/60">
@@ -958,21 +958,21 @@ export default function ClientDetail({
           {/* ── Ricevute ───────────────────────────────────────────────── */}
           <Section title={t('clienti.dettaglio.sezione_ricevute')} data-testid="tab-ricevute" flush>
             {isLoadingRicevute ? (
-              <div className="px-5 py-4"><Spinner /></div>
+              <div className="px-6 py-4"><Spinner /></div>
             ) : ricevute.length === 0 ? (
-              <p className="px-5 py-4 text-sm text-gray-600 dark:text-gray-400">{t('ricevute.nessuna')}</p>
+              <p className="px-6 py-4 text-sm text-gray-600 dark:text-gray-400">{t('ricevute.nessuna')}</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[640px] text-sm">
                   <caption className="sr-only">{t('common.tabella_ricevute')}</caption>
                   <thead className="border-b border-gray-200 dark:border-gray-700">
                     <tr>
-                      <th scope="col" className="pl-5 pr-3 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300">{t('ricevute.colonne.numero')}</th>
+                      <th scope="col" className="pl-6 pr-3 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300">{t('ricevute.colonne.numero')}</th>
                       <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300">{t('ricevute.colonne.data')}</th>
                       <th scope="col" className="px-3 py-3 text-right text-xs font-medium text-gray-600 dark:text-gray-300">{t('ricevute.colonne.importo')}</th>
                       <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300">{t('ricevute.colonne.metodo')}</th>
                       <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300">{t('ricevute.colonne.stato')}</th>
-                      <th scope="col" className="pl-3 pr-5 py-3 text-right text-xs font-medium text-gray-600 dark:text-gray-300"><span className="sr-only">{t('common.actions')}</span></th>
+                      <th scope="col" className="pl-3 pr-6 py-3 text-right text-xs font-medium text-gray-600 dark:text-gray-300"><span className="sr-only">{t('common.actions')}</span></th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -980,7 +980,7 @@ export default function ClientDetail({
                       const annullata = r.stato === 'annullata'
                       return (
                         <tr key={r.id} data-testid="ricevuta-id" data-id={r.id}>
-                          <td className="pl-5 pr-3 py-3 tabular-nums font-medium text-gray-900 dark:text-gray-100">
+                          <td className="pl-6 pr-3 py-3 tabular-nums font-medium text-gray-900 dark:text-gray-100">
                             <span data-testid="numero-ricevuta">{r.anno}-{r.numero}</span>
                           </td>
                           <td className="px-3 py-3 text-gray-700 dark:text-gray-300">{formatData(r.data_emissione)}</td>
@@ -998,7 +998,7 @@ export default function ClientDetail({
                           <td className="px-3 py-3">
                             <Badge variant={annullata ? 'danger' : 'neutral'}>{t(`ricevute.stato.${r.stato}`)}</Badge>
                           </td>
-                          <td className="pl-3 pr-5 py-3">
+                          <td className="pl-3 pr-6 py-3">
                             <div className="flex flex-wrap items-center justify-end gap-2">
                               {pdfErrorId === r.id && (
                                 <span role="alert" className="text-xs text-red-700 dark:text-red-400">
@@ -1046,7 +1046,7 @@ export default function ClientDetail({
             }
           >
             {certCorrente ? (
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                 <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
                   {certCorrente.tipo === 'agonistico'
                     ? t('clienti.certificato.tipo_agonistico')
@@ -1094,7 +1094,7 @@ export default function ClientDetail({
                 <InfoRow label={t('clienti.dettaglio.indirizzo')}>
                   {mascherato(indirizzo) ?? '—'}
                   {indirizzoRicevuteMancante && !(minorenne && haTutore) && (
-                    <span className="mt-1 flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-400">
+                    <span className="mt-1 flex items-center gap-2 text-xs text-amber-700 dark:text-amber-400">
                       <Icona d={ICONA_AVVISO} className="w-4 h-4 shrink-0" />
                       {t('clienti.dettaglio.indirizzo_per_ricevute')}
                     </span>
@@ -1120,14 +1120,14 @@ export default function ClientDetail({
                   <button
                     type="button"
                     onClick={() => onOpenCliente(cliente.tutore_id as number)}
-                    className="group w-full flex items-center gap-4 px-5 py-3 text-left transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
+                    className="group w-full flex items-center gap-4 px-6 py-3 text-left transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
                     data-testid="link-tutore"
                   >
                     <span className="flex-1 min-w-0">
                       <span className="block text-sm font-medium text-gray-900 dark:text-gray-100 transition-colors group-hover:text-primary-600 dark:group-hover:text-primary-400">
                         {formatNomeCliente({ nome: cliente.tutore_nome ?? '', cognome: cliente.tutore_cognome ?? '' })}
                       </span>
-                      <span className="block mt-0.5 text-xs tabular-nums text-gray-600 dark:text-gray-400 truncate">
+                      <span className="block mt-1 text-xs tabular-nums text-gray-600 dark:text-gray-400 truncate">
                         {cliente.tutore_cf}
                       </span>
                     </span>
@@ -1137,19 +1137,19 @@ export default function ClientDetail({
                     />
                   </button>
                   {minorenne && indirizzoRicevuteMancante && (
-                    <p className="flex items-center gap-1.5 px-5 pb-3 text-xs text-amber-700 dark:text-amber-400">
+                    <p className="flex items-center gap-2 px-6 pb-3 text-xs text-amber-700 dark:text-amber-400">
                       <Icona d={ICONA_AVVISO} className="w-4 h-4 shrink-0" />
                       {t('clienti.dettaglio.indirizzo_tutore_per_ricevute')}
                     </p>
                   )}
                 </>
               ) : (
-                <div className="space-y-3">
+                <div className="space-y-4">
                   <div className="flex items-start gap-2 text-sm text-amber-800 dark:text-amber-300">
                     <Icona d={ICONA_AVVISO} className="w-5 h-5 shrink-0" />
                     <div>
                       <p className="font-medium">{t('clienti.form.tutore_nessuno')}</p>
-                      <p className="mt-0.5">{t('ricevute.form.blocco_tutore_mancante')}</p>
+                      <p className="mt-1">{t('ricevute.form.blocco_tutore_mancante')}</p>
                     </div>
                   </div>
                   <Button size="sm" onClick={() => setShowEditModal(true)} data-testid="btn-collega-tutore">
@@ -1169,14 +1169,14 @@ export default function ClientDetail({
                     <button
                       type="button"
                       onClick={() => onOpenCliente(tutelato.id)}
-                      className="group w-full flex items-center gap-4 px-5 py-3 text-left transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
+                      className="group w-full flex items-center gap-4 px-6 py-3 text-left transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
                       data-testid={`tutelato-${tutelato.id}`}
                     >
                       <span className="flex-1 min-w-0">
                         <span className="block text-sm font-medium text-gray-900 dark:text-gray-100 transition-colors group-hover:text-primary-600 dark:group-hover:text-primary-400">
                           {formatNomeCliente(tutelato)}
                         </span>
-                        <span className="block mt-0.5 text-xs tabular-nums text-gray-600 dark:text-gray-400 truncate">
+                        <span className="block mt-1 text-xs tabular-nums text-gray-600 dark:text-gray-400 truncate">
                           {tutelato.codice_fiscale}
                         </span>
                       </span>
@@ -1315,7 +1315,7 @@ export default function ClientDetail({
         }
       >
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-4">
             <div>
               <label htmlFor="abb-data-inizio" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                 {t('abbonamenti.form.data_inizio')}

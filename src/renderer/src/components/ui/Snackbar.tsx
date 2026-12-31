@@ -50,7 +50,7 @@ export default function Snackbar({
     >
       <div
         className={[
-          'pointer-events-auto m-4 max-w-sm w-max flex items-center gap-3',
+          'pointer-events-auto m-4 max-w-sm w-max flex items-center gap-4',
           'text-sm px-4 py-3 rounded-lg shadow-lg',
           VARIANT_CLASSES[variant],
         ].join(' ')}

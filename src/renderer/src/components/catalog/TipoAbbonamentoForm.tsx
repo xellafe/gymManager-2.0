@@ -117,7 +117,7 @@ export default function TipoAbbonamentoForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <form onSubmit={handleSubmit} noValidate className="space-y-6">
       {submitState === 'error' && (
         <div role="alert" className={alertErrorClass}>
           {t('catalogo.form.errore_salvataggio')}
@@ -269,7 +269,7 @@ export default function TipoAbbonamentoForm({
       </div>
 
       {/* Azioni */}
-      <div className="flex justify-end gap-3 pt-2">
+      <div className="flex justify-end gap-4 pt-2">
         <Button type="button" onClick={onCancel} disabled={isSubmitting}>
           {t('catalogo.form.annulla')}
         </Button>

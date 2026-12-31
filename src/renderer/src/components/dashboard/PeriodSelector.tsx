@@ -89,11 +89,11 @@ export default function PeriodSelector({
     personalizzato: t('dashboard.periodo.personalizzato'),
   }
 
-  const campoData = `${inputBase} py-1.5 w-40`
+  const campoData = `${inputBase} py-2 w-40`
   const intervallo = t('dashboard.periodo.intervallo', { dal: formatData(periodo.dal), al: formatData(periodo.al) })
 
   return (
-    <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+    <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
       {/* A sinistra i periodi pronti: si sceglie qui, e l'effetto si vede subito accanto */}
       <div
         className="inline-flex flex-wrap rounded-lg bg-gray-100 dark:bg-gray-800 p-1 gap-1"

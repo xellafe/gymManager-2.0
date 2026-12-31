@@ -36,7 +36,7 @@ export default function ConfirmDialog({
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title} maxWidth="max-w-md" describedById={messageId}>
-      <div className="space-y-5">
+      <div className="space-y-6">
         <p id={messageId} className="text-sm text-gray-600 dark:text-gray-300">{message}</p>
 
         {errorMessage && (
@@ -48,7 +48,7 @@ export default function ConfirmDialog({
           </div>
         )}
 
-        <div className="flex justify-end gap-3">
+        <div className="flex justify-end gap-4">
           <Button onClick={onClose} disabled={isLoading}>
             {cancelLabel ?? t('common.cancel')}
           </Button>

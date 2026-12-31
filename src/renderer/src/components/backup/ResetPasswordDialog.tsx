@@ -93,7 +93,7 @@ export default function ResetPasswordDialog({
         </div>
       ) : step === 1 ? (
         /* ── Step 1: Avvisi ─────────────────────────────────────────────── */
-        <div className="space-y-5">
+        <div className="space-y-6">
           {/* Box avviso rosso */}
           <div
             role="alert"
@@ -112,12 +112,12 @@ export default function ResetPasswordDialog({
           </div>
 
           {/* Checkbox conferma */}
-          <label className="flex items-start gap-3 cursor-pointer">
+          <label className="flex items-start gap-4 cursor-pointer">
             <input
               type="checkbox"
               checked={checkboxConfirmed}
               onChange={(e) => setCheckboxConfirmed(e.target.checked)}
-              className="mt-0.5 w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-red-600 focus:ring-red-500 focus:ring-2 cursor-pointer shrink-0"
+              className="mt-1 w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-red-600 focus:ring-red-500 focus:ring-2 cursor-pointer shrink-0"
             />
             <span className="text-sm text-gray-700 dark:text-gray-300 select-none">
               {t('backup.reset_step1_checkbox')}
@@ -125,7 +125,7 @@ export default function ResetPasswordDialog({
           </label>
 
           {/* Azioni */}
-          <div className="flex justify-end gap-3 pt-1">
+          <div className="flex justify-end gap-4 pt-1">
             <Button variant="secondary" onClick={handleClose}>
               {t('common.cancel')}
             </Button>
@@ -137,7 +137,7 @@ export default function ResetPasswordDialog({
       ) : (
         /* ── Step 2: Nuova password ─────────────────────────────────────── */
         <form onSubmit={(e) => { void handleSubmit(e) }} noValidate>
-          <div className="space-y-5">
+          <div className="space-y-6">
             {/* Avviso warning */}
             <div className="rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 px-4 py-3 text-sm text-amber-700 dark:text-amber-400">
               {t('backup.reset_step2_avviso')}
@@ -147,7 +147,7 @@ export default function ResetPasswordDialog({
             <div>
               <label
                 htmlFor="reset-new-password"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
               >
                 {t('backup.reset_step2_nuova')}
               </label>
@@ -170,7 +170,7 @@ export default function ResetPasswordDialog({
             <div>
               <label
                 htmlFor="reset-confirm-password"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
               >
                 {t('backup.reset_step2_conferma')}
               </label>
@@ -196,7 +196,7 @@ export default function ResetPasswordDialog({
             )}
 
             {/* Azioni */}
-            <div className="flex justify-end gap-3 pt-1">
+            <div className="flex justify-end gap-4 pt-1">
               <Button variant="secondary" onClick={handleClose} disabled={isLoading}>
                 {t('common.cancel')}
               </Button>

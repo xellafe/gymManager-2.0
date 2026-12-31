@@ -9,7 +9,7 @@ interface NuovaPasswordRecuperoProps {
 }
 
 const CLASSE_INPUT =
-  'w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3.5 py-2.5 text-sm placeholder-gray-400 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed transition'
+  'w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-4 py-3 text-sm placeholder-gray-400 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed transition'
 
 /** Pagina obbligatoria dopo lo sblocco con la chiave di recupero: scelta della nuova master password. */
 export default function NuovaPasswordRecuperoPage({
@@ -50,7 +50,7 @@ export default function NuovaPasswordRecuperoPage({
     <div className="min-h-screen flex items-center justify-center bg-surface p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+          <h1 className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">
             {t('nuova_password.titolo')}
           </h1>
           <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
@@ -58,7 +58,7 @@ export default function NuovaPasswordRecuperoPage({
           </p>
         </div>
 
-        <div className="bg-surface-raised dark:bg-surface-raised rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-8">
+        <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-raised border border-gray-900/5 dark:border-white/5 p-8">
           <form
             data-testid="nuova-password-form"
             onSubmit={(e) => {
@@ -66,10 +66,10 @@ export default function NuovaPasswordRecuperoPage({
             }}
             noValidate
           >
-            <div className="mb-5">
+            <div className="mb-6">
               <label
                 htmlFor="nuova-password"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
               >
                 {t('nuova_password.password_label')}
               </label>
@@ -85,10 +85,10 @@ export default function NuovaPasswordRecuperoPage({
                 className={CLASSE_INPUT}
               />
             </div>
-            <div className="mb-5">
+            <div className="mb-6">
               <label
                 htmlFor="nuova-password-conferma"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
               >
                 {t('setup.confirm_label')}
               </label>
@@ -107,7 +107,7 @@ export default function NuovaPasswordRecuperoPage({
             {errorMessage && (
               <div
                 role="alert"
-                className="mb-5 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-400"
+                className="mb-6 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-400"
               >
                 {errorMessage}
               </div>

@@ -661,7 +661,7 @@ export default function SettingsPage(): React.JSX.Element {
         <Section title={t('impostazioni.sezione_dati_attivita')}>
 
           {/* Ragione sociale */}
-          <div className="mb-5">
+          <div className="mb-6">
             <label htmlFor="settings-ragione-sociale" className={labelClass}>
               {t('impostazioni.ragione_sociale')}
             </label>
@@ -675,7 +675,7 @@ export default function SettingsPage(): React.JSX.Element {
           </div>
 
           {/* Indirizzo attività */}
-          <div className="mb-5">
+          <div className="mb-6">
             <label htmlFor="settings-indirizzo" className={labelClass}>
               {t('impostazioni.indirizzo_attivita')}
             </label>
@@ -689,7 +689,7 @@ export default function SettingsPage(): React.JSX.Element {
           </div>
 
           {/* Codice fiscale / P.IVA */}
-          <div className="mb-5">
+          <div className="mb-6">
             <label htmlFor="settings-cf-piva" className={labelClass}>
               {t('impostazioni.codice_fiscale_piva')}
             </label>
@@ -704,13 +704,13 @@ export default function SettingsPage(): React.JSX.Element {
 
           {/* Logo */}
           <div>
-            <p className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+            <p className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
               {t('impostazioni.logo')}
             </p>
             {form.logo_base64 ? (
-              <div className="mb-3 flex items-start gap-4">
+              <div className="mb-4 flex items-start gap-4">
                 <div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-1.5">
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
                     {t('impostazioni.logo_anteprima')}
                   </p>
                   <img
@@ -742,11 +742,11 @@ export default function SettingsPage(): React.JSX.Element {
                 className="sr-only"
               />
             </label>
-            <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
+            <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
               {t('impostazioni.logo_hint')}
             </p>
             {logoError ? (
-              <p role="alert" className="mt-1.5 text-xs text-red-600 dark:text-red-400">
+              <p role="alert" className="mt-2 text-xs text-red-600 dark:text-red-400">
                 {logoError}
               </p>
             ) : null}
@@ -757,7 +757,7 @@ export default function SettingsPage(): React.JSX.Element {
         <Section title={t('impostazioni.sezione_aspetto')}>
 
           {/* Tema */}
-          <div className="mb-5">
+          <div className="mb-6">
             <label htmlFor="settings-theme" className={labelClass}>
               {t('impostazioni.tema')}
             </label>
@@ -775,7 +775,7 @@ export default function SettingsPage(): React.JSX.Element {
           </div>
 
           {/* Lingua */}
-          <div className="mb-5">
+          <div className="mb-6">
             <label htmlFor="settings-language" className={labelClass}>
               {t('impostazioni.lingua')}
             </label>
@@ -798,7 +798,7 @@ export default function SettingsPage(): React.JSX.Element {
             </label>
 
             {/* Preset */}
-            <div className="flex flex-wrap gap-2 mb-3" role="group" aria-label={t('impostazioni.colore_primario')}>
+            <div className="flex flex-wrap gap-2 mb-4" role="group" aria-label={t('impostazioni.colore_primario')}>
               {PRESET_COLORS.map((preset) => {
                 const isSelected = form.primaryColor === preset.rgb
                 const presetHex = rgbStringToHex(preset.rgb)
@@ -830,13 +830,13 @@ export default function SettingsPage(): React.JSX.Element {
             </div>
 
             {/* Color picker personalizzato */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-4">
               <input
                 id="settings-color"
                 type="color"
                 value={hexColor}
                 onChange={handleColorPickerChange}
-                className="w-10 h-10 rounded-lg border border-gray-300 dark:border-gray-700 cursor-pointer p-0.5 bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="w-10 h-10 rounded-lg border border-gray-300 dark:border-gray-700 cursor-pointer p-1 bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-primary-500"
                 aria-label={t('impostazioni.colore_primario')}
               />
               <span className="text-sm text-gray-500 dark:text-gray-400 font-mono">
@@ -850,7 +850,7 @@ export default function SettingsPage(): React.JSX.Element {
         <Section title={t('impostazioni.sezione_ricevute')}>
 
           {/* Dicitura piè di ricevuta */}
-          <div className="mb-5">
+          <div className="mb-6">
             <label htmlFor="settings-dicitura" className={labelClass}>
               {t('impostazioni.dicitura_pie')}
             </label>
@@ -903,14 +903,14 @@ export default function SettingsPage(): React.JSX.Element {
               <p
                 id="settings-start-number-error"
                 role="alert"
-                className="mt-1.5 text-sm text-red-600 dark:text-red-400"
+                className="mt-2 text-sm text-red-600 dark:text-red-400"
               >
                 {errors.receipt_start_number}
               </p>
             ) : (
               <p
                 id="settings-start-number-hint"
-                className="mt-1.5 text-sm text-amber-600 dark:text-amber-400"
+                className="mt-2 text-sm text-amber-600 dark:text-amber-400"
               >
                 {t('impostazioni.numero_iniziale_avviso')}
               </p>
@@ -922,7 +922,7 @@ export default function SettingsPage(): React.JSX.Element {
         <Section title={t('impostazioni.sezione_scadenze')}>
 
           {/* Preavviso certificati */}
-          <div className="mb-5">
+          <div className="mb-6">
             <label htmlFor="settings-warning-days-cert" className={labelClass}>
               {t('impostazioni.preavviso_certificati')}
             </label>
@@ -954,7 +954,7 @@ export default function SettingsPage(): React.JSX.Element {
               <p
                 id="settings-warning-days-cert-error"
                 role="alert"
-                className="mt-1.5 text-sm text-red-600 dark:text-red-400"
+                className="mt-2 text-sm text-red-600 dark:text-red-400"
               >
                 {errors.expiry_warning_days_certificates}
               </p>
@@ -962,7 +962,7 @@ export default function SettingsPage(): React.JSX.Element {
           </div>
 
           {/* Preavviso iscrizioni */}
-          <div className="mb-5">
+          <div className="mb-6">
             <label htmlFor="settings-warning-days-isc" className={labelClass}>
               {t('impostazioni.preavviso_iscrizioni')}
             </label>
@@ -994,7 +994,7 @@ export default function SettingsPage(): React.JSX.Element {
               <p
                 id="settings-warning-days-isc-error"
                 role="alert"
-                className="mt-1.5 text-sm text-red-600 dark:text-red-400"
+                className="mt-2 text-sm text-red-600 dark:text-red-400"
               >
                 {errors.expiry_warning_days_memberships}
               </p>
@@ -1034,7 +1034,7 @@ export default function SettingsPage(): React.JSX.Element {
               <p
                 id="settings-warning-days-abb-error"
                 role="alert"
-                className="mt-1.5 text-sm text-red-600 dark:text-red-400"
+                className="mt-2 text-sm text-red-600 dark:text-red-400"
               >
                 {errors.expiry_warning_days_subscriptions}
               </p>
@@ -1047,13 +1047,13 @@ export default function SettingsPage(): React.JSX.Element {
 
           <fieldset>
             <legend className="sr-only">{t('impostazioni.sezione_dashboard')}</legend>
-            <div className="space-y-3">
+            <div className="space-y-4">
               {WIDGET_DEFS.map((widget) => {
                 const isChecked = form.dashboard_widgets.includes(widget.id)
                 return (
                   <label
                     key={widget.id}
-                    className="flex items-center gap-3 cursor-pointer group"
+                    className="flex items-center gap-4 cursor-pointer group"
                   >
                     <input
                       type="checkbox"
@@ -1076,10 +1076,10 @@ export default function SettingsPage(): React.JSX.Element {
 
           {/* Backup locale */}
           <div className="mb-6">
-            <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+            <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4">
               {t('backup.locale_titolo')}
             </h4>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
+            <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
               {t('backup.locale_descrizione')}
             </p>
 
@@ -1094,7 +1094,7 @@ export default function SettingsPage(): React.JSX.Element {
             />
 
             {/* Backup automatico alla chiusura */}
-            <label className="flex items-center gap-3 mb-4 cursor-pointer">
+            <label className="flex items-center gap-4 mb-4 cursor-pointer">
               <input
                 type="checkbox"
                 checked={form.backup_on_close}
@@ -1107,7 +1107,7 @@ export default function SettingsPage(): React.JSX.Element {
             </label>
 
             {/* Backup periodico */}
-            <label className="flex items-center gap-3 mb-3 cursor-pointer">
+            <label className="flex items-center gap-4 mb-4 cursor-pointer">
               <input
                 type="checkbox"
                 checked={form.backup_periodic_enabled}
@@ -1121,7 +1121,7 @@ export default function SettingsPage(): React.JSX.Element {
               </span>
             </label>
             {form.backup_periodic_enabled && (
-              <div className="flex items-center gap-2 mb-4 ml-7">
+              <div className="flex items-center gap-2 mb-4 ml-8">
                 <span className="text-sm text-gray-600 dark:text-gray-400">
                   {t('backup.periodico_ogni')}
                 </span>
@@ -1180,7 +1180,7 @@ export default function SettingsPage(): React.JSX.Element {
                 role="status"
                 aria-live="polite"
                 className={[
-                  'mb-3 rounded-lg px-4 py-3 text-sm border',
+                  'mb-4 rounded-lg px-4 py-3 text-sm border',
                   backupStatus.type === 'success'
                     ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-700 dark:text-green-400'
                     : 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-700 dark:text-red-400',
@@ -1190,7 +1190,7 @@ export default function SettingsPage(): React.JSX.Element {
               </div>
             )}
 
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-4">
               <Button
                 data-testid="btn-backup-locale"
                 variant="primary"
@@ -1211,19 +1211,19 @@ export default function SettingsPage(): React.JSX.Element {
 
           {/* Google Drive */}
           <div className="mb-6 pb-6 border-b border-gray-100 dark:border-gray-800">
-            <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+            <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4">
               {t('backup.drive_titolo')}
             </h4>
 
             {/* Stato connessione */}
             <div className="flex items-center gap-2 mb-4">
               {driveConnected ? (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800">
+                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800">
                   <span className="w-1.5 h-1.5 rounded-full bg-green-500" aria-hidden="true" />
                   {t('backup.drive_connesso')}
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-gray-700">
+                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-gray-700">
                   <span className="w-1.5 h-1.5 rounded-full bg-gray-400 dark:bg-gray-500" aria-hidden="true" />
                   {t('backup.drive_non_connesso')}
                 </span>
@@ -1234,7 +1234,7 @@ export default function SettingsPage(): React.JSX.Element {
               <>
                 {/* Messaggio di errore Drive */}
                 {driveError !== null && (
-                  <div role="alert" className={`mb-3 ${alertErrorClass}`}>
+                  <div role="alert" className={`mb-4 ${alertErrorClass}`}>
                     {driveError}
                   </div>
                 )}
@@ -1252,14 +1252,14 @@ export default function SettingsPage(): React.JSX.Element {
             )}
 
             {driveConnected && (
-              <div className="space-y-3">
+              <div className="space-y-4">
                 {driveBackupMsg !== null && (
                   <p className="text-xs text-gray-600 dark:text-gray-400">{driveBackupMsg}</p>
                 )}
                 {driveError !== null && (
                   <span className="text-xs text-red-600 dark:text-red-400">{driveError}</span>
                 )}
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-4">
                   <Button
                     variant="primary"
                     type="button"
@@ -1287,10 +1287,10 @@ export default function SettingsPage(): React.JSX.Element {
 
           {/* Sicurezza — Cambio password (non distruttivo) */}
           <div className="mb-6">
-            <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+            <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-2">
               {t('backup.cambia_password_titolo')}
             </h4>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">{t('backup.cambia_password_descrizione')}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">{t('backup.cambia_password_descrizione')}</p>
             <Button
               variant="primary"
               type="button"
@@ -1305,7 +1305,7 @@ export default function SettingsPage(): React.JSX.Element {
 
           {/* Sicurezza — Reset password */}
           <div>
-            <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+            <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4">
               {t('backup.reset_titolo')}
             </h4>
             <Button
@@ -1320,7 +1320,7 @@ export default function SettingsPage(): React.JSX.Element {
 
         {/* ── Sezione Sincronizzazione ─────────────────────────────────────── */}
         <Section title={t('sync.titolo')}>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mb-5">
+          <p className="text-xs text-gray-500 dark:text-gray-400 mb-6">
             {t('sync.descrizione')}
           </p>
 
@@ -1329,7 +1329,7 @@ export default function SettingsPage(): React.JSX.Element {
               {t('sync.drive_non_connesso')}
             </p>
           ) : (
-            <div className="space-y-5">
+            <div className="space-y-6">
               {syncError !== null && (
                 <div
                   role="alert"
@@ -1353,7 +1353,7 @@ export default function SettingsPage(): React.JSX.Element {
                     {syncStatus?.enabled ? t('sync.disabilita') : t('sync.abilita')}
                   </p>
                   {syncStatus !== null && (
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                       {syncStatus.lastSyncAt !== null
                         ? t('sync.ultimo_sync', {
                             data: new Intl.DateTimeFormat('it-IT', {
@@ -1365,7 +1365,7 @@ export default function SettingsPage(): React.JSX.Element {
                     </p>
                   )}
                   {syncStatus?.dirty === true && (
-                    <p className="text-xs text-amber-600 dark:text-amber-400 mt-0.5">
+                    <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
                       {t('sync.stato_modifiche_locali')}
                     </p>
                   )}
@@ -1473,7 +1473,7 @@ export default function SettingsPage(): React.JSX.Element {
 
         <div className="flex items-center justify-between gap-4">
           <div>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mb-0.5">
+            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
               {t('aggiornamento.versione_corrente')}
             </p>
             <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
@@ -1500,7 +1500,7 @@ export default function SettingsPage(): React.JSX.Element {
         </div>
 
         {updateCheckResult === 'errore' && (
-          <div className="mt-3 flex items-start justify-between gap-2">
+          <div className="mt-4 flex items-start justify-between gap-2">
             <div className="min-w-0">
               <p className="text-sm text-red-600 dark:text-red-400">
                 {t('aggiornamento.errore_verifica')}

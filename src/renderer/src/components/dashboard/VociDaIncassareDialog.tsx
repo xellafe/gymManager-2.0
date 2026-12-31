@@ -70,7 +70,7 @@ export default function VociDaIncassareDialog({
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={t(`${chiavi}.titolo`)} maxWidth="max-w-3xl">
       {errore ? (
-        <div className={`${alertErrorClass} flex items-center justify-between gap-3`} role="alert">
+        <div className={`${alertErrorClass} flex items-center justify-between gap-4`} role="alert">
           <span>{t('common.error_generic')}</span>
           <Button variant="secondary" size="sm" onClick={() => void carica()}>
             {t('common.riprova')}
@@ -81,7 +81,7 @@ export default function VociDaIncassareDialog({
       ) : voci.length === 0 ? (
         <p className="py-4 text-sm text-gray-600 dark:text-gray-300">{t(`${chiavi}.vuoto`)}</p>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-4">
           <p className="text-sm text-gray-700 dark:text-gray-200">
             {t(`${chiavi}.riepilogo`, { count: voci.length, totale: formatValuta(totale) })}{' '}
             {t(`${chiavi}.istruzioni`)}

@@ -9,7 +9,7 @@ type UnlockState = 'idle' | 'submitting' | 'error'
 type UnlockMode = 'pin' | 'password' | 'recupero'
 
 const CLASSE_INPUT =
-  'w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-3.5 py-2.5 text-sm placeholder-gray-400 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed transition'
+  'w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-4 py-3 text-sm placeholder-gray-400 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed transition'
 const CLASSE_LINK =
   'text-sm text-primary-600 dark:text-primary-400 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded'
 
@@ -255,7 +255,7 @@ export default function UnlockPage({ onReady }: UnlockPageProps): React.JSX.Elem
       <div
         role="alert"
         data-testid="unlock-error"
-        className="mb-5 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-400"
+        className="mb-6 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-400"
       >
         {errorMessage}
       </div>
@@ -283,14 +283,14 @@ export default function UnlockPage({ onReady }: UnlockPageProps): React.JSX.Elem
               />
             </svg>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+          <h1 className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">
             {t('unlock.title')}
           </h1>
           <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">{t('unlock.subtitle')}</p>
         </div>
 
         {/* Card */}
-        <div className="bg-surface-raised dark:bg-surface-raised rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-8">
+        <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-raised border border-gray-900/5 dark:border-white/5 p-8">
           {!recovery && mode === 'pin' && (
             <form
               data-testid="unlock-pin-form"
@@ -299,11 +299,11 @@ export default function UnlockPage({ onReady }: UnlockPageProps): React.JSX.Elem
               }}
               noValidate
             >
-              <div className="mb-5">
+              <div className="mb-6">
                 <label
                   id="pin-label"
                   htmlFor="pin-1"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
                 >
                   {t('unlock.pin_label')}
                 </label>
@@ -325,7 +325,7 @@ export default function UnlockPage({ onReady }: UnlockPageProps): React.JSX.Elem
                 <div
                   role="status"
                   data-testid="pin-bloccato"
-                  className="mb-5 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 px-4 py-3 text-sm text-amber-800 dark:text-amber-300"
+                  className="mb-6 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 px-4 py-3 text-sm text-amber-800 dark:text-amber-300"
                 >
                   {t('unlock.pin_bloccato')}{' '}
                   <span className="font-mono font-semibold" data-testid="pin-countdown">
@@ -369,10 +369,10 @@ export default function UnlockPage({ onReady }: UnlockPageProps): React.JSX.Elem
               noValidate
             >
               {/* Campo password */}
-              <div className="mb-5">
+              <div className="mb-6">
                 <label
                   htmlFor="password"
-                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
                 >
                   {t('unlock.password_label')}
                 </label>
@@ -431,10 +431,10 @@ export default function UnlockPage({ onReady }: UnlockPageProps): React.JSX.Elem
                   <p className="mb-4 text-sm text-gray-600 dark:text-gray-400">
                     {t('unlock.chiave_descrizione')}
                   </p>
-                  <div className="mb-5">
+                  <div className="mb-6">
                     <label
                       htmlFor="chiave"
-                      className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+                      className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
                     >
                       {t('unlock.chiave_label')}
                     </label>
@@ -503,7 +503,7 @@ export default function UnlockPage({ onReady }: UnlockPageProps): React.JSX.Elem
                 <div className="mb-4">
                   <label
                     htmlFor="recovery-password"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
                   >
                     {t('unlock.recovery_password_label')}
                   </label>
@@ -544,7 +544,7 @@ export default function UnlockPage({ onReady }: UnlockPageProps): React.JSX.Elem
                       <Button
                         variant="primary"
                         size="sm"
-                        className="ml-3 shrink-0"
+                        className="ml-4 shrink-0"
                         onClick={() => {
                           void eseguiRipristino(b.path)
                         }}

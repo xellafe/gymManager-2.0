@@ -123,7 +123,7 @@ export default function MenuAzioni({ voci, etichetta, testo, 'data-testid': data
           v.onClick()
         }}
         className={[
-          'w-full flex items-center min-h-11 px-3 py-2.5 rounded-md text-left text-sm whitespace-nowrap focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed',
+          'w-full flex items-center min-h-11 px-3 py-3 rounded-md text-left text-sm whitespace-nowrap focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed',
           v.pericolosa
             ? 'text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 focus-visible:bg-red-50 dark:focus-visible:bg-red-900/20'
             : 'text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 focus-visible:bg-gray-100 dark:focus-visible:bg-gray-700',
@@ -184,11 +184,11 @@ export default function MenuAzioni({ voci, etichetta, testo, 'data-testid': data
             aria-label={etichetta}
             onKeyDown={handleKeyDown}
             style={{ position: 'fixed', top: posizione.top, bottom: posizione.bottom, right: posizione.right }}
-            className="z-50 min-w-[14rem] rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-1.5 shadow-lg shadow-gray-900/10"
+            className="z-50 min-w-[14rem] rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-2 shadow-raised shadow-gray-900/10"
           >
             {normali.map(renderVoce)}
             {normali.length > 0 && pericolose.length > 0 && (
-              <div role="separator" className="my-1.5 mx-1 border-t border-gray-100 dark:border-gray-700" />
+              <div role="separator" className="my-2 mx-1 border-t border-gray-100 dark:border-gray-700" />
             )}
             {pericolose.map(renderVoce)}
           </div>,

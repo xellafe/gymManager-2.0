@@ -42,7 +42,7 @@ export default function SyncBanner(): React.JSX.Element | null {
     >
       <div className="pointer-events-auto mb-4 mx-4 max-w-xl w-full">
         <div className="flex items-center justify-between gap-4 bg-blue-600 text-white text-sm px-4 py-3 rounded-lg shadow-lg">
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-4 min-w-0">
             <SyncIcon />
             <span className="truncate">{t('sync.banner_aggiornato')}</span>
           </div>
@@ -50,7 +50,7 @@ export default function SyncBanner(): React.JSX.Element | null {
             type="button"
             onClick={handleReload}
             disabled={isSyncing}
-            className="shrink-0 bg-white text-blue-700 font-semibold text-xs px-3 py-1.5 rounded-md hover:bg-blue-50 disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors"
+            className="shrink-0 bg-white text-blue-700 font-semibold text-xs px-3 py-2 rounded-md hover:bg-blue-50 disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors"
           >
             {isSyncing ? t('sync.sincronizzazione_in_corso') : t('sync.banner_ricarica')}
           </button>

@@ -107,7 +107,7 @@ export default function ImpostaPinDialog({
         <div>
           <label
             htmlFor="imposta-pin-password"
-            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
           >
             {t('sicurezza.password_label')}
           </label>
@@ -128,7 +128,7 @@ export default function ImpostaPinDialog({
           <label
             id="imposta-pin-label"
             htmlFor="imposta-pin-1"
-            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
           >
             {t('sicurezza.pin_label')}
           </label>
@@ -149,7 +149,7 @@ export default function ImpostaPinDialog({
           <label
             id="imposta-pin-conferma-label"
             htmlFor="imposta-pin-conferma-1"
-            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
           >
             {t('sicurezza.pin_conferma_label')}
           </label>
@@ -170,7 +170,7 @@ export default function ImpostaPinDialog({
             {error}
           </div>
         )}
-        <div className="flex justify-end gap-3">
+        <div className="flex justify-end gap-4">
           <Button
             onClick={handleClose}
             disabled={isLoading}

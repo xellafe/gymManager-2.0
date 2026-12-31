@@ -63,7 +63,7 @@ export default function ChangePasswordDialog({
   return (
     <Modal isOpen={isOpen} onClose={handleClose} title={t('backup.cambia_password_titolo')} maxWidth="max-w-lg">
       {success ? (
-        <div className="space-y-5">
+        <div className="space-y-6">
           <div
             role="status"
             aria-live="polite"
@@ -83,7 +83,7 @@ export default function ChangePasswordDialog({
             {t('backup.cambia_password_descrizione')}
           </p>
           <div>
-            <label htmlFor="cpw-old" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+            <label htmlFor="cpw-old" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
               {t('backup.cambia_password_vecchia')}
             </label>
             <input
@@ -97,7 +97,7 @@ export default function ChangePasswordDialog({
             />
           </div>
           <div>
-            <label htmlFor="cpw-new" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+            <label htmlFor="cpw-new" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
               {t('backup.cambia_password_nuova')}
             </label>
             <input
@@ -112,7 +112,7 @@ export default function ChangePasswordDialog({
             <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{t('backup.cambia_password_hint')}</p>
           </div>
           <div>
-            <label htmlFor="cpw-confirm" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+            <label htmlFor="cpw-confirm" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
               {t('backup.cambia_password_conferma')}
             </label>
             <input
@@ -130,7 +130,7 @@ export default function ChangePasswordDialog({
               {error}
             </div>
           )}
-          <div className="flex justify-end gap-3">
+          <div className="flex justify-end gap-4">
             <Button variant="secondary" onClick={handleClose} disabled={isLoading}>
               {t('common.cancel')}
             </Button>

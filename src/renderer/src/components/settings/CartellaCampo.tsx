@@ -26,7 +26,7 @@ export default function CartellaCampo({
   labelKey,
   placeholderKey,
   helpKey,
-  className = 'mb-5',
+  className = 'mb-6',
 }: Props): React.JSX.Element {
   const { t } = useTranslation()
   const [cartella, setCartella] = useState('')
@@ -93,11 +93,11 @@ export default function CartellaCampo({
           </Button>
         )}
       </div>
-      <p id={helpId} className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
+      <p id={helpId} className="mt-2 text-xs text-gray-500 dark:text-gray-400">
         {t(helpKey)}
       </p>
       {errore ? (
-        <p role="alert" className="mt-1.5 text-xs text-red-600 dark:text-red-400">
+        <p role="alert" className="mt-2 text-xs text-red-600 dark:text-red-400">
           {t('common.error_generic')}
         </p>
       ) : null}

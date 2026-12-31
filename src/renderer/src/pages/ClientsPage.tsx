@@ -243,12 +243,12 @@ export default function ClientsPage({
         ? 'border-primary-500 dark:border-primary-400 ring-1 ring-primary-500 dark:ring-primary-400 bg-primary-50 dark:bg-gray-800 text-primary-800 dark:text-primary-200 font-medium'
         : '',
     ].join(' ')
-  const etichettaFiltro = 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5'
+  const etichettaFiltro = 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2'
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* Ricerca e azioni: il titolo "Clienti" è già nella testata della shell */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-4">
         <SearchInput
           value={ricerca}
           onChange={handleRicercaChange}
@@ -290,7 +290,7 @@ export default function ClientsPage({
       </div>
 
       {/* Filtri: sempre visibili sotto la ricerca */}
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="flex flex-wrap items-end gap-4">
         <div className="w-44">
           <label htmlFor="filtro-stato-iscrizione" className={etichettaFiltro}>
             {t('clienti.filtri.stato_iscrizione')}
@@ -371,13 +371,13 @@ export default function ClientsPage({
         )}
       </div>
       {tipiNonDisponibili && (
-        <p id="filtro-tipo-abbonamento-nota" className="-mt-3 text-sm text-gray-600 dark:text-gray-400">
+        <p id="filtro-tipo-abbonamento-nota" className="-mt-4 text-sm text-gray-600 dark:text-gray-400">
           {t('clienti.filtri.tipi_non_disponibili')}
         </p>
       )}
 
       {/* Conteggio: annunciato ai lettori di schermo quando cambia */}
-      <div className="flex min-h-6 items-center gap-3" aria-live="polite">
+      <div className="flex min-h-6 items-center gap-4" aria-live="polite">
         {!loadError && totaleClienti !== null && caricatoAlmenoUnaVolta && (
           <p className="text-sm text-gray-600 dark:text-gray-400" data-testid="clienti-conteggio">
             {clienti.length === totaleClienti
@@ -392,7 +392,7 @@ export default function ClientsPage({
 
       {loadError && !isLoading ? (
         <div
-          className={`${alertErrorClass} flex items-center justify-between gap-3`}
+          className={`${alertErrorClass} flex items-center justify-between gap-4`}
           role="alert"
         >
           <span>{t('clienti.errore_caricamento')}</span>

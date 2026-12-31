@@ -71,7 +71,7 @@ export default function SyncConflictDialog(): React.JSX.Element | null {
       maxWidth="max-w-lg"
       describedById={messageId}
     >
-      <div className="space-y-5">
+      <div className="space-y-6">
         <p
           id={messageId}
           className="text-sm text-gray-600 dark:text-gray-300"

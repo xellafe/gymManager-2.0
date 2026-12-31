@@ -25,3 +25,10 @@ Obiettivo: interfaccia **moderna, pulita e professionale**, facile per un utente
 
 ## Accessibilità (di base)
 - Elementi interattivi raggiungibili da tastiera; label associate ai campi; contrasto sufficiente.
+
+## Griglia, scala tipografica, luce
+- **Griglia a 8 pt**: spazi tra elementi, padding di schede e pagina solo multipli di 8 (`2`, `4`, `6`, `8`, `12`, `16`). Il padding interno dei controlli può usare multipli di 4 (`1`, `3`). Mai valori frazionari (`0.5`, `1.5`, `2.5`, `3.5`) né `5`/`7`.
+- **Dimensioni fisse**: controlli alti 40 px (`h-10`; `sm` 32, `lg` 48), righe di lista ≥ 48 px, testata e logo 64 px, menu laterale 240 px.
+- **Scala tipografica** (interlinea multipla di 4): `text-xs` 12/16 etichette · `text-sm` 14/20 testo · `text-base` 16/24 titoli di sezione · `text-lg` 20/28 titoli di finestra · `text-2xl` 24/32 titolo pagina · `text-3xl` 32/40 numeri chiave. Pesi: 400 testo, 500 etichette, 600 titoli e numeri.
+- **Gerarchia**: un solo titolo di pagina nella testata; titoli di sezione in `text-base font-semibold text-gray-900` senza fascia grigia; testo secondario `text-gray-600`; una sola azione primaria per vista.
+- **Luce ambientale**: l'area di lavoro usa `ambient-canvas` (alone del colore primario su `bg-canvas`); i contenitori usano la classe `card` (ombra `shadow-card`); finestre, menu a tendina e popup usano `shadow-raised`. Non usare bordi grigi pieni per le schede.

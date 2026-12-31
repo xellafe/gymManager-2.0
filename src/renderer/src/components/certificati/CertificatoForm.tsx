@@ -67,7 +67,7 @@ export default function CertificatoForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <form onSubmit={handleSubmit} noValidate className="space-y-6">
       {/* Errore generico */}
       {submitState === 'error' && (
         <div className={alertErrorClass} role="alert">
@@ -79,7 +79,7 @@ export default function CertificatoForm({
       <div className="flex flex-col gap-1">
         <label htmlFor={tipoId} className={labelClass}>
           {t('clienti.certificato.tipo_label')}
-          <span aria-hidden="true" className="text-red-500 ml-0.5">*</span>
+          <span aria-hidden="true" className="text-red-500 ml-1">*</span>
         </label>
         <Tendina
           id={tipoId}
@@ -107,7 +107,7 @@ export default function CertificatoForm({
       <div className="flex flex-col gap-1">
         <label htmlFor={dataId} className={labelClass}>
           {t('clienti.certificato.scadenza_label')}
-          <span aria-hidden="true" className="text-red-500 ml-0.5">*</span>
+          <span aria-hidden="true" className="text-red-500 ml-1">*</span>
         </label>
         <input
           id={dataId}
@@ -128,7 +128,7 @@ export default function CertificatoForm({
       </div>
 
       {/* Legenda stati */}
-      <div className="rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 px-4 py-3 space-y-1.5">
+      <div className="rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 px-4 py-3 space-y-2">
         <p className="text-xs text-gray-500 dark:text-gray-400">
           <span className="inline-block w-2 h-2 rounded-full bg-green-500 mr-2" />
           {t('clienti.certificato.descrizione_valido')}
@@ -144,7 +144,7 @@ export default function CertificatoForm({
       </div>
 
       {/* Pulsanti */}
-      <div className="flex justify-end gap-3">
+      <div className="flex justify-end gap-4">
         <Button
           variant="secondary"
           onClick={onCancel}

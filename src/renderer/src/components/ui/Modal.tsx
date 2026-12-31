@@ -145,16 +145,16 @@ export default function Modal({
         ref={panelRef}
         tabIndex={-1}
         className={[
-          'relative w-full bg-white dark:bg-gray-900 rounded-xl shadow-xl',
+          'relative w-full bg-white dark:bg-gray-900 rounded-xl shadow-raised',
           'flex flex-col max-h-[90vh] focus:outline-none',
           maxWidth,
         ].join(' ')}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-700 shrink-0">
+        <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-gray-200 dark:border-gray-700 shrink-0">
           <h2
             id={titleId}
-            className="text-base font-semibold text-gray-900 dark:text-gray-100"
+            className="text-lg font-semibold text-gray-900 dark:text-gray-100"
           >
             {title}
           </h2>
@@ -162,7 +162,7 @@ export default function Modal({
             type="button"
             onClick={() => requestClose.current()}
             aria-label={t('common.close')}
-            className="p-1 rounded-md text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+            className="p-2 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
           >
             <svg
               className="w-5 h-5"
@@ -178,7 +178,7 @@ export default function Modal({
         </div>
 
         {/* Corpo scrollabile */}
-        <div className="overflow-y-auto flex-1 px-6 py-5">
+        <div className="overflow-y-auto flex-1 px-6 py-6">
           <ModalDirtyContext.Provider value={{ setDirty: setChildDirty }}>
             {children}
           </ModalDirtyContext.Provider>
@@ -186,10 +186,10 @@ export default function Modal({
 
         {showDiscard && (
           <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/40 rounded-xl p-4">
-            <div role="alertdialog" aria-modal="true" className="bg-white dark:bg-gray-900 rounded-lg shadow-xl max-w-sm w-full p-5 space-y-4">
+            <div role="alertdialog" aria-modal="true" className="bg-white dark:bg-gray-900 rounded-lg shadow-xl max-w-sm w-full p-6 space-y-4">
               <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t('common.modifiche_non_salvate')}</h3>
               <p className="text-sm text-gray-600 dark:text-gray-300">{t('common.scarta_modifiche_msg')}</p>
-              <div className="flex justify-end gap-3">
+              <div className="flex justify-end gap-4">
                 <Button variant="secondary" onClick={() => setShowDiscard(false)}>
                   {t('common.continua_modifica')}
                 </Button>
