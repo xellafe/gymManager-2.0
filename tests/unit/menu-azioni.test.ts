@@ -33,19 +33,62 @@ describe('MenuAzioni', () => {
     container.remove()
   })
 
+  /** Testo degli elementi indicati da un attributo aria: ogni id della lista deve esistere. */
+  function riferito(voce: HTMLElement, attributo: string): string {
+    const ids = (voce.getAttribute(attributo) ?? '').split(' ')
+    return ids
+      .map((id) => {
+        const elemento = document.getElementById(id)
+        expect(elemento, `${attributo}: «${id}» non esiste`).not.toBeNull()
+        return elemento?.textContent
+      })
+      .join(' ')
+  }
+
+  const tasto = (key: string): void => {
+    act(() => {
+      document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+    })
+  }
+
   it('spiega perché una voce è disabilitata, con testo visibile e collegato', () => {
     apri([
       { label: 'Modifica', onClick: () => {} },
-      { label: 'Elimina', onClick: elimina, disabled: true, motivo: MOTIVO },
+      { label: 'Segna come pagato', onClick: elimina, disabled: true, motivo: MOTIVO },
     ])
     const voce = voci()[1]
     expect(voce.textContent).toContain(MOTIVO)
-    const descrizione = document.getElementById(voce.getAttribute('aria-describedby') as string)
-    expect(descrizione?.textContent).toBe(MOTIVO)
-    const nome = document.getElementById(voce.getAttribute('aria-labelledby') as string)
-    expect(nome?.textContent).toBe('Elimina')
+    expect(riferito(voce, 'aria-labelledby')).toBe('Segna come pagato')
+    expect(riferito(voce, 'aria-describedby')).toBe(MOTIVO)
+  })
+
+  it('la voce spiegata si raggiunge con le frecce, ma attivarla non fa nulla e il menu resta aperto', () => {
+    apri([
+      { label: 'Modifica', onClick: () => {} },
+      { label: 'Segna come pagato', onClick: elimina, disabled: true, motivo: MOTIVO },
+    ])
+    tasto('ArrowDown')
+    const voce = voci()[1]
+    expect(document.activeElement).toBe(voce)
+    expect(voce.getAttribute('aria-disabled')).toBe('true')
+    // Senza disabled nativo, Invio e Spazio su un pulsante arrivano come clic
+    expect(voce.disabled).toBe(false)
     act(() => voce.click())
     expect(elimina).not.toHaveBeenCalled()
+    expect(document.querySelector('[role="menu"]')).not.toBeNull()
+    expect(document.activeElement).toBe(voce)
+  })
+
+  it('la voce disabilitata senza motivo resta saltata dalle frecce', () => {
+    apri([
+      { label: 'Modifica', onClick: () => {} },
+      { label: 'Invalida', onClick: elimina, disabled: true },
+      { label: 'Elimina', onClick: elimina },
+    ])
+    expect(voci()[1].disabled).toBe(true)
+    expect(voci()[1].hasAttribute('aria-disabled')).toBe(false)
+    tasto('ArrowDown')
+    expect(document.activeElement).toBe(voci()[2])
   })
 
   it('già alla prima apertura il focus va sulla prima voce, per usare subito le frecce', () => {
@@ -61,11 +104,8 @@ describe('MenuAzioni', () => {
 
   it('con sole voci spiegate il menu si apre comunque e si chiude con Esc tornando al pulsante', () => {
     apri([{ label: 'Elimina', onClick: elimina, disabled: true, motivo: MOTIVO }])
-    const menu = document.querySelector('[role="menu"]') as HTMLElement
-    expect(document.activeElement).toBe(menu)
-    act(() => {
-      menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
-    })
+    expect(document.activeElement).toBe(voci()[0])
+    tasto('Escape')
     expect(document.querySelector('[role="menu"]')).toBeNull()
     expect(document.activeElement).toBe(trigger())
   })

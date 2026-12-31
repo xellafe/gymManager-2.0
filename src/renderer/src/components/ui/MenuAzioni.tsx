@@ -77,7 +77,10 @@ export default function MenuAzioni({ voci, etichetta, testo, 'data-testid': data
   const visibile = aperto && posizione !== null
   useEffect(() => {
     if (!visibile) return
-    const prima = menu.current?.querySelector<HTMLButtonElement>('[role="menuitem"]:not([disabled])')
+    const voce = '[role="menuitem"]:not([disabled])'
+    const prima =
+      menu.current?.querySelector<HTMLButtonElement>(`${voce}:not([aria-disabled])`) ??
+      menu.current?.querySelector<HTMLButtonElement>(voce)
     ;(prima ?? menu.current)?.focus()
   }, [visibile])
 
@@ -127,25 +130,31 @@ export default function MenuAzioni({ voci, etichetta, testo, 'data-testid': data
 
   function renderVoce(v: VoceMenu): React.JSX.Element {
     const motivo = v.disabled ? v.motivo : undefined
-    const idNome = `${menuId}-${v.label}-nome`
-    const idMotivo = `${menuId}-${v.label}-motivo`
+    // Dall'indice e non dal nome: gli spazi spezzerebbero la lista di id degli attributi aria
+    const idNome = `${menuId}-${voci.indexOf(v)}-nome`
+    const idMotivo = `${menuId}-${voci.indexOf(v)}-motivo`
     return (
       <button
         key={v.label}
         type="button"
         role="menuitem"
-        disabled={v.disabled}
+        // Con un motivo la voce resta raggiungibile da tastiera, così il perché si può leggere
+        disabled={v.disabled && !motivo}
+        aria-disabled={motivo ? true : undefined}
         aria-labelledby={motivo ? idNome : undefined}
         aria-describedby={motivo ? idMotivo : undefined}
         data-testid={v['data-testid']}
         onClick={() => {
+          if (motivo) return
           chiudi(true)
           v.onClick()
         }}
         className={[
-          'w-full flex flex-col items-start justify-center shrink-0 min-h-10 px-4 py-2 rounded-lg text-left text-sm whitespace-nowrap focus:outline-none disabled:cursor-not-allowed',
+          'w-full flex flex-col items-start justify-center shrink-0 min-h-10 px-4 py-2 rounded-lg text-left text-sm whitespace-nowrap focus:outline-none disabled:cursor-not-allowed aria-disabled:cursor-not-allowed',
           // Con il motivo niente trasparenza: la spiegazione deve restare leggibile
-          motivo ? 'text-gray-500 dark:text-gray-400' : 'disabled:opacity-50',
+          motivo
+            ? 'text-gray-600 dark:text-gray-400 focus-visible:bg-gray-100 dark:focus-visible:bg-gray-700 dark:focus-visible:text-gray-300'
+            : 'disabled:opacity-50',
           motivo
             ? ''
             : v.pericolosa
