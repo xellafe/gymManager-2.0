@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState, useRef } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useModalDirty } from '../ui/Modal'
 import type {
@@ -10,6 +10,7 @@ import type {
 } from '../../../../types/shared'
 import { calcolaIntestatario, indirizzoIntestatarioCompleto, minoreSenzaTutore } from '../../utils/dominio'
 import { apriPdfBase64 } from '../../utils/pdf'
+import { numeroRicevuta } from '../../utils/ricevute'
 import { formatData, formatValuta } from '../../utils/formato'
 import { oggiIso } from '../../utils/date'
 import { codiceErrore, parseImporto } from '../../utils/errori'
@@ -86,16 +87,6 @@ export default function EmittiRicevutaForm({
   const indirizzoOk = indirizzoIntestatarioCompleto(cliente)
   const [ricevutaEmessa, setRicevutaEmessa] = useState<RicevutaConRighe | null>(null)
   const [pdfError, setPdfError] = useState('')
-  // La finestra mette il focus all'apertura, quando qui c'è ancora l'attesa: al primo
-  // caricamento lo si porta sul primo campo
-  const formRef = useRef<HTMLFormElement>(null)
-  const focusDato = useRef(false)
-  useEffect(() => {
-    if (submitState !== 'idle' || focusDato.current) return
-    focusDato.current = true
-    formRef.current?.querySelector<HTMLElement>('input, [role="combobox"]')?.focus()
-  }, [submitState])
-
   // A ricevuta emessa non c'è più nulla da scartare
   useModalDirty(touched && !ricevutaEmessa)
 
@@ -245,7 +236,7 @@ export default function EmittiRicevutaForm({
   // ── Ricevuta emessa ───────────────────────────────────────────────────────
 
   if (ricevutaEmessa) {
-    const numeroFmt = `${ricevutaEmessa.anno}-${ricevutaEmessa.numero}`
+    const numeroFmt = numeroRicevuta(ricevutaEmessa)
     const handleVisualizza = async (): Promise<void> => {
       setPdfError('')
       try {
@@ -285,18 +276,35 @@ export default function EmittiRicevutaForm({
     )
   }
 
+  // Finché i dati non ci sono la finestra non ha la «×»: si esce da qui
+  const piedeSenzaDati = (
+    <div className={piedeFinestraClass}>
+      <Button variant="secondary" onClick={onCancel}>
+        {t('common.cancel')}
+      </Button>
+    </div>
+  )
+
   if (submitState === 'loading') {
-    return <Spinner className="justify-center py-10" />
+    return (
+      <div className="space-y-6">
+        <Spinner className="justify-center py-10" />
+        {piedeSenzaDati}
+      </div>
+    )
   }
 
   // Errore al caricamento iniziale (prima del primo fetch riuscito)
   if (submitState === 'error' && !erroreInvio) {
     return (
-      <div className="flex flex-col items-center justify-center py-10 gap-4">
-        <p className="text-sm text-red-700 dark:text-red-400" role="alert">{t('ricevute.errore_caricamento')}</p>
-        <Button variant="secondary" onClick={() => void loadVoci()}>
-          {t('common.riprova')}
-        </Button>
+      <div className="space-y-6">
+        <div className="flex flex-col items-center justify-center py-10 gap-4">
+          <p className="text-sm text-red-700 dark:text-red-400" role="alert">{t('ricevute.errore_caricamento')}</p>
+          <Button variant="secondary" onClick={() => void loadVoci()}>
+            {t('common.riprova')}
+          </Button>
+        </div>
+        {piedeSenzaDati}
       </div>
     )
   }
@@ -336,7 +344,7 @@ export default function EmittiRicevutaForm({
   }
 
   return (
-    <form ref={formRef} onSubmit={(e) => void handleSubmit(e)} noValidate className="space-y-6">
+    <form onSubmit={(e) => void handleSubmit(e)} noValidate className="space-y-6">
       {/* Intestatario */}
       <div className="rounded-lg bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 px-4 py-3 text-sm">
         <span className="text-gray-600 dark:text-gray-300">{t('ricevute.form.intestatario')}: </span>

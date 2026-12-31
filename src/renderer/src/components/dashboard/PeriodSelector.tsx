@@ -5,6 +5,7 @@ import { formatData } from '../../utils/formato'
 import Tendina from '../ui/Tendina'
 import { selectBase } from '../ui/form-classes'
 import PeriodoPersonalizzatoDialog from './PeriodoPersonalizzatoDialog'
+import { isoLocale } from '../../utils/date'
 
 interface PeriodSelectorProps {
   periodo: DashboardPeriodo
@@ -13,21 +14,16 @@ interface PeriodSelectorProps {
 
 const OPZIONI: TipoPeriodo[] = ['mese_corrente', 'ultimi_30', 'anno_corrente', 'personalizzato']
 
-function toIso(d: Date): string {
-  const pad = (n: number): string => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-}
-
 /** Date di inizio e fine di un periodo relativo, calcolate su oggi. */
 export function calcolaPeriodo(tipo: Exclude<TipoPeriodo, 'personalizzato'>, oggi = new Date()): DashboardPeriodo {
-  const al = toIso(oggi)
+  const al = isoLocale(oggi)
   if (tipo === 'mese_corrente') {
-    return { tipo, dal: toIso(new Date(oggi.getFullYear(), oggi.getMonth(), 1)), al }
+    return { tipo, dal: isoLocale(new Date(oggi.getFullYear(), oggi.getMonth(), 1)), al }
   }
   if (tipo === 'ultimi_30') {
     const d = new Date(oggi)
     d.setDate(d.getDate() - 30)
-    return { tipo, dal: toIso(d), al }
+    return { tipo, dal: isoLocale(d), al }
   }
   return { tipo, dal: `${oggi.getFullYear()}-01-01`, al }
 }

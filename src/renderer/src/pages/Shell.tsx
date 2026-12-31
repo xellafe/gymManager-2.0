@@ -90,7 +90,7 @@ export default function ShellPage(): React.JSX.Element {
       }
     } else if (section === 'receipts') {
       setReceiptsCliente(undefined)
-      // Dal riquadro «Andamento» della dashboard arriva il periodo da mostrare
+      // Il drill-down può chiedere un periodo di emissione
       if (typeof params?.dal === 'string' && typeof params?.al === 'string') {
         setReceiptsFilter({ dal: params.dal, al: params.al })
       } else {
@@ -141,7 +141,11 @@ export default function ShellPage(): React.JSX.Element {
       case 'catalog':
         return <CatalogoPage />
       case 'receipts':
-        return <ReceiptsPage key={receiptsFilter ? `${receiptsFilter.dal}_${receiptsFilter.al}` : 'tutte'} initialFilter={receiptsFilter} initialCliente={receiptsCliente} onApriCliente={(clienteId) => handleDashboardNavigate('clients', { clienteId })} />
+        {
+        // Cambiando periodo o cliente di partenza la pagina si rimonta: i suoi filtri nascono da lì
+        const periodo = receiptsFilter ? `${receiptsFilter.dal}_${receiptsFilter.al}` : 'tutte'
+        return <ReceiptsPage key={`${periodo}_${receiptsCliente?.id ?? ''}`} initialFilter={receiptsFilter} initialCliente={receiptsCliente} onApriCliente={(clienteId) => handleDashboardNavigate('clients', { clienteId })} />
+      }
       case 'settings':
         return <SettingsPage />
       default:

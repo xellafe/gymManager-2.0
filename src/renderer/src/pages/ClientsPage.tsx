@@ -201,6 +201,8 @@ export default function ClientsPage({
   function handleBack(): void {
     setSelectedClienteId(null)
     setView('list')
+    // Nella scheda possono essere cambiate iscrizioni, abbonamenti o certificati
+    ricarica()
   }
 
   function handleNewSuccess(cliente: ClienteRow): void {

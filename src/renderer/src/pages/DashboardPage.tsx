@@ -28,11 +28,7 @@ import type {
   CompleannoDellaSett,
 } from '../../../types/shared'
 import type { DashboardPeriodo } from '../components/dashboard/types'
-
-function toIso(d: Date): string {
-  const pad = (n: number): string => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-}
+import { isoLocale } from '../utils/date'
 
 interface Situazione {
   indicatori: WidgetIndicatori
@@ -95,7 +91,7 @@ export default function DashboardPage({
 
   const caricaSituazione = useCallback(async (): Promise<void> => {
     const oggiDate = new Date()
-    const oggi = toIso(oggiDate)
+    const oggi = isoLocale(oggiDate)
     const fra6 = new Date(oggiDate)
     fra6.setDate(oggiDate.getDate() + 6)
     const [indicatori, scadenze, abbonamenti, compleanni, voci] = await Promise.all([
@@ -103,7 +99,7 @@ export default function DashboardPage({
       window.api.dashboard.indicatori({ oggi, giorniCert, giorniIsc, giorniAbb, dal: oggi, al: oggi }),
       window.api.dashboard.scadenze({ oggi, giorniCert, giorniIsc, giorniAbb }),
       window.api.dashboard.abbonamenti({ soloAttivi: true }),
-      window.api.dashboard.compleanni({ dalGiorno: oggi, alGiorno: toIso(fra6) }),
+      window.api.dashboard.compleanni({ dalGiorno: oggi, alGiorno: isoLocale(fra6) }),
       window.api.dashboard.vociDaIncassare(),
     ])
     setSituazione({ indicatori, scadenze, abbonamenti, compleanni, vociDaIncassare: voci.length })

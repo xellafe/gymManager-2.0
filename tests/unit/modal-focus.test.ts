@@ -7,6 +7,8 @@ import ConfirmDialog from '../../src/renderer/src/components/ui/ConfirmDialog'
 import RestoreDialog from '../../src/renderer/src/components/backup/RestoreDialog'
 import DriveRestoreDialog from '../../src/renderer/src/components/backup/DriveRestoreDialog'
 import ResetPasswordDialog from '../../src/renderer/src/components/backup/ResetPasswordDialog'
+import EmittiRicevutaForm from '../../src/renderer/src/components/receipts/EmittiRicevutaForm'
+import type { ClienteRow } from '../../src/types/shared'
 import '../../src/renderer/src/i18n'
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -145,5 +147,148 @@ describe('Conferme distruttive: il focus parte dal pulsante sicuro', () => {
     await monta(elemento)
     expect(attivo().textContent).toBe('Annulla')
     expect(container.querySelector('button[aria-label="Chiudi"]')).toBeNull()
+  })
+})
+
+/** Il Tab come nel browser: se nessuno lo ferma, il focus passa al controllo successivo. */
+function premiTab(shiftKey = false): void {
+  act(() => {
+    const e = new KeyboardEvent('keydown', { key: 'Tab', shiftKey, cancelable: true })
+    document.dispatchEvent(e)
+    if (e.defaultPrevented) return
+    const tutti = Array.from(document.querySelectorAll<HTMLElement>('button, input'))
+    const passo = shiftKey ? -1 : 1
+    const i = tutti.indexOf(attivo())
+    tutti[(i + passo + tutti.length) % tutti.length].focus()
+  })
+}
+
+const pulsante = (id: string): React.ReactElement =>
+  React.createElement('button', { key: id, type: 'button', id }, id)
+
+describe('Modal: due finestre una sopra l’altra', () => {
+  function Pila({ sopra }: { sopra: boolean }): React.ReactElement {
+    const [aperta, setAperta] = React.useState(true)
+    const [sottoAperta, setSottoAperta] = React.useState(true)
+    return React.createElement(
+      React.Fragment,
+      null,
+      finestra([React.createElement('input', { key: 'i', id: 'sotto' }), pulsante('salva')], {
+        key: 'sotto',
+        isOpen: sottoAperta,
+        onClose: () => setSottoAperta(false),
+        senzaPulsanteChiudi: true
+      }),
+      finestra([pulsante('uno'), pulsante('due'), pulsante('tre')], {
+        key: 'sopra',
+        isOpen: sopra && aperta,
+        onClose: () => setAperta(false),
+        senzaPulsanteChiudi: true
+      })
+    )
+  }
+
+  let spia: ReturnType<typeof vi.spyOn>
+  beforeEach(() => {
+    spia = vi.spyOn(HTMLElement.prototype, 'offsetParent', 'get').mockReturnValue(document.body)
+  })
+  afterEach(() => spia.mockRestore())
+
+  it('solo quella in cima gestisce Tab ed Esc; chiusa, torna quella sotto', async () => {
+    await monta(React.createElement(Pila, { sopra: false }))
+    await monta(React.createElement(Pila, { sopra: true }))
+    expect(attivo().id).toBe('uno')
+    const giro = (shift: boolean): string[] =>
+      [1, 2, 3].map(() => {
+        premiTab(shift)
+        return attivo().id
+      })
+    expect(giro(false)).toEqual(['due', 'tre', 'uno'])
+    expect(giro(true)).toEqual(['tre', 'due', 'uno'])
+
+    tasto('Escape')
+    expect(document.getElementById('uno')).toBeNull()
+    expect(document.getElementById('sotto')).not.toBeNull()
+    expect(attivo().id).toBe('sotto')
+    premiTab()
+    premiTab()
+    expect(attivo().id).toBe('sotto')
+    tasto('Escape')
+    expect(document.getElementById('sotto')).toBeNull()
+  })
+})
+
+describe('Modal: cambio di passo', () => {
+  it('se il pulsante premuto sparisce, il focus resta nella finestra', async () => {
+    function Passi(): React.ReactElement {
+      const [fatto, setFatto] = React.useState(false)
+      return finestra(
+        fatto
+          ? React.createElement('div', { key: 'esito' }, pulsante('chiudi'))
+          : React.createElement(
+              'button',
+              { key: 'via', type: 'button', id: 'via', onClick: () => setFatto(true) },
+              'Via'
+            )
+      )
+    }
+    await monta(React.createElement(Passi))
+    await act(async () => attivo().click())
+    expect(attivo().id).toBe('chiudi')
+  })
+})
+
+describe('Emetti ricevuta: si può uscire anche senza dati', () => {
+  const casi: [string, () => Promise<never>][] = [
+    ['durante il caricamento', () => new Promise<never>(() => {})],
+    ['se il caricamento fallisce', () => Promise.reject(new Error('X'))]
+  ]
+
+  it.each(casi)('%s c’è «Annulla»', async (_nome, risposta) => {
+    Object.assign(window, {
+      api: { ricevute: { vociPagabili: risposta }, settings: { get: risposta } }
+    })
+    const annulla = vi.fn()
+    await monta(
+      finestra(
+        React.createElement(EmittiRicevutaForm, {
+          clienteId: 1,
+          cliente: { id: 1, nome: 'Mario', cognome: 'Greco' } as ClienteRow,
+          onSuccess: nulla,
+          onCancel: annulla
+        }),
+        { senzaPulsanteChiudi: true }
+      )
+    )
+    const bottone = Array.from(container.querySelectorAll('button')).find(
+      (b) => b.textContent === 'Annulla'
+    )
+    expect(bottone).toBeTruthy()
+    act(() => bottone!.click())
+    expect(annulla).toHaveBeenCalled()
+  })
+
+  it('arrivati i dati, il focus va al primo campo', async () => {
+    let arriva: (voci: never[]) => void = () => {}
+    Object.assign(window, {
+      api: {
+        ricevute: { vociPagabili: () => new Promise<never[]>((ok) => (arriva = ok)) },
+        settings: { get: () => Promise.resolve({}) }
+      }
+    })
+    await monta(
+      finestra(
+        React.createElement(EmittiRicevutaForm, {
+          clienteId: 1,
+          cliente: { id: 1, nome: 'Mario', cognome: 'Greco' } as ClienteRow,
+          onSuccess: nulla,
+          onCancel: nulla
+        }),
+        { senzaPulsanteChiudi: true }
+      )
+    )
+    expect(attivo().textContent).toBe('Annulla')
+    await act(async () => arriva([]))
+    expect(attivo().id).toBe('ricevuta-data')
   })
 })

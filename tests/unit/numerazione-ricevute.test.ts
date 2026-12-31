@@ -25,6 +25,7 @@ import {
   leggiNumerazione,
   salvaNumerazione
 } from '../../src/main/db/receipts-repository'
+import { validaNumerazione } from '../../src/main/domain/numerazione'
 import type { RicevutaConRighe } from '../../src/types/shared'
 
 const ANNO = new Date().getFullYear()
@@ -213,5 +214,13 @@ describe('leggiNumerazione', () => {
       { anno: ANNO, ultimo_numero: 0, ultimo_emesso: 0 },
       { anno: 2001, ultimo_numero: 7, ultimo_emesso: 2 }
     ])
+  })
+})
+
+describe('validaNumerazione: input che non è quello atteso', () => {
+  it.each([[null], [undefined], [5], ['2026']])('elemento %j: codice NUMERAZIONE_*', (voce) => {
+    expect(() => validaNumerazione([voce] as never, new Map())).toThrow(
+      'NUMERAZIONE_ANNO_NON_VALIDO'
+    )
   })
 })

@@ -32,13 +32,14 @@ export const aiutoClass = 'mt-1 text-sm text-gray-600 dark:text-gray-400'
 
 /*
  * Tabelle: la cella di intestazione porta sfondo e linee, quella del corpo la linea sotto
- * (non sull'ultima riga). Prima e ultima colonna hanno 24 px verso il bordo della scheda. Sotto i
- * 1200 px i rientri si dimezzano, come nei mockup, per non far scorrere di lato le tabelle.
+ * (non sull'ultima riga). Prima e ultima colonna hanno 24 px verso il bordo della scheda, in linea
+ * col titolo, a ogni larghezza. Sotto i 1200 px si dimezzano solo i rientri tra le colonne, per non
+ * far scorrere di lato le tabelle.
  */
 const thComune =
-  'h-10 py-2 px-4 first:pl-6 last:pr-6 max-[1199px]:px-2 max-[1199px]:first:pl-4 max-[1199px]:last:pr-4 text-sm font-medium text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-[#182132] border-y border-gray-200 dark:border-gray-800'
+  'h-10 py-2 px-4 first:pl-6 last:pr-6 max-[1199px]:px-2 text-sm font-medium text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-[#182132] border-y border-gray-200 dark:border-gray-800'
 const tdComune =
-  'h-16 py-1 px-4 first:pl-6 last:pr-6 max-[1199px]:px-2 max-[1199px]:first:pl-4 max-[1199px]:last:pr-4 text-sm text-gray-900 dark:text-gray-100 border-b border-gray-100 dark:border-gray-800 [tr:last-child>&]:border-b-0'
+  'h-16 py-1 px-4 first:pl-6 last:pr-6 max-[1199px]:px-2 text-sm text-gray-900 dark:text-gray-100 border-b border-gray-100 dark:border-gray-800 [tr:last-child>&]:border-b-0'
 
 /** Riga <thead>: stesso sfondo delle celle, anche quando resta ferma in alto. */
 export const theadClass = 'bg-gray-50 dark:bg-[#182132]'

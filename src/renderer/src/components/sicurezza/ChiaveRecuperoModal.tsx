@@ -54,6 +54,8 @@ export default function ChiaveRecuperoModal({
   return (
     <div
       className="fixed inset-0 z-[60] flex items-center justify-center p-4"
+      // Sopra alle altre finestre: quelle sotto lasciano a lei Tab ed Esc (vedi Modal)
+      data-finestra="60"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}

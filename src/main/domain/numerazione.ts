@@ -23,7 +23,9 @@ export function validaNumerazione(
   if (!Array.isArray(voci)) throw new Error('NUMERAZIONE_ANNO_NON_VALIDO')
 
   const anni = new Set<number>()
-  for (const { anno, ultimo_numero } of voci) {
+  for (const voce of voci) {
+    if (typeof voce !== 'object' || voce === null) throw new Error('NUMERAZIONE_ANNO_NON_VALIDO')
+    const { anno, ultimo_numero } = voce
     const nelLimite = anno >= ANNO_MIN && anno <= ANNO_MAX
     if (!Number.isInteger(anno) || (!nelLimite && !ultimiEmessi.has(anno))) {
       throw new Error('NUMERAZIONE_ANNO_NON_VALIDO')

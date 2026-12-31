@@ -66,6 +66,22 @@ function focusIniziale(panel: HTMLElement): void {
   ;(scelto ?? panel).focus()
 }
 
+/**
+ * La finestra che sta sopra alle altre: `data-finestra` più alto (lo z-index), a parità l'ultima
+ * nel documento. Solo lei gestisce tastiera e focus. Il marcatore va su ogni finestra, anche su
+ * quelle che non usano questo componente.
+ */
+function inCima(panel: HTMLElement): boolean {
+  let cima: HTMLElement | null = null
+  for (const f of document.querySelectorAll<HTMLElement>('[data-finestra]')) {
+    if (!cima || Number(f.dataset.finestra) >= Number(cima.dataset.finestra)) cima = f
+  }
+  return cima === panel.closest('[data-finestra]')
+}
+
+/** Tasti già gestiti: chiusa la finestra in cima, quella sotto non deve reagire allo stesso Esc. */
+const gestiti = new WeakSet<KeyboardEvent>()
+
 export default function Modal({
   isOpen,
   onClose,
@@ -98,13 +114,14 @@ export default function Modal({
   useEffect(() => {
     if (!isOpen) return
     const handleKeyDown = (e: KeyboardEvent): void => {
+      const panel = panelRef.current
+      if (!panel || gestiti.has(e) || !inCima(panel)) return
+      gestiti.add(e)
       if (e.key === 'Escape') {
         requestClose.current()
         return
       }
       if (e.key !== 'Tab') return
-      const panel = panelRef.current
-      if (!panel) return
       const focusables = Array.from(
         panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
       ).filter((el) => el.offsetParent !== null || el === document.activeElement)
@@ -132,9 +149,18 @@ export default function Modal({
 
   // Sposta il focus nel dialog all'apertura, lo ripristina alla chiusura
   useEffect(() => {
-    if (!isOpen) return
-    if (panelRef.current) focusIniziale(panelRef.current)
+    const panel = panelRef.current
+    if (!isOpen || !panel) return
+    if (inCima(panel)) focusIniziale(panel)
+    // Cambio di passo: se il controllo a fuoco sparisce, il focus finisce sul body (o resta sul
+    // pannello, quando durante il salvataggio era tutto disabilitato)
+    const osservatore = new MutationObserver(() => {
+      const attivo = document.activeElement
+      if ((attivo === document.body || attivo === panel) && inCima(panel)) focusIniziale(panel)
+    })
+    osservatore.observe(panel, { childList: true, subtree: true })
     return () => {
+      osservatore.disconnect()
       previouslyFocused.current?.focus?.()
     }
   }, [isOpen])
@@ -159,6 +185,7 @@ export default function Modal({
     <div
       // !m-0: dentro un contenitore space-y il margine abbasserebbe la finestra e il suo sfondo
       className="fixed inset-0 z-50 !m-0 flex items-center justify-center p-4"
+      data-finestra="50"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}

@@ -40,8 +40,6 @@ interface Props {
 
 const campoErratoClass =
   'aria-[invalid=true]:border-red-700 dark:aria-[invalid=true]:border-red-400'
-/** La prima colonna resta in linea con il testo della finestra (24 px) anche sotto i 1200 px. */
-const primaColonnaClass = 'max-[1199px]:first:!pl-6'
 
 /** Porta sul campo da correggere (e, se serve, lo fa scorrere in vista). */
 function vaiAlCampo(id: string): void {
@@ -206,7 +204,7 @@ export default function NumerazioneDialog({
               <caption className="sr-only">{t('numerazione.didascalia')}</caption>
               <thead className="sticky top-0 z-10">
                 <tr>
-                  <th scope="col" className={`${thClass} ${primaColonnaClass} w-[38%]`}>
+                  <th scope="col" className={`${thClass} w-[38%]`}>
                     {t('numerazione.col_anno')}
                   </th>
                   <th scope="col" className={`${thCentroClass} w-[26%]`}>
@@ -226,7 +224,7 @@ export default function NumerazioneDialog({
                   const rimovibile = r.emesso === 0 && r.anno !== annoCorrente
                   return (
                     <tr key={r.anno} data-testid={`numerazione-anno-${r.anno}`}>
-                      <td className={`${tdClass} ${primaColonnaClass} whitespace-nowrap`}>
+                      <td className={`${tdClass} whitespace-nowrap`}>
                         <span className="font-semibold tabular-nums">{r.anno}</span>
                         {r.anno === annoCorrente && (
                           <Badge variant="info" className="ml-2">

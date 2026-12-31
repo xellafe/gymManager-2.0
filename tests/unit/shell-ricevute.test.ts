@@ -86,4 +86,11 @@ describe('Shell: «Vedi tutte» e la voce Ricevute', () => {
     await clic('nav-receipts')
     expect(numeri()).toEqual([`${ANNO}-2`, `${ANNO}-1`])
   })
+
+  it('con la pagina aperta su un cliente, la voce Ricevute toglie il filtro', async () => {
+    await clic('nav-clienti')
+    await clic('finta-vedi-tutte')
+    await clic('nav-receipts')
+    expect(numeri()).toEqual([`${ANNO}-2`, `${ANNO}-1`])
+  })
 })

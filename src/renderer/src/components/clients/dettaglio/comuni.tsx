@@ -13,7 +13,7 @@ export interface Date2 {
 }
 
 export function variantIscrizione(stato: string): BadgeVariant {
-  return stato === 'attiva' ? 'success' : stato === 'scaduta' ? 'warning' : 'neutral'
+  return stato === 'attiva' ? 'success' : stato === 'scaduta' ? 'danger' : 'neutral'
 }
 
 export function variantAbbonamento(stato: string): BadgeVariant {
