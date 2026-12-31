@@ -18,18 +18,31 @@ Obiettivo: interfaccia **moderna, pulita e professionale**, facile per un utente
 - Predisponi tema chiaro/scuro tramite variabili, senza duplicare i componenti.
 
 ## Componenti chiave
-- Tabelle clienti con ricerca/filtri; schede di dettaglio.
+- Tabelle con ricerca/filtri; schede di dettaglio. Celle con le classi condivise di `components/ui/form-classes.ts`: chi usa `th*` usa anche `td*`.
+- Form: classi condivise `inputClass`, `labelClass`, `aiutoClass`, `erroreCampoClass`, `alert*Class`; in fondo a ogni finestra `piedeFinestraClass` (linea a tutta larghezza, pulsanti a destra, «Annulla» prima dell'azione).
 - Form con validazione inline e messaggi in italiano (via i18n).
 - Widget dashboard con drill-down al click.
 - Suggerimenti al passaggio del mouse: sempre `Tooltip` (`components/ui/Tooltip.tsx`), mai l'attributo `title` del browser. Se il testo spiega perché un'azione non è disponibile, usa `descrive` e `aria-disabled` al posto di `disabled`.
 - Badge di stato per scadenze (valido / in scadenza / scaduto).
 
 ## Accessibilità (di base)
-- Elementi interattivi raggiungibili da tastiera; label associate ai campi; contrasto sufficiente.
+- Elementi interattivi raggiungibili da tastiera; label associate ai campi; focus visibile; contrasto AA in entrambi i temi.
+- Il nome accessibile di un collegamento o pulsante contiene il testo visibile.
 
-## Griglia, scala tipografica, luce
-- **Griglia a 8 pt**: spazi tra elementi, padding di schede e pagina solo multipli di 8 (`2`, `4`, `6`, `8`, `12`, `16`). Il padding interno dei controlli può usare multipli di 4 (`1`, `3`). Mai valori frazionari (`0.5`, `1.5`, `2.5`, `3.5`) né `5`/`7`.
-- **Dimensioni fisse**: controlli alti 40 px (`h-10`; `sm` 32, `lg` 48), righe di lista ≥ 48 px, testata e logo 64 px, menu laterale 240 px.
-- **Scala tipografica** (interlinea multipla di 4): `text-xs` 12/16 etichette · `text-sm` 14/20 testo · `text-base` 16/24 titoli di sezione · `text-lg` 20/28 titoli di finestra · `text-2xl` 24/32 titolo pagina · `text-3xl` 32/40 numeri chiave. Pesi: 400 testo, 500 etichette, 600 titoli e numeri.
-- **Gerarchia**: un solo titolo di pagina nella testata; titoli di sezione in `text-base font-semibold text-gray-900` senza fascia grigia; testo secondario `text-gray-600`; una sola azione primaria per vista.
-- **Luce ambientale**: l'area di lavoro usa `ambient-canvas` (alone del colore primario su `bg-canvas`); i contenitori usano la classe `card` (ombra `shadow-card`); finestre, menu a tendina e popup usano `shadow-raised`. Non usare bordi grigi pieni per le schede.
+## Forma e icone
+- **Angoli**: 4 px ovunque (`rounded`/`rounded-lg`); 2 px nei dettagli interni (etichette di stato, pallini colore, caselle, barre: `rounded-sm`). Tondi solo spinner, radio e simili.
+- **Icone**: solo da `components/ui/Icona.tsx` (Tabler outline 3.65.0, MIT), tratto reale di 1 px; 20 px in menu e pulsanti, 16 px per frecce e spunte. Nessun altro set, nessuna `<svg>` scritta a mano altrove.
+- **Nome visibile**: «Gym Manager». Non cambiano cartella Drive, filtro dei file di backup, percorsi, `productName`, appId.
+
+## Griglia, scala tipografica, colori, luce
+- **Griglia a 8 pt** (4 per i dettagli interni); niente valori frazionari. Controlli alti 40 px (`h-10`), testata 64 px. Larghezza minima 1024 px senza scorrimento orizzontale della pagina né testi tagliati.
+- **Scala** (interlinea multipla di 4): 12/16 solo suggerimenti (`Tooltip`) · `text-sm` 14/20 testo, tabelle, etichette, messaggi · `text-base` 16/24 sezioni secondarie · `text-lg` 20/28 sezioni principali e finestre · `text-2xl` 24/32 titolo pagina · `text-3xl` 32/40 numeri chiave. Pesi 400, 500, 600.
+- **Colore primario**: scelto dall'utente, usare le classi `primary-*`, mai esadecimali.
+- **Superfici scure**: fondo `#0B0F19`, schede `#111827`, rialzate (campi, menu, finestre) `#1B2537` (`bg-surface-raised`).
+- **Luce ambientale**: area di lavoro e schermate di avvio `ambient-canvas`; contenitori `card`; riepilogo in cima `card-riepilogo`; finestre, menu e popup `shadow-raised`.
+
+## Disposizione
+- Azioni di pagina nella testata, a destra del titolo; una sola azione primaria per vista.
+- Azioni di riga solo nel menu «⋯» (`MenuAzioni`), mai pulsanti nella riga.
+- Tabelle: colonne di stato e di importo centrate (intestazione e celle), conteggi a destra, il resto a sinistra; ordine … Stato, Importo, azioni.
+- Nulla sposta il resto dell'interfaccia: menu e finestre fluttuano, gli errori hanno spazio riservato.

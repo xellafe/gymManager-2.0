@@ -24,7 +24,7 @@ Sezioni:
 - **Anagrafica** (campi + sezione Tutore se minore).
 - **Iscrizione attiva**: tipo, periodo, badge stato; azioni Rinnova, Modifica date, Invalida. Se assente: stato evidente + CTA "Assegna iscrizione".
 - **Abbonamenti**: tabella (tipo, periodo, stato, azioni per riga) + "Assegna abbonamento"; segnalazione visibile per abbonamenti con scadenza oltre l'iscrizione.
-- **Certificato medico**: tipo, scadenza, badge; azione Aggiorna.
+- **Certificato medico**: tipo, scadenza, badge; dal menu «⋯» le azioni «Aggiorna» e «Rimuovi» (senza certificato solo «Aggiungi»). «Rimuovi» chiede conferma ed elimina tutti i certificati registrati del cliente, che risulta senza certificato medico.
 - **Ricevute**: numero, data, importo, stato pagamento, stato (emessa/annullata); visualizza/scarica PDF, annulla; "Emetti ricevuta".
 Storico: di default solo gli elementi attivi; storico di iscrizioni e abbonamenti espandibile.
 
@@ -51,7 +51,7 @@ Aree:
 - **Dati attività**: ragione sociale, indirizzo, Cod.Fis./P.IVA (intestazione della ricevuta).
 - **Logo**: upload immagine, usato su ricevuta e interfaccia.
 - **Aspetto**: colore primario, tema chiaro/scuro.
-- **Ricevute**: numero iniziale per anno (con avviso); **dicitura a piè di ricevuta** come campo libero configurabile (testo deciso dall'utente).
+- **Ricevute**: **numerazione per anno** (ultimo numero raggiunto in ogni anno, anche futuro, vedi Numerazione); **dicitura a piè di ricevuta** come campo libero configurabile (testo deciso dall'utente).
 - **Scadenze**: intervalli di segnalazione **distinti** per certificati medici, iscrizioni e abbonamenti.
 - **Backup**: percorso locale; frequenza automatica configurabile (default: a ogni chiusura dell'app) + backup manuale on-demand; collegamento a Google Drive (connetti/disconnetti).
 - **Lingua**: selezione lingua UI (IT di default).
@@ -68,7 +68,8 @@ Aree:
 - Il numero **non** è assegnato in anteprima: al salvataggio l'app assegna il numero progressivo della serie dell'anno della data di emissione, marca le voci incluse come "pagate" e genera il PDF. Da quel momento il numero è immutabile e i re-download producono lo stesso documento.
 
 ### Numerazione
-- Serie progressiva per **anno della data di emissione** (emessa nel 2025 → `2025-N`, nel 2026 → `2026-N`); riparte ogni anno; numero iniziale per anno configurabile (vedi Configurazione). Assegnato al salvataggio.
+- Serie progressiva per **anno della data di emissione** (emessa nel 2025 → `2025-N`, nel 2026 → `2026-N`); riparte ogni anno e si scrive senza zeri davanti. Assegnato al salvataggio.
+- In Impostazioni › Ricevute si vede l'ultimo numero raggiunto nell'anno in corso; «Modifica» apre la finestra con tutti gli anni (in corso, con ricevute, aggiunti, anche futuri). Il valore si può alzare o abbassare, mai sotto l'ultima ricevuta emessa in quell'anno (annullate comprese). «Aggiungi un anno» (2000–2100) chiede il numero della prima ricevuta di quell'anno. Gli anni non in elenco partono da 1.
 - Annullamento: mantiene il numero (stato "annullata"), nessun buco nella serie; le voci coperte tornano "da incassare".
 
 ### Elenco ricevute

@@ -2,6 +2,24 @@
 
 Tutte le modifiche rilevanti di GymManager 2.0. Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/); versionamento [SemVer](https://semver.org/lang/it/) (pre-1.0).
 
+## [Non rilasciato]
+
+**Prima di emettere ricevute:** se più PC condividono lo stesso database sincronizzato, **aggiornali tutti** a questa versione. La numerazione è cambiata e una versione precedente non la legge: potrebbe assegnare un numero sbagliato.
+
+### Aggiunto
+- **Numerazione delle ricevute per anno**: in Impostazioni › Ricevute si vede l'ultimo numero raggiunto e la prossima ricevuta; «Modifica» permette di impostarlo per ogni anno, anche futuro. Il numero iniziale già impostato viene conservato.
+- **Rimuovi certificato**: dal menu del certificato medico, nella scheda del cliente.
+
+### Modificato
+- **Nuovo aspetto** di tutta l'app, chiaro e scuro: angoli squadrati, nuove icone, spazi e testi più regolari, azioni di pagina nella barra in alto. Il nome mostrato è «Gym Manager».
+- **Dashboard**: riepilogo in cima con il periodo in un menu; scadenze filtrabili per tipo; «Nuovi Iscritti» al posto della vecchia voce.
+- **Elenchi**: in Clienti, Ricevute e Catalogo le azioni di riga sono nel menu «⋯»; il Catalogo ha una sola ricerca per le due tabelle.
+- **Scheda cliente**: riepilogo in alto e due colonne.
+- **Impostazioni**: indice delle sezioni a sinistra.
+
+### Corretto
+- **Emissione ricevuta**: dopo l'emissione la finestra si chiude senza chiedere di scartare le modifiche.
+
 ## [0.1.17] — 2026-12-30
 
 ### Modificato

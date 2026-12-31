@@ -8,7 +8,8 @@ L'app emette **ricevute** (non fatture, niente SDI). I pagamenti elettronici son
 
 ## Numerazione
 - Serie **progressiva per anno della data di emissione** (la data è scelta dall'utente alla generazione): emessa nel 2025 → `2025-N`, nel 2026 → `2026-N`. Riparte ogni anno.
-- L'utente può impostare il **numero iniziale** per l'anno (caso: ricevute già emesse prima di adottare l'app).
+- Il numero si scrive `AAAA-N`, **senza zeri davanti**.
+- L'utente può impostare anno per anno (anche futuro) l'**ultimo numero raggiunto** (caso: ricevute già emesse prima di adottare l'app): la successiva prende quello dopo. Mai sotto l'ultima ricevuta emessa in quell'anno, annullate comprese. Gli anni non impostati partono da 1 (tabella `numerazione_ricevute`, vedi D21).
 - Il numero è assegnato **al salvataggio**, non in anteprima.
 - Una volta assegnato è **immutabile**: ri-scaricare lo stesso documento NON cambia il numero.
 - Una ricevuta non si modifica né si cancella. L'**annullamento** crea lo stato "annullata" mantenendo il numero (niente buchi nella serie); le voci coperte tornano "da incassare".
