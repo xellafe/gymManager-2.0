@@ -39,6 +39,8 @@ export interface ReceiptsFilter {
 
 interface ReceiptsPageProps {
   initialFilter?: ReceiptsFilter
+  /** Cliente su cui partire filtrati, con tutti gli anni (arriva dalla sua scheda). */
+  initialCliente?: ClienteRow
   /** Apre la scheda di un cliente (dall'elenco dei pagamenti senza ricevuta). */
   onApriCliente?: (clienteId: number) => void
 }
@@ -58,7 +60,7 @@ function corrispondeRicerca(r: RicevutaRow, ricerca: string): boolean {
   return cognomeNome.includes(q) || nomeCognome.includes(q)
 }
 
-export default function ReceiptsPage({ initialFilter, onApriCliente }: ReceiptsPageProps = {}): React.JSX.Element {
+export default function ReceiptsPage({ initialFilter, initialCliente, onApriCliente }: ReceiptsPageProps = {}): React.JSX.Element {
   const { t } = useTranslation()
   const annoCorrente = new Date().getFullYear()
 
@@ -69,13 +71,13 @@ export default function ReceiptsPage({ initialFilter, onApriCliente }: ReceiptsP
 
   // Filtri
   const [anni, setAnni] = useState<number[]>([annoCorrente])
-  const [filtroAnno, setFiltroAnno] = useState<FiltroAnno>(initialFilter ? 'tutti' : annoCorrente)
+  const [filtroAnno, setFiltroAnno] = useState<FiltroAnno>(initialFilter || initialCliente ? 'tutti' : annoCorrente)
   const [filtroStato, setFiltroStato] = useState<FiltroStato>('tutte')
   const [filtroSearch, setFiltroSearch] = useState('')
   // Anno del riepilogo: quello scelto dal menu. Scegliere un cliente allarga l'elenco, non il riepilogo
-  const [annoRiepilogo, setAnnoRiepilogo] = useState<FiltroAnno>(filtroAnno)
+  const [annoRiepilogo, setAnnoRiepilogo] = useState<FiltroAnno>(initialCliente ? annoCorrente : filtroAnno)
   const [periodo, setPeriodo] = useState<ReceiptsFilter | null>(initialFilter ?? null)
-  const [clienteSelezionato, setClienteSelezionato] = useState<ClienteRow | null>(null)
+  const [clienteSelezionato, setClienteSelezionato] = useState<ClienteRow | null>(initialCliente ?? null)
   const [clienteQuery, setClienteQuery] = useState('')
   const [clienteRisultati, setClienteRisultati] = useState<ClienteRow[]>([])
 

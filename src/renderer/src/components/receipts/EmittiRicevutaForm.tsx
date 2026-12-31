@@ -25,8 +25,11 @@ interface EmittiRicevutaFormProps {
   cliente: ClienteRow
   onSuccess: (ricevuta: RicevutaConRighe) => void
   onCancel: () => void
-  /** Se passato, preseleziona la voce corrispondente. */
-  preselect?: { tipo: 'iscrizione' | 'abbonamento'; riferimentoId: number }
+  /**
+   * Se passato, preseleziona la voce corrispondente, in aggiunta a quelle in corso.
+   * Con `sola` è spuntata soltanto lei (emissione dalla riga di quella voce).
+   */
+  preselect?: { tipo: 'iscrizione' | 'abbonamento'; riferimentoId: number; sola?: boolean }
 }
 
 type SubmitState = 'idle' | 'loading' | 'submitting' | 'error'
@@ -99,7 +102,8 @@ export default function EmittiRicevutaForm({
       // Spuntate solo le voci non ancora scadute (più quella appena assegnata): una voce
       // vecchia finita per sbaglio su una ricevuta non si può più togliere.
       const oggiCaricamento = oggiIso()
-      const selezione = new Set(voci.filter((v) => v.dataFine >= oggiCaricamento).map(chiaveVoce))
+      const inCorso = preselect?.sola ? [] : voci.filter((v) => v.dataFine >= oggiCaricamento)
+      const selezione = new Set(inCorso.map(chiaveVoce))
       if (preselect) selezione.add(`${preselect.tipo}-${preselect.riferimentoId}`)
       setVociSelezionate(selezione)
       setDictPie(settings.dicitura_pie ?? '')

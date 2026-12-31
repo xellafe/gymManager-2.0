@@ -160,7 +160,10 @@
       "voci_other": "{{count}} items",
       "rinnova": "Renew",
       "serve_iscrizione": "An active membership is needed to assign subscriptions.",
-      "numero_tessera": "Card no."
+      "numero_tessera": "Card no.",
+      "vedi_tutte": "See all",
+      "vedi_tutte_ricevute": "See all receipts",
+      "eta_etichetta": "Age"
     },
     "form": {
       "titolo_crea": "New client",
@@ -885,7 +888,8 @@
       "metodo_pagamento": "Payment method",
       "emetti_ricevuta": "Issue receipt now"
     },
-    "avviso_oltre_iscrizione": "expires on {{scadenza}}, after the membership ends ({{fine}}). You can leave it as it is or renew the membership."
+    "avviso_oltre_iscrizione": "expires on {{scadenza}}, after the membership ends ({{fine}}). You can leave it as it is or renew the membership.",
+    "oltre_iscrizione": "expires on {{scadenza}}, after the membership ends ({{fine}})."
   },
   "sicurezza": {
     "password_label": "Master password",

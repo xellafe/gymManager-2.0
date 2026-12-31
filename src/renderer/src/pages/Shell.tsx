@@ -11,7 +11,7 @@ import UpdateCheckSnackbar from '../components/updater/UpdateCheckSnackbar'
 import Sidebar, { type VoceSidebar } from '../components/Sidebar'
 import ChangelogModal from '../components/ChangelogModal'
 import GeneraChiaveDialog from '../components/sicurezza/GeneraChiaveDialog'
-import type { ClientiFilters, VoceChangelog } from '../../../types/shared'
+import type { ClienteRow, ClientiFilters, VoceChangelog } from '../../../types/shared'
 import { periodoPredefinito } from '../components/dashboard/PeriodSelector'
 import type { DashboardPeriodo } from '../components/dashboard/types'
 import Icona from '../components/ui/Icona'
@@ -24,6 +24,8 @@ export default function ShellPage(): React.JSX.Element {
   const [activeNav, setActiveNav] = useState<NavItem>('dashboard')
   const [clientFilter, setClientFilter] = useState<ClientiFilters | undefined>(undefined)
   const [receiptsFilter, setReceiptsFilter] = useState<ReceiptsFilter | undefined>(undefined)
+  // Cliente di cui mostrare le ricevute («Vedi tutte» nella sua scheda)
+  const [receiptsCliente, setReceiptsCliente] = useState<ClienteRow | undefined>(undefined)
   // Cliente da aprire direttamente in scheda (drill-down dalla dashboard)
   const [clienteDaAprire, setClienteDaAprire] = useState<number | undefined>(undefined)
   // Periodo della dashboard: vive qui per non perderlo navigando tra le sezioni
@@ -87,6 +89,7 @@ export default function ShellPage(): React.JSX.Element {
         setActiveNav('clients')
       }
     } else if (section === 'receipts') {
+      setReceiptsCliente(undefined)
       // Dal riquadro «Andamento» della dashboard arriva il periodo da mostrare
       if (typeof params?.dal === 'string' && typeof params?.al === 'string') {
         setReceiptsFilter({ dal: params.dal, al: params.al })
@@ -128,12 +131,17 @@ export default function ShellPage(): React.JSX.Element {
             initialFilter={clientFilter}
             onFilterConsumed={() => setClientFilter(undefined)}
             initialClienteId={clienteDaAprire}
+            onVediRicevute={(cliente) => {
+              setReceiptsFilter(undefined)
+              setReceiptsCliente(cliente)
+              setActiveNav('receipts')
+            }}
           />
         )
       case 'catalog':
         return <CatalogoPage />
       case 'receipts':
-        return <ReceiptsPage key={receiptsFilter ? `${receiptsFilter.dal}_${receiptsFilter.al}` : 'tutte'} initialFilter={receiptsFilter} onApriCliente={(clienteId) => handleDashboardNavigate('clients', { clienteId })} />
+        return <ReceiptsPage key={receiptsFilter ? `${receiptsFilter.dal}_${receiptsFilter.al}` : 'tutte'} initialFilter={receiptsFilter} initialCliente={receiptsCliente} onApriCliente={(clienteId) => handleDashboardNavigate('clients', { clienteId })} />
       case 'settings':
         return <SettingsPage />
       default:
@@ -154,7 +162,10 @@ export default function ShellPage(): React.JSX.Element {
             setClientFilter(undefined)
             setClienteDaAprire(undefined)
           }
-          if (id === 'receipts') setReceiptsFilter(undefined)
+          if (id === 'receipts') {
+            setReceiptsFilter(undefined)
+            setReceiptsCliente(undefined)
+          }
           setActiveNav(id)
         }}
       />

@@ -160,7 +160,10 @@
       "voci_other": "{{count}} voci",
       "rinnova": "Rinnova",
       "serve_iscrizione": "Serve un’iscrizione attiva per assegnare abbonamenti.",
-      "numero_tessera": "N° tessera"
+      "numero_tessera": "N° tessera",
+      "vedi_tutte": "Vedi tutte",
+      "vedi_tutte_ricevute": "Vedi tutte le ricevute",
+      "eta_etichetta": "Età"
     },
     "form": {
       "titolo_crea": "Nuovo cliente",
@@ -885,7 +888,8 @@
       "metodo_pagamento": "Metodo di pagamento",
       "emetti_ricevuta": "Emetti ricevuta ora"
     },
-    "avviso_oltre_iscrizione": "scade il {{scadenza}}, dopo la fine dell’iscrizione ({{fine}}). Puoi lasciarlo così o rinnovare l’iscrizione."
+    "avviso_oltre_iscrizione": "scade il {{scadenza}}, dopo la fine dell’iscrizione ({{fine}}). Puoi lasciarlo così o rinnovare l’iscrizione.",
+    "oltre_iscrizione": "scade il {{scadenza}}, dopo la fine dell’iscrizione ({{fine}})."
   },
   "sicurezza": {
     "password_label": "Master password",

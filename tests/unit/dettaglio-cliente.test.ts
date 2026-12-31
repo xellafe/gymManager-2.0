@@ -62,6 +62,7 @@ describe('Dettaglio cliente', () => {
   const onBack = vi.fn()
   const onClienteUpdated = vi.fn()
   const onOpenCliente = vi.fn()
+  const onVediRicevute = vi.fn()
 
   function creaApi(d: Dati) {
     const iscrizione = d.iscrizione === undefined ? ISC : d.iscrizione
@@ -101,6 +102,7 @@ describe('Dettaglio cliente', () => {
         list: vi.fn().mockResolvedValue(d.ricevute ?? [RICEVUTA]),
         annulla: vi.fn().mockResolvedValue({ ...RICEVUTA, stato: 'annullata' }),
         vociPagabili: vi.fn().mockResolvedValue(d.libere ?? []),
+        crea: vi.fn().mockResolvedValue({ ...RICEVUTA, id: 32, numero: 88, righe: [] }),
       },
       pdf: { genera: vi.fn().mockResolvedValue('') },
       settings: { get: vi.fn().mockResolvedValue({}) },
@@ -111,7 +113,7 @@ describe('Dettaglio cliente', () => {
     api = creaApi(d)
     ;(window as unknown as { api: unknown }).api = api
     await act(async () => {
-      root.render(React.createElement(ClientDetail, { clienteId: 7, onBack, onClienteUpdated, onOpenCliente }))
+      root.render(React.createElement(ClientDetail, { clienteId: 7, onBack, onClienteUpdated, onOpenCliente, onVediRicevute }))
     })
   }
 
@@ -345,15 +347,88 @@ describe('Dettaglio cliente', () => {
     expect(q('ricevuta-id')!.querySelector('[role="alert"]')).not.toBeNull()
   })
 
+  const libera = (tipo: 'iscrizione' | 'abbonamento', riferimentoId: number) => ({
+    tipo, riferimentoId, descrizione: `${tipo} ${riferimentoId}`, dataInizio: '2026-12-01',
+    dataFine: '2999-12-14', prezzo: 80, stato_pagamento: 'da_incassare',
+  })
+  const LIBERE = [libera('iscrizione', 1), libera('abbonamento', 11), libera('abbonamento', 12)]
+  const spunte = (): boolean[] =>
+    Array.from(finestra()!.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')).map((c) => c.checked)
+
   it('«Emetti ricevuta» sulla riga compare solo per le voci senza ricevuta', async () => {
-    await monta({ libere: [{ tipo: 'abbonamento', riferimentoId: 11, descrizione: '10 ingressi', dataInizio: '2026-12-01', dataFine: '2999-12-14', prezzo: 80, stato_pagamento: 'da_incassare' }] })
+    await monta({ libere: [libera('abbonamento', 11)] })
     await clic(q('btn-azioni-iscrizione'))
     expect(voci()).not.toContain('Emetti ricevuta')
     await clic(q('btn-azioni-iscrizione'))
     await clic(q('btn-azioni-abbonamento'))
+    expect(voci()).toContain('Emetti ricevuta')
+  })
+
+  it('dalla riga è spuntata solo quella voce, le altre sono elencate senza spunta', async () => {
+    await monta({ libere: LIBERE })
+    await clic(q('btn-azioni-abbonamento'))
     await voce('Emetti ricevuta')
-    expect(finestra()!.textContent).toContain('Emetti ricevuta')
-    expect(document.querySelector<HTMLInputElement>('[data-testid="check-voce-abbonamento"]')!.checked).toBe(true)
+    expect(spunte()).toEqual([false, true, false])
+  })
+
+  it('dal pulsante in testata restano spuntate tutte le voci in corso', async () => {
+    await monta({ libere: LIBERE })
+    await clic(q('btn-nuova-ricevuta'))
+    expect(spunte()).toEqual([true, true, true])
+  })
+
+  it('chiusa con la X dopo l’emissione, ricevute e menu di riga si aggiornano', async () => {
+    await monta({ libere: LIBERE, ricevute: [] })
+    await clic(q('btn-azioni-abbonamento'))
+    await voce('Emetti ricevuta')
+    await clic(q('btn-emetti-ricevuta'))
+    expect(api.ricevute.crea).toHaveBeenCalledTimes(1)
+    api.ricevute.list.mockResolvedValue([{ ...RICEVUTA, id: 32, numero: 88 }])
+    api.ricevute.vociPagabili.mockResolvedValue([])
+    await clic(finestra()!.querySelector('button[aria-label="Chiudi"]'))
+    expect(finestra()).toBeNull()
+    expect(q('numero-ricevuta')!.textContent).toBe('2026-88')
+    await clic(q('btn-azioni-abbonamento'))
+    expect(voci()).not.toContain('Emetti ricevuta')
+  })
+
+  it('«Vedi tutte» apre le ricevute di questo cliente', async () => {
+    await monta()
+    await clic(pulsante('Vedi tutte le ricevute', q('tab-ricevute')!))
+    expect(onVediRicevute).toHaveBeenCalledWith(expect.objectContaining({ id: 7, cognome: 'Rossi' }))
+  })
+
+  it('«Vedi tutte» manca senza ricevute e per un cliente anonimizzato', async () => {
+    await monta({ ricevute: [] })
+    expect(pulsante('Vedi tutte le ricevute')).toBeUndefined()
+    act(() => root.unmount())
+    root = createRoot(container)
+    await monta({ cliente: { stato: 'anonimizzato' } })
+    expect(pulsante('Vedi tutte le ricevute')).toBeUndefined()
+  })
+
+  it('per un cliente anonimizzato l’avviso non propone di rinnovare', async () => {
+    await monta({ cliente: { stato: 'anonimizzato' } })
+    const lista = q('lista-abbonamenti')!.textContent!
+    expect(lista).toContain('dopo la fine dell’iscrizione (31/08/2999).')
+    expect(lista).not.toContain('rinnovare')
+  })
+
+  it('«Minorenne» si vede nel riepilogo, «Anonimizzato» accanto al nome', async () => {
+    await monta({ cliente: { data_nascita: '2020-01-01' } })
+    expect(q('riepilogo-cliente')!.textContent).toContain('Minorenne')
+    act(() => root.unmount())
+    root = createRoot(container)
+    await monta({ cliente: { stato: 'anonimizzato' } })
+    expect(container.querySelector('h2')!.textContent).toContain('Anonimizzato')
+  })
+
+  it('un nome lungo è scritto per intero, più piccolo', async () => {
+    await monta({ cliente: { cognome: 'Alessandrini Della Valle-Montecristo', nome: 'Massimiliano Ferdinando' } })
+    const nome = container.querySelector('h2 span span')!
+    expect(nome.textContent).toBe('Alessandrini Della Valle-Montecristo Massimiliano Ferdinando')
+    expect(nome.className).toContain('text-sm')
+    expect(nome.className).not.toMatch(/truncate|line-clamp/)
   })
 
   it('la testata porta indietro, modifica, emette e anonimizza', async () => {
@@ -400,7 +475,7 @@ describe('Dettaglio cliente', () => {
     api.clienti.get.mockRejectedValue(new Error('boom'))
     ;(window as unknown as { api: unknown }).api = api
     await act(async () => {
-      root.render(React.createElement(ClientDetail, { clienteId: 7, onBack, onClienteUpdated, onOpenCliente }))
+      root.render(React.createElement(ClientDetail, { clienteId: 7, onBack, onClienteUpdated, onOpenCliente, onVediRicevute }))
     })
     expect(testo()).toContain('Errore durante il caricamento del cliente.')
     await clic(pulsante('Clienti'))

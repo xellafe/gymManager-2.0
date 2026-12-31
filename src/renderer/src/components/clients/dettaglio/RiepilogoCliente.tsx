@@ -7,6 +7,7 @@ import ClientBadge from '../ClientBadge'
 import { variantIscrizione } from './comuni'
 
 interface RiepilogoClienteProps {
+  minorenne: boolean
   /** Voci ancora da incassare (nomi), null finché non caricate. */
   daIncassare: { totale: number; voci: string[] } | null
   /** undefined finché non caricata. */
@@ -42,6 +43,7 @@ function Dato({
 
 /** Fascia in cima alla scheda: quanto incassare, iscrizione, certificato e abbonamenti in corso. */
 export default function RiepilogoCliente({
+  minorenne,
   daIncassare,
   iscrizione,
   certificato,
@@ -54,6 +56,14 @@ export default function RiepilogoCliente({
       className="card-riepilogo grid grid-cols-4 max-[1199px]:grid-cols-2 gap-6 p-6 max-[1199px]:p-4"
       data-testid="riepilogo-cliente"
     >
+      {minorenne && (
+        <div className="col-span-full">
+          <dt className="sr-only">{t('clienti.dettaglio.eta_etichetta')}</dt>
+          <dd>
+            <Badge variant="info">{t('clienti.dettaglio.minorenne')}</Badge>
+          </dd>
+        </div>
+      )}
       <Dato
         etichetta={t('clienti.dettaglio.riepilogo_da_incassare')}
         valore={

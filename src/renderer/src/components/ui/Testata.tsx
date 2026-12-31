@@ -48,7 +48,7 @@ const titoloClass = 'truncate text-2xl font-semibold tracking-tight text-gray-90
 export function BarraTestata({ titolo }: { titolo: string }): React.JSX.Element {
   const ctx = useContext(TestataContext)
   return (
-    <header className="flex items-center gap-4 h-16 shrink-0 px-8 max-[1199px]:px-4 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
+    <header className="flex items-center gap-4 min-h-16 py-0.5 shrink-0 px-8 max-[1199px]:px-4 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
       {!ctx?.titoloSostituito && <h2 className={titoloClass}>{titolo}</h2>}
       <div ref={ctx?.setSlotTitolo} className="flex items-center gap-4 min-w-0 empty:hidden" />
       <div ref={ctx?.setSlotAzioni} className="ml-auto flex shrink-0 items-center gap-2" />

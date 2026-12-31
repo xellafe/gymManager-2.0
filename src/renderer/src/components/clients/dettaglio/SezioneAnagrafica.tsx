@@ -9,7 +9,6 @@ import {
   isMinorenne,
 } from '../../../utils/dominio'
 import { formatData } from '../../../utils/formato'
-import Badge from '../../ui/Badge'
 import Button from '../../ui/Button'
 import Icona from '../../ui/Icona'
 import Section from '../../ui/Section'
@@ -78,15 +77,7 @@ export default function SezioneAnagrafica({
 
   return (
     <>
-      <Section
-        title={t('clienti.dettaglio.sezione_anagrafica')}
-        actions={
-          <>
-            {minorenne && !anonimizzato && <Badge variant="info">{t('clienti.dettaglio.minorenne')}</Badge>}
-            {anonimizzato && <Badge variant="neutral">{t('clienti.dettaglio.stato_anonimizzato')}</Badge>}
-          </>
-        }
-      >
+      <Section title={t('clienti.dettaglio.sezione_anagrafica')}>
         <dl className="grid grid-cols-2 min-[1200px]:grid-cols-1 gap-x-6 gap-y-4">
           <InfoRow label={t('clienti.form.cf')} value={mascherato(cliente.codice_fiscale)} />
           <InfoRow label={t('clienti.dettaglio.numero_tessera')} value={cliente.numero_tessera} />

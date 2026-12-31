@@ -8,6 +8,7 @@ import MenuAzioni from '../../ui/MenuAzioni'
 import Section from '../../ui/Section'
 import Spinner from '../../ui/Spinner'
 import {
+  linkClass,
   tdCentroClass,
   tdClass,
   tdDestraClass,
@@ -27,6 +28,7 @@ interface SezioneRicevuteProps {
   onVisualizza: (ricevuta: RicevutaRow) => void
   onScarica: (ricevuta: RicevutaRow) => void
   onAnnulla: (ricevuta: RicevutaRow) => void
+  onVediTutte: () => void
 }
 
 export default function SezioneRicevute({
@@ -38,11 +40,31 @@ export default function SezioneRicevute({
   onVisualizza,
   onScarica,
   onAnnulla,
+  onVediTutte,
 }: SezioneRicevuteProps): React.JSX.Element {
   const { t } = useTranslation()
 
   return (
-    <Section title={t('clienti.dettaglio.sezione_ricevute')} titoloGrande flush data-testid="tab-ricevute">
+    <Section
+      title={t('clienti.dettaglio.sezione_ricevute')}
+      titoloGrande
+      flush
+      data-testid="tab-ricevute"
+      actions={
+        // Il filtro cliente della pagina Ricevute propone solo clienti attivi
+        !anonimizzato &&
+        ricevute.length > 0 && (
+          <button
+            type="button"
+            onClick={onVediTutte}
+            aria-label={t('clienti.dettaglio.vedi_tutte_ricevute')}
+            className={`${linkClass} min-h-10 text-sm`}
+          >
+            {t('clienti.dettaglio.vedi_tutte')}
+          </button>
+        )
+      }
+    >
       {isLoading ? (
         <div className="px-6 py-4">
           <Spinner />

@@ -60,12 +60,15 @@ interface ClientsPageProps {
   onFilterConsumed?: () => void
   /** Se presente, la pagina si apre direttamente sulla scheda di questo cliente. */
   initialClienteId?: number
+  /** «Vedi tutte» dalla scheda: apre le ricevute di quel cliente. */
+  onVediRicevute: (cliente: ClienteRow) => void
 }
 
 export default function ClientsPage({
   initialFilter,
   onFilterConsumed,
   initialClienteId,
+  onVediRicevute,
 }: ClientsPageProps): React.JSX.Element {
   const { t } = useTranslation()
 
@@ -218,6 +221,7 @@ export default function ClientsPage({
         onBack={handleBack}
         onClienteUpdated={ricarica}
         onOpenCliente={setSelectedClienteId}
+        onVediRicevute={onVediRicevute}
       />
     )
   }

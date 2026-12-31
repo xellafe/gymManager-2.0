@@ -108,7 +108,8 @@ export default function SezioneAbbonamenti({
                         <Icona nome="alert-triangle" />
                         <p>
                           <strong className="font-semibold">{nome}</strong>{' '}
-                          {t('abbonamenti.avviso_oltre_iscrizione', {
+                          {/* A un cliente anonimizzato non si propone di rinnovare */}
+                          {t(anonimizzato ? 'abbonamenti.oltre_iscrizione' : 'abbonamenti.avviso_oltre_iscrizione', {
                             scadenza: formatData(abb.data_scadenza),
                             fine: formatData(fineIscrizione),
                           })}

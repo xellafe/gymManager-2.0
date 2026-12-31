@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import React, { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import '../../src/renderer/src/i18n'
+import type { ClienteRow } from '../../src/types/shared'
 import ReceiptsPage from '../../src/renderer/src/pages/ReceiptsPage'
 import { calcolaPeriodo } from '../../src/renderer/src/components/dashboard/PeriodSelector'
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -127,6 +128,22 @@ describe('Ricevute', () => {
     expect(document.querySelector('[role="dialog"]')?.textContent).toContain('Neri Anna')
     await clic(document.querySelector<HTMLButtonElement>('[aria-label="Apri scheda: Neri Anna"]')!)
     expect(apri).toHaveBeenCalledWith(7)
+  })
+
+  it('arrivando da una scheda cliente: filtro sul cliente e tutti gli anni, riepilogo sull’anno', async () => {
+    await monta()
+    act(() => root.unmount())
+    root = createRoot(container)
+    const list = window.api.ricevute.list as unknown as ReturnType<typeof vi.fn>
+    list.mockClear()
+    const cliente = { id: 1, nome: 'Mario', cognome: 'Greco' } as ClienteRow
+    await act(async () => {
+      root.render(React.createElement(ReceiptsPage, { initialCliente: cliente }))
+    })
+    expect(list).toHaveBeenLastCalledWith({ anno: undefined })
+    expect(righe()).toEqual([`${ANNO}-1`])
+    expect(riepilogo()).toContain(`Totale delle emesse nel ${ANNO}`)
+    expect(container.textContent).toContain('Greco Mario')
   })
 
   it('senza pagamenti scoperti: 0,00 € e nessun collegamento', async () => {

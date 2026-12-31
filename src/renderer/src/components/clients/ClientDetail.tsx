@@ -11,8 +11,9 @@ import type {
   TipoIscrizioneRow,
 } from '../../../../types/shared'
 import { useSettings } from '../../context/SettingsContext'
-import { formatNomeCliente, totaleDaIncassare } from '../../utils/dominio'
+import { formatNomeCliente, isMinorenne, totaleDaIncassare } from '../../utils/dominio'
 import { formatData } from '../../utils/formato'
+import Badge from '../ui/Badge'
 import Button from '../ui/Button'
 import MenuAzioni, { type VoceMenu } from '../ui/MenuAzioni'
 import Modal from '../ui/Modal'
@@ -41,6 +42,8 @@ interface ClientDetailProps {
   onClienteUpdated: () => void
   /** Apre il dettaglio di un altro cliente (tutore o tutelato). */
   onOpenCliente: (id: number) => void
+  /** Apre la pagina Ricevute filtrata su questo cliente. */
+  onVediRicevute: (cliente: ClienteRow) => void
 }
 
 export default function ClientDetail({
@@ -48,6 +51,7 @@ export default function ClientDetail({
   onBack,
   onClienteUpdated,
   onOpenCliente,
+  onVediRicevute,
 }: ClientDetailProps): React.JSX.Element {
   const { t } = useTranslation()
   const { expiryWarningDaysCertificates } = useSettings()
@@ -101,7 +105,7 @@ export default function ClientDetail({
   const [isLoadingRicevute, setIsLoadingRicevute] = useState(true)
   const [showEmittiRicevuta, setShowEmittiRicevuta] = useState(false)
   const [ricevutaPreselect, setRicevutaPreselect] = useState<
-    { tipo: 'iscrizione' | 'abbonamento'; riferimentoId: number } | undefined
+    { tipo: 'iscrizione' | 'abbonamento'; riferimentoId: number; sola?: boolean } | undefined
   >(undefined)
   const [annullaRicevutaTarget, setAnnullaRicevutaTarget] = useState<RicevutaRow | null>(null)
   const [isAnnullandoRicevuta, setIsAnnullandoRicevuta] = useState(false)
@@ -312,6 +316,19 @@ export default function ClientDetail({
     setRicevute((prev) => [ricevuta, ...prev])
   }
 
+  /**
+   * La finestra si può chiudere con la X o Esc anche a ricevuta già emessa: l'elenco si rilegge
+   * sempre, e con lui le voci ancora senza ricevuta.
+   */
+  function chiudiEmetti(): void {
+    setShowEmittiRicevuta(false)
+    setRicevutaPreselect(undefined)
+    window.api.ricevute
+      .list({ clienteId })
+      .then(setRicevute)
+      .catch(() => {})
+  }
+
   async function handleAnonimizza(): Promise<void> {
     if (!cliente) return
     setIsAnonimizzando(true)
@@ -375,7 +392,7 @@ export default function ClientDetail({
   }
 
   function emettiRicevutaPer(tipo: 'iscrizione' | 'abbonamento', riferimentoId: number): void {
-    setRicevutaPreselect({ tipo, riferimentoId })
+    setRicevutaPreselect({ tipo, riferimentoId, sola: true })
     setShowEmittiRicevuta(true)
   }
 
@@ -490,8 +507,17 @@ export default function ClientDetail({
   return (
     <div className="space-y-6">
       <TitoloTestata indietro={{ etichetta: t('clienti.titolo'), onClick: onBack }}>
-        {/* Un nome lungo va su due righe, che nella testata ci stanno, invece di essere troncato */}
-        <span title={nome} className="line-clamp-2 whitespace-normal [overflow-wrap:anywhere]">{nome}</span>
+        {/* Un nome lungo si scrive più piccolo e va a capo: mai troncato */}
+        <span className="flex items-center gap-4">
+          <span
+            className={`min-w-0 whitespace-normal [overflow-wrap:anywhere] ${
+              nome.length > 50 ? 'text-sm' : nome.length > 24 ? 'text-base leading-5' : ''
+            }`}
+          >
+            {nome}
+          </span>
+          {anonimizzato && <Badge variant="neutral">{t('clienti.dettaglio.stato_anonimizzato')}</Badge>}
+        </span>
       </TitoloTestata>
 
       {!anonimizzato && (
@@ -537,6 +563,7 @@ export default function ClientDetail({
 
       {!anonimizzato && (
         <RiepilogoCliente
+          minorenne={isMinorenne(cliente.data_nascita)}
           daIncassare={daIncassare}
           iscrizione={isLoadingIscrizione ? undefined : iscrizioneAttiva}
           certificato={{ stato: statoCert, scadenza: scadenzaCert }}
@@ -582,6 +609,7 @@ export default function ClientDetail({
             onVisualizza={(r) => void conPdf(r, apriPdfBase64)}
             onScarica={(r) => void conPdf(r, (b) => scaricaPdfBase64(b, `ricevuta-${numeroRicevuta(r)}.pdf`))}
             onAnnulla={setAnnullaRicevutaTarget}
+            onVediTutte={() => onVediRicevute(cliente)}
           />
         </div>
 
@@ -757,7 +785,7 @@ export default function ClientDetail({
       {/* Modal emetti ricevuta */}
       <Modal
         isOpen={showEmittiRicevuta}
-        onClose={() => { setShowEmittiRicevuta(false); setRicevutaPreselect(undefined) }}
+        onClose={chiudiEmetti}
         title={t('ricevute.form.titolo')}
         maxWidth="max-w-2xl"
       >
@@ -766,7 +794,7 @@ export default function ClientDetail({
           cliente={cliente}
           preselect={ricevutaPreselect}
           onSuccess={handleRicevutaCreata}
-          onCancel={() => { setShowEmittiRicevuta(false); setRicevutaPreselect(undefined) }}
+          onCancel={chiudiEmetti}
         />
       </Modal>
 
