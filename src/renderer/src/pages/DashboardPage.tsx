@@ -241,6 +241,8 @@ export default function DashboardPage({
           voci={situazione.vociDaIncassare}
           incassato={incassi?.incassato ?? null}
           ricevute={incassi?.ricevute_emesse ?? 0}
+          senzaRicevuta={mostra.daGestire ? 0 : (incassi?.senza_ricevuta_voci ?? 0)}
+          onVediSenzaRicevuta={() => setVociAperte('senza_ricevuta')}
           onVediClienti={() => onNavigate('clients', { filtro: 'iscrizione_attiva' })}
           onVediVoci={() => setVociAperte('da_incassare')}
           onVediRicevute={() => onNavigate('receipts', { dal, al })}
@@ -251,7 +253,7 @@ export default function DashboardPage({
         <div
           className={`grid items-start gap-6 ${
             mostra.daGestire && mostra.scadenze
-              ? 'grid-cols-1 min-[1200px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]'
+              ? 'grid-cols-1 min-[1280px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]'
               : 'grid-cols-1'
           }`}
         >
@@ -292,7 +294,7 @@ export default function DashboardPage({
         <div
           className={`grid items-start gap-6 ${
             mostra.abbonamenti && mostra.compleanni
-              ? 'grid-cols-1 min-[1200px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]'
+              ? 'grid-cols-1 min-[1280px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]'
               : 'grid-cols-1'
           }`}
         >

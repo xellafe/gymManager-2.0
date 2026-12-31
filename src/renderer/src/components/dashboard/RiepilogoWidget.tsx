@@ -20,6 +20,9 @@ interface RiepilogoWidgetProps {
   voci: number
   incassato: number | null
   ricevute: number
+  /** Pagamenti senza ricevuta da segnalare qui: 0 se li mostra già «Da gestire». */
+  senzaRicevuta: number
+  onVediSenzaRicevuta: () => void
   onVediClienti: () => void
   onVediVoci: () => void
   onVediRicevute: () => void
@@ -77,7 +80,26 @@ export default function RiepilogoWidget(props: RiepilogoWidgetProps): React.JSX.
         )}
 
         {props.mostraIncassi && (
-          <Scheda titolo={t('dashboard.riepilogo.incassi')} data-testid="riepilogo-incassi">
+          <Scheda
+            titolo={t('dashboard.riepilogo.incassi')}
+            data-testid="riepilogo-incassi"
+            sotto={
+              props.senzaRicevuta > 0 && (
+                <p className={`text-center text-sm text-gray-600 dark:text-gray-400 transition-opacity ${delPeriodo}`}>
+                  {t('dashboard.riepilogo.senza_ricevuta', { count: props.senzaRicevuta })}
+                  {' · '}
+                  <button
+                    type="button"
+                    onClick={props.onVediSenzaRicevuta}
+                    aria-label={t('dashboard.riepilogo.vedi_senza_ricevuta_aria')}
+                    className={linkClass}
+                  >
+                    {t('dashboard.riepilogo.vedi_voci')}
+                  </button>
+                </p>
+              )
+            }
+          >
             <Numero
               valore={formatValuta(props.daIncassare)}
               etichetta={t('dashboard.riepilogo.da_incassare')}
@@ -89,7 +111,8 @@ export default function RiepilogoWidget(props: RiepilogoWidgetProps): React.JSX.
               valore={props.incassato === null ? '—' : formatValuta(props.incassato)}
               etichetta={t('dashboard.riepilogo.incassato')}
               className={delPeriodo}
-              dettaglio={t('dashboard.riepilogo.ricevute', { count: props.ricevute })}
+              // Senza i dati del periodo la riga resta vuota: «0 ricevute» sarebbe falso
+              dettaglio={props.incassato === null ? '' : t('dashboard.riepilogo.ricevute', { count: props.ricevute })}
               azione={
                 props.ricevute > 0
                   ? {
@@ -111,11 +134,14 @@ function Scheda({
   titolo,
   azione,
   children,
+  sotto,
   'data-testid': dataTestId,
 }: {
   titolo: string
   azione?: React.ReactNode
   children: React.ReactNode
+  /** Riga a tutta larghezza sotto i numeri. */
+  sotto?: React.ReactNode
   'data-testid': string
 }): React.JSX.Element {
   return (
@@ -126,6 +152,7 @@ function Scheda({
       </div>
       {/* Una colonna per numero: con uno solo resta al centro */}
       <div className="grid grid-flow-col auto-cols-fr gap-6 max-[1199px]:gap-4 text-center">{children}</div>
+      {sotto}
     </div>
   )
 }
@@ -155,7 +182,7 @@ function Numero({
       </p>
       <p className="text-sm text-gray-600 dark:text-gray-400">{etichetta}</p>
       {dettaglio !== undefined && (
-        <p className="text-sm text-gray-600 dark:text-gray-400">
+        <p className="min-h-5 text-sm text-gray-600 dark:text-gray-400">
           {dettaglio}
           {azione && (
             <>

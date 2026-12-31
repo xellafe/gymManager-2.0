@@ -4,6 +4,7 @@ import type { AbbonamentoPerTipo } from '../../../../types/shared'
 import Section from '../ui/Section'
 import { coloreValido } from '../ui/PallinoColore'
 import Chevron from './Chevron'
+import NomeTagliato from './NomeTagliato'
 
 interface AbbonamentiPerTipoWidgetProps {
   abbonamenti: AbbonamentoPerTipo[]
@@ -37,7 +38,7 @@ export default function AbbonamentiPerTipoWidget({
                   className="group grid w-full min-h-14 grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)_minmax(2rem,auto)_auto] items-center gap-4 px-6 py-2 text-left text-sm hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
                 >
                   <span className="w-4 h-4 rounded-sm" style={{ backgroundColor: colore }} aria-hidden="true" />
-                  <span className="truncate text-gray-900 dark:text-gray-100">{riga.nome}</span>
+                  <NomeTagliato testo={riga.nome} className="text-gray-900 dark:text-gray-100" />
                   <span className="h-2 overflow-hidden rounded-sm bg-gray-100 dark:bg-gray-800" aria-hidden="true">
                     <span
                       className="block h-full rounded-sm"

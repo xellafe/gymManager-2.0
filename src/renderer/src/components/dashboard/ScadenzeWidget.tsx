@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ClienteInScadenza } from '../../../../types/shared'
 import Badge, { type BadgeVariant } from '../ui/Badge'
@@ -6,7 +6,8 @@ import Section from '../ui/Section'
 import { formatNomeCliente } from '../../utils/dominio'
 import { formatData } from '../../utils/formato'
 import Chevron from './Chevron'
-import { linkClass } from '../ui/form-classes'
+import { linkClass, theadClass } from '../ui/form-classes'
+import NomeTagliato from './NomeTagliato'
 
 export type FiltroScadenze = 'tutte' | ClienteInScadenza['tipo']
 
@@ -20,8 +21,9 @@ interface ScadenzeWidgetProps {
 }
 
 const FILTRI: FiltroScadenze[] = ['tutte', 'certificato', 'iscrizione', 'abbonamento']
-/** Righe visibili in tutto finché non si preme «Mostra tutte». */
+/** Righe visibili finché non si preme «Mostra tutte»: in tutto, e quante spettano alle già passate. */
 const RIGHE_VISIBILI = 4
+const PASSATE_VISIBILI = 1
 
 /**
  * Scadenze di certificati, iscrizioni e abbonamenti. Le voci arrivano già ordinate per urgenza
@@ -36,6 +38,8 @@ export default function ScadenzeWidget({
 }: ScadenzeWidgetProps): React.JSX.Element {
   const { t } = useTranslation()
   const [espanso, setEspanso] = useState(false)
+  // Il filtro cambia anche da «Da gestire»: ogni nuovo elenco riparte chiuso
+  useEffect(() => setEspanso(false), [filtro])
 
   const conteggi: Record<FiltroScadenze, number> = {
     tutte: voci.length,
@@ -48,14 +52,14 @@ export default function ScadenzeWidget({
   const prossime = filtrate.filter((v) => v.giorni_alla_scadenza >= 0)
   const passate = filtrate.filter((v) => v.giorni_alla_scadenza < 0)
 
-  // Le passate vengono prima, ma lasciano sempre posto ad almeno una prossima
+  // Una già passata e tre prossime; se un gruppo è corto, l'altro occupa i posti liberi
   const passateVisibili = espanso
     ? passate
-    : passate.slice(0, prossime.length > 0 ? RIGHE_VISIBILI - 1 : RIGHE_VISIBILI)
+    : passate.slice(0, Math.max(PASSATE_VISIBILI, RIGHE_VISIBILI - prossime.length))
   const prossimeVisibili = espanso ? prossime : prossime.slice(0, RIGHE_VISIBILI - passateVisibili.length)
 
   const filtri = (
-    <div className="-my-4 flex gap-6 max-[1279px]:gap-4" role="group" aria-label={t('dashboard.scadenze.filtro_aria')}>
+    <div className="-my-4 flex gap-6 " role="group" aria-label={t('dashboard.scadenze.filtro_aria')}>
       {FILTRI.map((f) => {
         const attivo = filtro === f
         return (
@@ -137,7 +141,7 @@ interface GruppoProps {
 function GruppoScadenze({ titolo, totale, voci, onNavigateCliente }: GruppoProps): React.JSX.Element {
   return (
     <div className="border-t border-gray-100 dark:border-gray-800 first:border-t-0">
-      <h4 className="flex min-h-8 items-center px-6 bg-gray-50 dark:bg-[#182132] text-sm font-medium text-gray-600 dark:text-gray-400">
+      <h4 className={`${theadClass} flex min-h-8 items-center px-6 text-sm font-medium text-gray-600 dark:text-gray-400`}>
         {titolo} ({totale})
       </h4>
       <ul className="divide-y divide-gray-100 dark:divide-gray-800 border-t border-gray-100 dark:border-gray-800">
@@ -168,12 +172,14 @@ function RigaScadenza({
       className="group w-full min-h-16 flex items-center gap-4 px-6 py-2 text-left hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
     >
       <span className="min-w-0 flex-1">
-        <span className="block text-base font-semibold text-gray-900 dark:text-gray-100 truncate">
-          {formatNomeCliente(voce)}
-        </span>
-        <span className="block text-sm text-gray-600 dark:text-gray-400 truncate">
-          {t(`dashboard.scadenze.tipo.${voce.tipo}`)} · {nomeTipo(voce, t)}
-        </span>
+        <NomeTagliato
+          testo={formatNomeCliente(voce)}
+          className="text-base font-semibold text-gray-900 dark:text-gray-100"
+        />
+        <NomeTagliato
+          testo={`${t(`dashboard.scadenze.tipo.${voce.tipo}`)} · ${nomeTipo(voce, t)}`}
+          className="text-sm text-gray-600 dark:text-gray-400"
+        />
       </span>
       <span className="shrink-0 text-sm text-gray-600 dark:text-gray-400 tabular-nums">
         {formatData(voce.data_scadenza)}

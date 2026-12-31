@@ -30,7 +30,7 @@ describe('Dashboard', () => {
   let cambi: ReturnType<typeof vi.fn>
   let naviga: ReturnType<typeof vi.fn>
 
-  async function monta(opzioni: { widgets?: string[]; scadenze?: unknown[]; senzaRicevuta?: number } = {}): Promise<void> {
+  async function monta(opzioni: { widgets?: string[]; scadenze?: unknown[]; senzaRicevuta?: number; incassiFalliti?: boolean } = {}): Promise<void> {
     const { widgets = TUTTI, senzaRicevuta = 0 } = opzioni
     ;(window as unknown as { api: unknown }).api = {
       settings: { get: vi.fn().mockResolvedValue({ dashboard_widgets: widgets }) },
@@ -61,6 +61,9 @@ describe('Dashboard', () => {
         }),
         tesseramenti: vi.fn().mockResolvedValue({ totale: 14 }),
       },
+    }
+    if (opzioni.incassiFalliti) {
+      vi.mocked(window.api.dashboard.incassi).mockRejectedValue(new Error('boom'))
     }
     cambi = vi.fn()
     naviga = vi.fn()
@@ -181,25 +184,45 @@ describe('Dashboard', () => {
         li.textContent!.includes('Passata') ? 'passata' : 'prossima',
       )
 
-    it('«Già passate» prima di «Prossime», 4 righe finché non si mostra tutto', async () => {
+    it.each([
+      // prossime, passate, righe mostrate da chiuso
+      [6, 6, ['passata', 'prossima', 'prossima', 'prossima']],
+      [2, 5, ['passata', 'passata', 'prossima', 'prossima']],
+      [6, 0, ['prossima', 'prossima', 'prossima', 'prossima']],
+      [0, 5, ['passata', 'passata', 'passata', 'passata']],
+      [1, 1, ['passata', 'prossima']],
+    ])('%i prossime e %i passate: 1 + 3, e il gruppo corto lascia posto all’altro', async (pross, pass, attese) => {
+      await monta({ scadenze: [...scadenze(pross, 3), ...scadenze(pass, -2)] })
+      expect(righe()).toEqual(attese)
+    })
+
+    it('«Già passate» prima di «Prossime»; «Mostra tutte» si richiude cambiando filtro', async () => {
       await monta({ scadenze: [...scadenze(6, 3), ...scadenze(1, -2)] })
       const titoli = Array.from(q('widget-scadenze')!.querySelectorAll('h4')).map((h) => h.textContent)
       expect(titoli).toEqual(['Già passate (1)', 'Prossime (6)'])
-      expect(righe()).toEqual(['passata', 'prossima', 'prossima', 'prossima'])
       await clic(pulsante('Mostra tutte (7)'))
       expect(righe()).toHaveLength(7)
       await clic(pulsante('Mostra meno'))
       expect(righe()).toHaveLength(4)
-    })
-
-    it('se le passate riempiono le righe resta comunque una prossima', async () => {
-      await monta({ scadenze: [...scadenze(2, 3), ...scadenze(5, -2)] })
-      expect(righe()).toEqual(['passata', 'passata', 'passata', 'prossima'])
-    })
-
-    it('senza prossime si vedono 4 passate', async () => {
-      await monta({ scadenze: scadenze(5, -2) })
+      await clic(pulsante('Mostra tutte (7)'))
+      await clic(q('filtro-scadenze-iscrizione'))
       expect(righe()).toHaveLength(4)
+      await clic(q('filtro-scadenze-tutte'))
+      expect(righe()).toHaveLength(4)
+    })
+
+    it('il nome tagliato si legge per intero nel suggerimento', async () => {
+      await monta({ scadenze: scadenze(1, 3) })
+      vi.useFakeTimers()
+      const nome = q('widget-scadenze')!.querySelector<HTMLElement>('li .truncate')!
+      Object.defineProperty(nome, 'scrollWidth', { value: 300 })
+      Object.defineProperty(nome, 'clientWidth', { value: 100 })
+      await act(async () => {
+        nome.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))
+        vi.advanceTimersByTime(400)
+      })
+      expect(document.querySelector('[role="tooltip"]')?.textContent).toBe(nome.textContent)
+      vi.useRealTimers()
     })
 
     it('i conteggi non cambiano col filtro attivo; filtro vuoto ha il suo messaggio', async () => {
@@ -256,6 +279,46 @@ describe('Dashboard', () => {
       expect(riga.textContent).toContain('150,00')
       await clic(riga)
       expect(finestra()!.textContent).toContain('Pagamenti senza ricevuta')
+    })
+
+    it('con «Da gestire» spento i pagamenti senza ricevuta si aprono dalla scheda Incassi', async () => {
+      await monta({ widgets: ['incassi'], senzaRicevuta: 3 })
+      expect(q('riepilogo-incassi')!.textContent).toContain('3 pagamenti senza ricevuta')
+      await clic(document.querySelector<HTMLElement>('[aria-label="Vedi i pagamenti senza ricevuta"]'))
+      expect(finestra()!.textContent).toContain('Pagamenti senza ricevuta')
+    })
+
+    it('la riga nella scheda Incassi non c’è se c’è «Da gestire» o se non ci sono pagamenti', async () => {
+      await monta({ widgets: ['incassi', 'indicatori'], senzaRicevuta: 3 })
+      expect(q('riepilogo-incassi')!.textContent).not.toContain('senza ricevuta')
+      await act(async () => root.unmount())
+      root = createRoot(container)
+      await monta({ widgets: ['incassi'] })
+      expect(q('riepilogo-incassi')!.textContent).not.toContain('senza ricevuta')
+    })
+
+    it('mentre il periodo si ricarica il riepilogo è aria-busy', async () => {
+      await monta()
+      const riepilogo = q('widget-andamento')!
+      expect(riepilogo.getAttribute('aria-busy')).toBe('false')
+      let finisci = (): void => {}
+      vi.mocked(window.api.dashboard.tesseramenti).mockReturnValueOnce(
+        new Promise((r) => {
+          finisci = () => r({ totale: 20 })
+        }),
+      )
+      await scegli('periodo-anno_corrente')
+      expect(riepilogo.getAttribute('aria-busy')).toBe('true')
+      expect(q('riepilogo-clienti')!.textContent).toContain('14Nuovi Iscritti')
+      await act(async () => finisci())
+      expect(riepilogo.getAttribute('aria-busy')).toBe('false')
+      expect(q('riepilogo-clienti')!.textContent).toContain('20Nuovi Iscritti')
+    })
+
+    it('senza i dati del periodo non si scrive «0 ricevute»', async () => {
+      await monta({ incassiFalliti: true })
+      expect(q('riepilogo-incassi')!.textContent).toContain('—Incassato')
+      expect(q('riepilogo-incassi')!.textContent).not.toContain('ricevute')
     })
 
     it('«Vedi quali» apre le voci e «Apri scheda» porta al cliente', async () => {

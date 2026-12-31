@@ -681,7 +681,10 @@
       "ricevute_one": "{{count}} ricevuta",
       "ricevute_other": "{{count}} ricevute",
       "vedi": "Vedi",
-      "vedi_ricevute_aria": "Vedi le ricevute"
+      "vedi_ricevute_aria": "Vedi le ricevute",
+      "senza_ricevuta_one": "{{count}} pagamento senza ricevuta",
+      "senza_ricevuta_other": "{{count}} pagamenti senza ricevuta",
+      "vedi_senza_ricevuta_aria": "Vedi i pagamenti senza ricevuta"
     },
     "abbonamenti": {
       "titolo": "Abbonamenti attivi per tipo",

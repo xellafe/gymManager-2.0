@@ -156,21 +156,25 @@ export default function Modal({
         ].join(' ')}
       >
         {/* Header */}
-        <div className={`flex items-center justify-between gap-4 px-6 pb-2 shrink-0 ${senzaPulsanteChiudi ? 'pt-6' : 'pt-4'}`}>
+        <div
+          className={`flex items-center justify-between gap-4 px-6 pb-2 shrink-0 ${senzaPulsanteChiudi ? 'pt-6' : 'pt-4'}`}
+        >
           <h2
             id={titleId}
             className="text-lg font-semibold tracking-tight text-gray-900 dark:text-gray-100"
           >
             {title}
           </h2>
-          {!senzaPulsanteChiudi && <button
-            type="button"
-            onClick={() => requestClose.current()}
-            aria-label={t('common.close')}
-            className="shrink-0 flex items-center justify-center w-10 h-10 -mr-2 rounded-lg text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-          >
-            <Icona nome="x" />
-          </button>}
+          {!senzaPulsanteChiudi && (
+            <button
+              type="button"
+              onClick={() => requestClose.current()}
+              aria-label={t('common.close')}
+              className="shrink-0 flex items-center justify-center w-10 h-10 -mr-2 rounded-lg text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+            >
+              <Icona nome="x" />
+            </button>
+          )}
         </div>
 
         {/* Corpo scrollabile */}

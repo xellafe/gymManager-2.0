@@ -63,20 +63,24 @@ export default function PeriodSelector({ periodo, onPeriodoChange }: PeriodSelec
       <p className="text-sm text-gray-600 dark:text-gray-400 tabular-nums">
         {t('dashboard.periodo.intervallo', { dal: formatData(periodo.dal), al: formatData(periodo.al) })}
       </p>
-      <Tendina
-        value={periodo.tipo}
-        onChange={scegli}
-        opzioni={OPZIONI.map((tipo) => ({
-          value: tipo,
-          label: etichette[tipo],
-          testId: `periodo-${tipo}`,
-          ripetibile: tipo === 'personalizzato',
-        }))}
-        aria-label={t('common.seleziona_periodo')}
-        data-testid="periodo-select"
-        allineaDestra
-        className={selectBase}
-      />
+      {/* Posto di larghezza fissa: cambiando voce si muove solo il bordo sinistro del campo */}
+      <div className="flex w-[10.5rem] justify-end">
+        <Tendina
+          value={periodo.tipo}
+          onChange={scegli}
+          opzioni={OPZIONI.map((tipo) => ({
+            value: tipo,
+            label: etichette[tipo],
+            testId: `periodo-${tipo}`,
+            ripetibile: tipo === 'personalizzato',
+          }))}
+          aria-label={t('common.seleziona_periodo')}
+          data-testid="periodo-select"
+          allineaDestra
+          // Le voci non scelte non occupano spazio: il campo è largo quanto quella scelta
+          className={`${selectBase} [&_.invisible]:hidden`}
+        />
+      </div>
       {aperta && (
         <PeriodoPersonalizzatoDialog
           dal={periodo.dal}

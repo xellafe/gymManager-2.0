@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { CompleannoDellaSett } from '../../../../types/shared'
 import Section from '../ui/Section'
 import Chevron from './Chevron'
+import NomeTagliato from './NomeTagliato'
 import { formatNomeCliente } from '../../utils/dominio'
 
 interface CompleanniBadgeProps {
@@ -41,8 +42,11 @@ export default function CompleanniBadge({
                 onClick={() => onNavigateCliente(cliente.cliente_id)}
                 className="group w-full min-h-14 flex items-center gap-4 px-6 py-2 text-left text-sm hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
               >
-                <span className="flex-1 min-w-0 truncate font-semibold text-gray-900 dark:text-gray-100">
-                  {formatNomeCliente(cliente)}
+                <span className="flex-1 min-w-0">
+                  <NomeTagliato
+                    testo={formatNomeCliente(cliente)}
+                    className="font-semibold text-gray-900 dark:text-gray-100"
+                  />
                 </span>
                 <span className="text-gray-600 dark:text-gray-400 tabular-nums">
                   {cliente.giorno_mese === ggOggi

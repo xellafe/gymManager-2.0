@@ -681,7 +681,10 @@
       "ricevute_one": "{{count}} receipt",
       "ricevute_other": "{{count}} receipts",
       "vedi": "View",
-      "vedi_ricevute_aria": "View receipts"
+      "vedi_ricevute_aria": "View receipts",
+      "senza_ricevuta_one": "{{count}} payment without receipt",
+      "senza_ricevuta_other": "{{count}} payments without receipt",
+      "vedi_senza_ricevuta_aria": "View payments without receipt"
     },
     "abbonamenti": {
       "titolo": "Active subscriptions by type",
