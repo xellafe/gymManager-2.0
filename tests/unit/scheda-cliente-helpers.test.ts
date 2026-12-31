@@ -7,9 +7,10 @@ import {
 import { formatData, formatValuta } from '../../src/renderer/src/utils/formato'
 
 describe('formato — date e importi italiani (invariante 8)', () => {
-  it('formatData converte YYYY-MM-DD e ISO con orario in gg/mm/aaaa', () => {
+  it('formatData converte YYYY-MM-DD, con o senza orario (ISO o SQLite), in gg/mm/aaaa', () => {
     expect(formatData('2026-03-07')).toBe('07/03/2026')
     expect(formatData('2026-03-07T10:15:00')).toBe('07/03/2026')
+    expect(formatData('2026-03-07 10:15:00')).toBe('07/03/2026')
   })
 
   it('formatData restituisce — se la data manca', () => {

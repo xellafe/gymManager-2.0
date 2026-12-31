@@ -16,9 +16,9 @@ export function formatValuta(importo: number): string {
   return FORMATO_EURO.format(importo)
 }
 
-/** Converte una data `YYYY-MM-DD` (o ISO con orario) in `gg/mm/aaaa`; `—` se assente. */
+/** Converte una data `YYYY-MM-DD`, con o senza orario (ISO o SQLite), in `gg/mm/aaaa`; `—` se assente. */
 export function formatData(ymd: string | null | undefined): string {
   if (!ymd) return '—'
-  const [y, m, d] = ymd.split('T')[0].split('-')
+  const [y, m, d] = ymd.split(/[T ]/)[0].split('-')
   return `${d}/${m}/${y}`
 }

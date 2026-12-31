@@ -20,7 +20,7 @@ const ricevuta = (numero: number, cognome: string, totale: number, stato: 'emess
   totale,
   metodo_pagamento: 'contanti',
   stato,
-  data_annullamento: stato === 'annullata' ? `${ANNO}-03-12` : null,
+  data_annullamento: stato === 'annullata' ? `${ANNO}-03-12 18:04:11` : null,
 })
 
 const RICEVUTE = [ricevuta(3, 'Rossi', 100000), ricevuta(2, 'Verdi', 60, 'annullata'), ricevuta(1, 'Greco', 50)]

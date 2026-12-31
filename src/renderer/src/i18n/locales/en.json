@@ -472,7 +472,7 @@
       "stato": "Status",
       "cerca": "Search",
       "cliente": "Client",
-      "cliente_cerca": "Search client…",
+      "cliente_cerca": "Client: search…",
       "cliente_rimuovi": "Clear client filter",
       "tutti_anni": "All years",
       "stato_tutte": "All",

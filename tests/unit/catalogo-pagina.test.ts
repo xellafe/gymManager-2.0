@@ -25,14 +25,19 @@ const ABBONAMENTI = [
 describe('Catalogo', () => {
   let container: HTMLDivElement
   let root: Root
+  type Operazioni = { invalida: ReturnType<typeof vi.fn>; delete: ReturnType<typeof vi.fn> }
+  let iscrizioni: Operazioni
+  let abbonamenti: Operazioni
 
   beforeEach(async () => {
     const elenco = <T extends { stato: string }>(tutti: T[]) =>
       vi.fn(async (anche: boolean) => (anche ? tutti : tutti.filter((x) => x.stato === 'attivo')))
+    iscrizioni = { invalida: vi.fn().mockResolvedValue(undefined), delete: vi.fn().mockResolvedValue(undefined) }
+    abbonamenti = { invalida: vi.fn().mockResolvedValue(undefined), delete: vi.fn().mockResolvedValue(undefined) }
     ;(window as unknown as { api: unknown }).api = {
       catalogo: {
-        tipiIscrizione: { list: elenco(ISCRIZIONI), invalida: vi.fn(), delete: vi.fn() },
-        tipiAbbonamento: { list: elenco(ABBONAMENTI), invalida: vi.fn(), delete: vi.fn() },
+        tipiIscrizione: { list: elenco(ISCRIZIONI), ...iscrizioni },
+        tipiAbbonamento: { list: elenco(ABBONAMENTI), ...abbonamenti },
       },
     }
     container = document.createElement('div')
@@ -119,5 +124,58 @@ describe('Catalogo', () => {
   it('le assegnazioni sono allineate a destra', () => {
     const cella = Array.from(riga('Iscrizione annuale')!.querySelectorAll('td')).find((td) => td.textContent === '412')
     expect(cella?.className).toContain('text-right')
+  })
+
+  const finestra = (): HTMLElement | null => document.querySelector('[role="dialog"]')
+
+  /** Sceglie la voce dal menu della riga e conferma nella finestra. */
+  async function conferma(nome: string, voce: 'Invalida' | 'Elimina'): Promise<void> {
+    await apriMenu(nome)
+    await act(async () => voci().find((v) => v.textContent === voce)!.click())
+    const bottone = Array.from(finestra()!.querySelectorAll('button')).find((b) => b.textContent === voce)!
+    await act(async () => bottone.click())
+  }
+
+  it('Invalida chiama l’API del proprio catalogo e aggiorna la riga', async () => {
+    await mostraNonValidi()
+    await conferma('Iscrizione annuale', 'Invalida')
+    expect(iscrizioni.invalida).toHaveBeenCalledWith(1)
+    expect(abbonamenti.invalida).not.toHaveBeenCalled()
+    expect(riga('Iscrizione annuale')!.textContent).toContain('Non valido')
+    expect(finestra()).toBeNull()
+
+    await conferma('Sala pesi', 'Invalida')
+    expect(abbonamenti.invalida).toHaveBeenCalledWith(3)
+    expect(iscrizioni.invalida).toHaveBeenCalledTimes(1)
+    expect(riga('Sala pesi')!.textContent).toContain('Non valido')
+  })
+
+  it('Elimina chiama l’API del proprio catalogo e toglie la riga', async () => {
+    await conferma('Sala pesi', 'Elimina')
+    expect(abbonamenti.delete).toHaveBeenCalledWith(3)
+    expect(iscrizioni.delete).not.toHaveBeenCalled()
+    expect(riga('Sala pesi')).toBeUndefined()
+
+    await mostraNonValidi()
+    await conferma('Iscrizione estiva', 'Elimina')
+    expect(iscrizioni.delete).toHaveBeenCalledWith(2)
+    expect(abbonamenti.delete).toHaveBeenCalledTimes(1)
+    expect(riga('Iscrizione estiva')).toBeUndefined()
+  })
+
+  it('se l’eliminazione fallisce la finestra mostra l’errore e la riga resta', async () => {
+    abbonamenti.delete.mockRejectedValueOnce(new Error('TIPO_ASSEGNATO'))
+    await conferma('Sala pesi', 'Elimina')
+    expect(finestra()!.querySelector('[role="alert"]')?.textContent).toBe(
+      'Impossibile eliminare: tipo già assegnato a dei clienti.',
+    )
+    expect(riga('Sala pesi')).toBeDefined()
+  })
+
+  it('se l’invalidazione fallisce la finestra mostra l’errore e la riga resta attiva', async () => {
+    iscrizioni.invalida.mockRejectedValueOnce(new Error('boom'))
+    await conferma('Iscrizione annuale', 'Invalida')
+    expect(finestra()!.querySelector('[role="alert"]')?.textContent).toBe('Si è verificato un errore. Riprova.')
+    expect(riga('Iscrizione annuale')!.textContent).not.toContain('Non valido')
   })
 })

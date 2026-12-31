@@ -75,6 +75,7 @@ export default function TabellaTipi<T extends TipoCatalogo>({
   const [eliminaTarget, setEliminaTarget] = useState<T | null>(null)
   const [isActioning, setIsActioning] = useState(false)
   const [eliminaError, setEliminaError] = useState<string | null>(null)
+  const [invalidaError, setInvalidaError] = useState<string | null>(null)
 
   const loadTipi = useCallback(async (): Promise<void> => {
     setLoadError(false)
@@ -104,17 +105,25 @@ export default function TabellaTipi<T extends TipoCatalogo>({
     })
   }
 
+  function chiudiInvalida(): void {
+    setInvalidaTarget(null)
+    setInvalidaError(null)
+  }
+
   async function handleInvalida(): Promise<void> {
     if (!invalidaTarget) return
     setIsActioning(true)
+    setInvalidaError(null)
     try {
       await api.invalida(invalidaTarget.id)
       setTipi((prev) =>
         (prev ?? []).map((x) => (x.id === invalidaTarget.id ? { ...x, stato: 'non_valido' } : x)),
       )
+      setInvalidaTarget(null)
+    } catch {
+      setInvalidaError(t('common.error_generic'))
     } finally {
       setIsActioning(false)
-      setInvalidaTarget(null)
     }
   }
 
@@ -258,13 +267,14 @@ export default function TabellaTipi<T extends TipoCatalogo>({
 
       <ConfirmDialog
         isOpen={invalidaTarget !== null}
-        onClose={() => setInvalidaTarget(null)}
+        onClose={chiudiInvalida}
         onConfirm={() => void handleInvalida()}
         title={t('catalogo.invalida_conferma_titolo')}
         message={t('catalogo.invalida_conferma_msg')}
         confirmLabel={t('catalogo.azioni.invalida')}
         variant="danger"
         isLoading={isActioning}
+        errorMessage={invalidaError}
       />
 
       <ConfirmDialog
