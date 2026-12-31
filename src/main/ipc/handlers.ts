@@ -82,7 +82,7 @@ import {
   listTutelati
 } from '../db/clients-repository'
 import { parseCsvClienti, analizzaImport } from '../domain/import-clienti'
-import { addCertificato, listCertificati } from '../db/certificates-repository'
+import { addCertificato, listCertificati, rimuoviCertificati } from '../db/certificates-repository'
 import {
   createTipoIscrizione,
   updateTipoIscrizione,
@@ -692,6 +692,15 @@ export function registerIpcHandlers(): void {
       }
     }
   )
+
+  ipcMain.handle('certificati:rimuovi', (_event, clienteId: number): void => {
+    try {
+      rimuoviCertificati(clienteId)
+    } catch (err) {
+      log.error('[ipc] certificati:rimuovi errore:', err)
+      throw err instanceof Error ? err : new Error('Errore durante la rimozione del certificato')
+    }
+  })
 
   // ── Catalogo: TipiIscrizione ──────────────────────────────────────────────
 

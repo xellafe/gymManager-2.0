@@ -648,6 +648,8 @@ export interface ElectronAPI {
   certificati: {
     list: (clienteId: number) => Promise<CertificatoRow[]>
     add: (data: CreateCertificatoInput) => Promise<CertificatoRow>
+    /** Elimina tutti i certificati del cliente. */
+    rimuovi: (clienteId: number) => Promise<void>
   }
   catalogo: {
     tipiIscrizione: {

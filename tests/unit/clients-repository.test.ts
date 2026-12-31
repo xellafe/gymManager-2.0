@@ -28,6 +28,12 @@ import {
   getNextNumeroTessera,
   listTutelati
 } from '../../src/main/db/clients-repository'
+import {
+  addCertificato,
+  getUltimoCertificato,
+  listCertificati,
+  rimuoviCertificati
+} from '../../src/main/db/certificates-repository'
 
 function creaCliente(db: Database.Database, cf: string): number {
   const info = db
@@ -386,5 +392,22 @@ describe('listClienti — elenco della pagina Clienti', () => {
     const [row] = listClienti()
     expect(row.abbonamenti_attivi_count).toBe(1)
     expect(row.abbonamenti_attivi_nomi).toBe('Sala pesi')
+  })
+})
+
+describe('rimuoviCertificati', () => {
+  it('elimina tutti i certificati del cliente, che risulta senza certificato', () => {
+    const cliente = creaCliente(_testDb!, 'RSSMRA80A01H501U')
+    const altro = creaCliente(_testDb!, 'VRDLCU90A01H501Y')
+    addCertificato({ cliente_id: cliente, tipo: 'agonistico', data_scadenza: '2099-01-01' })
+    addCertificato({ cliente_id: cliente, tipo: 'non_agonistico', data_scadenza: '2000-01-01' })
+    addCertificato({ cliente_id: altro, tipo: 'agonistico', data_scadenza: '2099-01-01' })
+
+    rimuoviCertificati(cliente)
+
+    expect(listCertificati(cliente)).toEqual([])
+    expect(getUltimoCertificato(cliente)).toBeNull()
+    expect(listCertificati(altro)).toHaveLength(1)
+    expect(listClienti({ stato_certificato: 'mancante' }).map((c) => c.id)).toEqual([cliente])
   })
 })

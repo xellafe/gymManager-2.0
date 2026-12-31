@@ -53,3 +53,11 @@ export function listCertificati(clienteId: number): CertificatoRow[] {
     .all(clienteId)
   return rows as CertificatoRow[]
 }
+
+/**
+ * Elimina tutti i certificati del cliente, anche quelli già sostituiti (non visibili):
+ * solo così il cliente risulta senza certificato.
+ */
+export function rimuoviCertificati(clienteId: number): void {
+  getDatabase().prepare('DELETE FROM certificati_medici WHERE cliente_id = ?').run(clienteId)
+}

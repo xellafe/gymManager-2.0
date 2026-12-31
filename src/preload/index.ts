@@ -165,6 +165,9 @@ const api: ElectronAPI = {
     },
     add(data: CreateCertificatoInput): Promise<CertificatoRow> {
       return ipcRenderer.invoke('certificati:add', data)
+    },
+    rimuovi(clienteId: number): Promise<void> {
+      return ipcRenderer.invoke('certificati:rimuovi', clienteId)
     }
   },
 
