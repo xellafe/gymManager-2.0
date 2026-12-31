@@ -78,6 +78,7 @@
     "email_non_valida": "Indirizzo email non valido"
   },
   "common": {
+    "retry": "Riprova",
     "save": "Salva",
     "cancel": "Annulla",
     "confirm": "Conferma",
@@ -588,7 +589,7 @@
     "salvataggio_in_corso": "Salvataggio…",
     "non_salvato_preavviso": "Non salvato: il preavviso deve essere tra 1 e 365 giorni.",
     "non_salvato_colore": "Non salvato: il colore deve essere nel formato #RRGGBB.",
-    "non_salvato_errore": "Non salvato: operazione non riuscita. Riprova."
+    "non_salvato_errore": "Non salvato: operazione non riuscita."
   },
   "dashboard": {
     "titolo": "Dashboard",

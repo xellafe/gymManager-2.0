@@ -28,20 +28,31 @@ export default function NumerazioneRicevute(): React.JSX.Element {
     }
   }, [])
 
+  // L'app può restare aperta a cavallo di Capodanno: tornando alla finestra si ricontrolla
+  const [anno, setAnno] = useState(() => new Date().getFullYear())
+  useEffect(() => {
+    const ricontrolla = (): void => setAnno(new Date().getFullYear())
+    window.addEventListener('focus', ricontrolla)
+    document.addEventListener('visibilitychange', ricontrolla)
+    return () => {
+      window.removeEventListener('focus', ricontrolla)
+      document.removeEventListener('visibilitychange', ricontrolla)
+    }
+  }, [])
+
   /** Rilegge prima di aprire: intanto può essere arrivata una ricevuta. */
   async function apri(): Promise<void> {
     setErrore(false)
     try {
       const lette = await window.api.ricevute.numerazione()
       setVoci(lette)
+      setAnno(new Date().getFullYear())
       setAperta(lette)
     } catch {
       setErrore(true)
     }
   }
 
-  // Calcolato a ogni disegno: l'app può restare aperta a cavallo di Capodanno
-  const anno = new Date().getFullYear()
   const ultimo = voci?.find((v) => v.anno === anno)?.ultimo_numero ?? 0
   const futuri = (voci ?? []).filter((v) => v.anno > anno).sort((a, b) => a.anno - b.anno)
   const testoClass = 'text-sm text-gray-600 dark:text-gray-400'

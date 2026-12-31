@@ -461,6 +461,8 @@ export default function SettingsPage(): React.JSX.Element {
 
   async function handleDriveBackup(): Promise<void> {
     setDriveBackupMsg(null)
+    // Un errore rimasto da prima nasconderebbe l'esito di questo backup
+    setDriveError(null)
     setIsDriveBacking(true)
     try {
       const path = await window.api.backup.automatico()
@@ -649,6 +651,14 @@ export default function SettingsPage(): React.JSX.Element {
     }
   }
 
+  /** Ritenta il salvataggio dei campi rimasti in sospeso. */
+  function riprovaSalvataggio(): void {
+    setSaveError(null)
+    const errs = validate(form)
+    if (Object.keys(errs).length > 0) setErrors(errs)
+    else void salvaModifiche(form)
+  }
+
   // ── Rendering ───────────────────────────────────────────────────────────────
 
   if (isLoading) {
@@ -727,6 +737,11 @@ export default function SettingsPage(): React.JSX.Element {
           {erroreSalvataggio ??
             (inAttesa ? t('impostazioni.salvataggio_in_corso') : t('impostazioni.salvato'))}
         </p>
+        {saveError !== null && ultimoSalvatoRef.current !== null && (
+          <Button data-testid="btn-riprova-salvataggio" onClick={riprovaSalvataggio}>
+            {t('common.retry')}
+          </Button>
+        )}
       </AzioniTestata>
 
       <IndiceSezioni voci={SEZIONI.map((s) => ({ id: s.id, etichetta: t(s.labelKey) }))} />

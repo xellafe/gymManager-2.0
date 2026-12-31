@@ -63,9 +63,11 @@ describe('Impostazioni: salvataggio automatico', () => {
   let container: HTMLDivElement
   let root: Root
   let set: ReturnType<typeof vi.fn>
+  const drive = { collegato: vi.fn(() => false), disconnetti: vi.fn() }
 
   beforeEach(async () => {
     set = vi.fn().mockResolvedValue(undefined)
+    drive.collegato.mockReturnValue(expect.getState().currentTestName?.includes('Drive') ?? false)
     // jsdom non ha matchMedia: serve ad applicare il tema «sistema» dopo il salvataggio
     window.matchMedia = vi.fn().mockReturnValue({ matches: false, addEventListener: () => {} })
     ;(window as unknown as { api: unknown }).api = fintaApi({
@@ -77,7 +79,8 @@ describe('Impostazioni: salvataggio automatico', () => {
         pinBloccatoFino: null,
         pinDisponibile: true
       }),
-      'backup.drive.isConnected': vi.fn().mockResolvedValue(false),
+      'backup.drive.isConnected': vi.fn(() => Promise.resolve(drive.collegato())),
+      'backup.drive.disconnect': drive.disconnetti,
       'app.getVersion': vi.fn().mockResolvedValue('0.0.0'),
       'changelog.getCurrent': vi.fn().mockResolvedValue([]),
       'sync.status': vi.fn().mockResolvedValue(null),
@@ -162,7 +165,14 @@ describe('Impostazioni: salvataggio automatico', () => {
       scrivi(campo('settings-ragione-sociale'), 'Altra')
     })
     await act(() => attendi(PAUSA_MS))
-    expect(stato()).toBe('Non salvato: operazione non riuscita. Riprova.')
+    expect(stato()).toBe('Non salvato: operazione non riuscita.')
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('[data-testid="btn-riprova-salvataggio"]')!.click()
+    })
+    expect(set).toHaveBeenCalledTimes(2)
+    expect(set).toHaveBeenLastCalledWith({ ragione_sociale: 'Altra' })
+    expect(stato()).toBe('Impostazioni salvate')
+    expect(container.querySelector('[data-testid="btn-riprova-salvataggio"]')).toBeNull()
   })
 
   it('il colore scritto a mano si salva solo quando è completo', async () => {
@@ -181,6 +191,19 @@ describe('Impostazioni: salvataggio automatico', () => {
     })
     await act(() => attendi(PAUSA_MS))
     expect(set).toHaveBeenCalledWith({ primaryColor: '16,32,48' })
+  })
+
+  it('un errore di Drive rimasto non nasconde l’esito del backup successivo', async () => {
+    const clic = async (testo: string): Promise<void> => {
+      const b = [...container.querySelectorAll('button')].find((x) => x.textContent === testo)!
+      await act(async () => b.click())
+    }
+    drive.disconnetti.mockRejectedValueOnce(new Error('rete'))
+    await clic('Disconnetti')
+    expect(container.textContent).toContain('Errore durante la connessione')
+    await clic('Backup su Drive')
+    expect(container.textContent).not.toContain('Errore durante la connessione')
+    expect(container.textContent).toContain('Backup caricato su Google Drive.')
   })
 
   it('ha una voce d’indice per ogni sezione', () => {

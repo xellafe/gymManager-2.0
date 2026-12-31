@@ -19,7 +19,7 @@ export const selectClass = `block w-full ${selectBase}`
 export const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2'
 
 /** Checkbox. */
-export const checkboxClass = `w-4 h-4 rounded ${bordoCampo} dark:bg-surface-raised text-primary-600 focus:ring-2 focus:ring-primary-500 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`
+export const checkboxClass = `w-4 h-4 rounded ${bordoCampo} dark:bg-surface-raised dark:checked:bg-primary-600 text-primary-600 focus:ring-2 focus:ring-primary-500 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`
 
 /*
  * Tabelle: la cella di intestazione porta sfondo e linee, quella del corpo la linea sotto

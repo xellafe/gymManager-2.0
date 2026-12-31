@@ -82,7 +82,7 @@ export default function CartellaCampo({
           value={cartella}
           placeholder={t(placeholderKey)}
           aria-describedby={helpId}
-          className={`flex-1 ${inputBase} bg-gray-50 dark:bg-gray-800`}
+          className={`flex-1 ${inputBase} !bg-gray-50 dark:!bg-surface-raised`}
         />
         <Button type="button" onClick={() => { void sfoglia() }}>
           {t('backup.cartella_sfoglia')}

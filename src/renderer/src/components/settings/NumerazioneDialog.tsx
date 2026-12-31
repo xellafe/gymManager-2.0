@@ -26,6 +26,8 @@ interface Errore {
   messaggio: string
   /** Riga da segnare come errata. */
   anno?: number
+  /** Campo di «Aggiungi un anno» da segnare come errato. */
+  campo?: 'anno' | 'numero'
 }
 
 interface Props {
@@ -36,7 +38,15 @@ interface Props {
   onSalvato: (voci: NumerazioneAnno[]) => void
 }
 
-const paroleRiga = 'h-14 py-1'
+const campoErratoClass =
+  'aria-[invalid=true]:border-red-700 dark:aria-[invalid=true]:border-red-400'
+/** La prima colonna resta in linea con il testo della finestra (24 px) anche sotto i 1200 px. */
+const primaColonnaClass = 'max-[1199px]:first:!pl-6'
+
+/** Porta sul campo da correggere (e, se serve, lo fa scorrere in vista). */
+function vaiAlCampo(id: string): void {
+  document.getElementById(id)?.focus()
+}
 
 /** Finestra «Numerazione delle ricevute»: ultimo numero raggiunto anno per anno. */
 export default function NumerazioneDialog({
@@ -83,18 +93,20 @@ export default function NumerazioneDialog({
     return { messaggio: t('numerazione.errore_sotto_ultima', { anno, numero }), anno }
   }
 
-  /** Le righe con l'anno compilato in basso; null (e messaggio) se non è valido. */
-  function conNuovoAnno(): Riga[] | null {
+  /** Le righe con l'anno compilato in basso; altrimenti mostra il motivo e dice quale campo. */
+  function conNuovoAnno(): Riga[] | { campo: 'anno' | 'numero' } {
     const esito = validaNuovoAnno(
       nuovoAnno,
       iniziale,
       righe.map((r) => r.anno)
     )
     if ('errore' in esito) {
+      const campo = esito.errore === 'numero' ? 'numero' : 'anno'
       setErrore({
-        messaggio: t(`numerazione.errore_nuovo_${esito.errore}`, { anno: nuovoAnno.trim() })
+        messaggio: t(`numerazione.errore_nuovo_${esito.errore}`, { anno: nuovoAnno.trim() }),
+        campo
       })
-      return null
+      return { campo }
     }
     const { anno, ultimo_numero } = esito.voce
     return [...righe, { anno, testo: String(ultimo_numero), emesso: 0 }].sort(
@@ -111,14 +123,17 @@ export default function NumerazioneDialog({
 
   function aggiungi(): void {
     const nuove = conNuovoAnno()
-    if (nuove) accetta(nuove)
+    if (Array.isArray(nuove)) accetta(nuove)
   }
 
   async function salva(): Promise<void> {
     let elenco = righe
     if (compilato) {
       const nuove = conNuovoAnno()
-      if (!nuove) return
+      if (!Array.isArray(nuove)) {
+        vaiAlCampo(`numerazione-nuovo-${nuove.campo}`)
+        return
+      }
       elenco = nuove
       accetta(nuove)
     }
@@ -131,6 +146,7 @@ export default function NumerazioneDialog({
             ? messaggioSottoUltima(r.anno, r.emesso)
             : { messaggio: t('numerazione.errore_numero', { anno: r.anno }), anno: r.anno }
         )
+        vaiAlCampo(`numerazione-ultimo-${r.anno}`)
         return
       }
       daSalvare.push({ anno: r.anno, ultimo_numero: esito.valore })
@@ -146,6 +162,7 @@ export default function NumerazioneDialog({
         const [anno, numero] = [Number(sotto[1]), Number(sotto[2])]
         setRighe((prima) => prima.map((r) => (r.anno === anno ? { ...r, emesso: numero } : r)))
         setErrore(messaggioSottoUltima(anno, numero))
+        vaiAlCampo(`numerazione-ultimo-${anno}`)
       } else {
         setErrore({ messaggio: t('numerazione.errore_salvataggio') })
       }
@@ -189,7 +206,7 @@ export default function NumerazioneDialog({
               <caption className="sr-only">{t('numerazione.didascalia')}</caption>
               <thead className="sticky top-0 z-10">
                 <tr>
-                  <th scope="col" className={`${thClass} w-[38%]`}>
+                  <th scope="col" className={`${thClass} ${primaColonnaClass} w-[38%]`}>
                     {t('numerazione.col_anno')}
                   </th>
                   <th scope="col" className={`${thCentroClass} w-[26%]`}>
@@ -209,7 +226,7 @@ export default function NumerazioneDialog({
                   const rimovibile = r.emesso === 0 && r.anno !== annoCorrente
                   return (
                     <tr key={r.anno} data-testid={`numerazione-anno-${r.anno}`}>
-                      <td className={`${tdClass} ${paroleRiga} whitespace-nowrap`}>
+                      <td className={`${tdClass} ${primaColonnaClass} whitespace-nowrap`}>
                         <span className="font-semibold tabular-nums">{r.anno}</span>
                         {r.anno === annoCorrente && (
                           <Badge variant="info" className="ml-2">
@@ -222,8 +239,9 @@ export default function NumerazioneDialog({
                           </Badge>
                         )}
                       </td>
-                      <td className={`${tdCentroClass} ${paroleRiga}`}>
+                      <td className={tdCentroClass}>
                         <input
+                          id={`numerazione-ultimo-${r.anno}`}
                           type="text"
                           inputMode="numeric"
                           aria-label={t('numerazione.ultimo_di', { anno: r.anno })}
@@ -237,16 +255,16 @@ export default function NumerazioneDialog({
                             )
                             setErrore(null)
                           }}
-                          className={`${inputClass} mx-auto max-w-28 text-center tabular-nums aria-[invalid=true]:border-red-700 dark:aria-[invalid=true]:border-red-400`}
+                          className={`${inputClass} mx-auto max-w-28 text-center tabular-nums ${campoErratoClass}`}
                         />
                       </td>
                       <td
-                        className={`${tdCentroClass} ${paroleRiga} whitespace-nowrap tabular-nums`}
+                        className={`${tdCentroClass} whitespace-nowrap tabular-nums`}
                         data-testid="numerazione-prossima"
                       >
                         {'valore' in esito ? prossimaRicevuta(r.anno, esito.valore) : '—'}
                       </td>
-                      <td className={`${tdClass} ${paroleRiga} !px-2`}>
+                      <td className={`${tdClass} !px-2`}>
                         {rimovibile && (
                           <button
                             type="button"
@@ -281,6 +299,8 @@ export default function NumerazioneDialog({
               </label>
               <input
                 id="numerazione-nuovo-anno"
+                aria-invalid={errore?.campo === 'anno'}
+                aria-describedby={errore?.campo === 'anno' ? 'numerazione-errore' : undefined}
                 type="text"
                 inputMode="numeric"
                 maxLength={4}
@@ -290,7 +310,7 @@ export default function NumerazioneDialog({
                   setErrore(null)
                 }}
                 onKeyDown={invioAggiunge}
-                className={inputClass}
+                className={`${inputClass} ${campoErratoClass}`}
               />
             </div>
             <div>
@@ -302,6 +322,8 @@ export default function NumerazioneDialog({
               </label>
               <input
                 id="numerazione-nuovo-numero"
+                aria-invalid={errore?.campo === 'numero'}
+                aria-describedby={errore?.campo === 'numero' ? 'numerazione-errore' : undefined}
                 type="text"
                 inputMode="numeric"
                 value={iniziale}
@@ -310,7 +332,7 @@ export default function NumerazioneDialog({
                   setErrore(null)
                 }}
                 onKeyDown={invioAggiunge}
-                className={inputClass}
+                className={`${inputClass} ${campoErratoClass}`}
               />
             </div>
             <Button data-testid="btn-numerazione-aggiungi" onClick={aggiungi}>

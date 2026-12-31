@@ -232,6 +232,40 @@ describe('Impostazioni: numerazione delle ricevute', () => {
     expect(salva).not.toHaveBeenCalled()
   })
 
+  it.each([
+    ['1999', '5', 'anno'],
+    ['2026', '5', 'anno'],
+    ['2027', '0', 'numero']
+  ])('nuovo anno %s / %s: segna e raggiunge il campo «%s»', async (anno, iniziale, campo) => {
+    await monta()
+    await scrivi(q('#numerazione-nuovo-anno'), anno)
+    await scrivi(q('#numerazione-nuovo-numero'), iniziale)
+    await clic(testid('btn-numerazione-salva'))
+    const errato = q<HTMLInputElement>(`#numerazione-nuovo-${campo}`)
+    const altro = q(`#numerazione-nuovo-${campo === 'anno' ? 'numero' : 'anno'}`)
+    expect(errato.getAttribute('aria-invalid')).toBe('true')
+    expect(errato.getAttribute('aria-describedby')).toBe('numerazione-errore')
+    expect(altro.getAttribute('aria-invalid')).toBe('false')
+    expect(document.activeElement).toBe(errato)
+  })
+
+  it('«Salva» porta sulla riga da correggere', async () => {
+    await monta()
+    await scrivi(campo(2025), '1')
+    await clic(testid('btn-numerazione-salva'))
+    expect(document.activeElement).toBe(campo(2025))
+  })
+
+  it('dopo Capodanno, tornando alla finestra, mostra l’anno nuovo', async () => {
+    await monta(false)
+    vi.setSystemTime(new Date(2027, 0, 1, 9))
+    await act(async () => {
+      window.dispatchEvent(new Event('focus'))
+    })
+    expect(container.textContent).toContain('Ultimo numero raggiunto nel 2027')
+    expect(testid('numerazione-ultimo').textContent).toBe('0')
+  })
+
   it('riaprendo legge di nuovo i numeri', async () => {
     await monta(false)
     numerazione.mockResolvedValue([{ anno: 2026, ultimo_numero: 119, ultimo_emesso: 119 }])

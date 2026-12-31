@@ -78,6 +78,7 @@
     "email_non_valida": "Invalid email address"
   },
   "common": {
+    "retry": "Retry",
     "save": "Save",
     "cancel": "Cancel",
     "confirm": "Confirm",
@@ -588,7 +589,7 @@
     "salvataggio_in_corso": "Saving…",
     "non_salvato_preavviso": "Not saved: the notice must be between 1 and 365 days.",
     "non_salvato_colore": "Not saved: the colour must be written as #RRGGBB.",
-    "non_salvato_errore": "Not saved: the operation failed. Try again."
+    "non_salvato_errore": "Not saved: the operation failed."
   },
   "dashboard": {
     "titolo": "Dashboard",
