@@ -13,7 +13,7 @@ Tutte le modifiche rilevanti di GymManager 2.0. Formato ispirato a [Keep a Chang
 ### Modificato
 - **Nuovo aspetto** di tutta l'app, chiaro e scuro: angoli squadrati, nuove icone, spazi e testi più regolari, azioni di pagina nella barra in alto. Il nome mostrato è «Gym Manager».
 - **Dashboard**: riepilogo in cima con il periodo in un menu; scadenze filtrabili per tipo; «Nuovi Iscritti» al posto della vecchia voce.
-- **Elenchi**: in Clienti, Ricevute e Catalogo le azioni di riga sono nel menu «⋯»; il Catalogo ha una sola ricerca per le due tabelle.
+- **Elenchi**: in Ricevute, Catalogo e scheda cliente le azioni di riga sono nel menu «⋯»; il Catalogo ha una sola ricerca per le due tabelle.
 - **Scheda cliente**: riepilogo in alto e due colonne.
 - **Impostazioni**: indice delle sezioni a sinistra.
 

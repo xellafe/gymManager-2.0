@@ -24,7 +24,7 @@
 2. Nessun AbbonamentoCliente assegnabile se il Cliente non ha un'iscrizione attiva.
 3. Abbonamento con scadenza oltre quella dell'iscrizione: ammesso con **segnalazione non bloccante**.
 4. TipoIscrizione/TipoAbbonamento non eliminabili se hanno associazioni; restano modificabili. Le modifiche a prezzo/durata di default non sono retroattive (le assegnazioni copiano i valori all'atto dell'assegnazione).
-5. Ricevuta immutabile: solo annullamento (mantiene numero, niente buchi); le voci coperte tornano «da incassare».
+5. Ricevuta immutabile: solo annullamento (mantiene numero, niente buchi); le voci coperte tornano fatturabili, senza cambiare il loro stato di pagamento.
 6. Numerazione ricevute progressiva per anno della data di emissione (scelta dall'utente), ultimo numero raggiunto impostabile anno per anno, scritta `AAAA-N` senza zeri davanti, assegnato al salvataggio e poi invariato.
 7. Cancellazione Cliente = anonimizzazione dei campi personali nell'anagrafica; relazioni e ricevute integre. (Nota legale: la conservazione delle ricevute risponde a obblighi fiscali — da verificare col commercialista.)
 8. Stati di scadenza calcolati rispetto alla data odierna e agli intervalli configurati.

@@ -30,7 +30,8 @@ Obiettivo: interfaccia **moderna, pulita e professionale**, facile per un utente
 - Il nome accessibile di un collegamento o pulsante contiene il testo visibile.
 
 ## Forma e icone
-- **Angoli**: 4 px ovunque (`rounded`/`rounded-lg`); 2 px nei dettagli interni (etichette di stato, pallini colore, caselle, barre: `rounded-sm`). Tondi solo spinner, radio e simili.
+- **Angoli**: 4 px ovunque (`rounded-lg`); 2 px solo nei dettagli interni (etichette di stato, pallini colore, caselle, barre: `rounded`/`rounded-sm`). Tondi solo spinner, radio e simili.
+- **Finestre**: se in fondo c'è «Annulla» o «Chiudi», niente «×» (`senzaPulsanteChiudi`; Esc chiude comunque). Il focus parte dal primo campo; nelle conferme distruttive dal pulsante sicuro (`data-autofocus`). Sotto i pulsanti 16 px (`piedeFinestraClass`).
 - **Icone**: solo da `components/ui/Icona.tsx` (Tabler outline 3.65.0, MIT), tratto reale di 1 px; 20 px in menu e pulsanti, 16 px per frecce e spunte. Nessun altro set, nessuna `<svg>` scritta a mano altrove.
 - **Nome visibile**: «Gym Manager». Non cambiano cartella Drive, filtro dei file di backup, percorsi, `productName`, appId.
 

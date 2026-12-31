@@ -12,7 +12,7 @@ L'app emette **ricevute** (non fatture, niente SDI). I pagamenti elettronici son
 - L'utente può impostare anno per anno (anche futuro) l'**ultimo numero raggiunto** (caso: ricevute già emesse prima di adottare l'app): la successiva prende quello dopo. Mai sotto l'ultima ricevuta emessa in quell'anno, annullate comprese. Gli anni non impostati partono da 1 (tabella `numerazione_ricevute`, vedi D21).
 - Il numero è assegnato **al salvataggio**, non in anteprima.
 - Una volta assegnato è **immutabile**: ri-scaricare lo stesso documento NON cambia il numero.
-- Una ricevuta non si modifica né si cancella. L'**annullamento** crea lo stato "annullata" mantenendo il numero (niente buchi nella serie); le voci coperte tornano "da incassare".
+- Una ricevuta non si modifica né si cancella. L'**annullamento** crea lo stato "annullata" mantenendo il numero (niente buchi nella serie); le voci coperte tornano fatturabili, senza cambiare il loro stato di pagamento (ricevuta e pagamento sono disaccoppiati).
 
 ## Contenuto / righe
 - Righe dalle voci pagabili selezionate del cliente; è ammessa anche una **riga libera** (addebito una tantum: descrizione + prezzo).

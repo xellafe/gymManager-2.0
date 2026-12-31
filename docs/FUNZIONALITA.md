@@ -31,7 +31,7 @@ Storico: di default solo gli elementi attivi; storico di iscrizioni e abbonament
 ### Assegnamento iscrizioni/abbonamenti
 - Iscrizione: scegli il tipo (catalogo, solo attivi), data inizio (default oggi), scadenza (da durata del tipo, modificabile), prezzo (default dal tipo, modificabile), pagamento + metodo, opzione "emetti ricevuta ora". Se esiste già un'iscrizione attiva, il comando diventa "Rinnova" (nuovo periodo, storico preservato). Mai due iscrizioni attive (invariante).
 - Abbonamento: analogo. Bloccato se il cliente non ha un'iscrizione attiva. Se la scadenza dell'abbonamento supera quella dell'iscrizione → segnalazione non bloccante, conferma dell'utente.
-- Pagamento e ricevuta: stato (pagato / da incassare) e metodo vivono sulla singola assegnazione. All'emissione si possono raggruppare più voci pagabili in una **ricevuta multi-riga**; le voci incluse diventano "pagate". Per pagamenti elettronici gestiti altrove, si può marcare "pagato" senza emettere ricevuta.
+- Pagamento e ricevuta: stato (pagato / da incassare) e metodo vivono sulla singola assegnazione. All'emissione si possono raggruppare più voci pagabili in una **ricevuta multi-riga**; l'emissione non cambia il loro stato di pagamento (ricevuta e pagamento sono disaccoppiati). Per pagamenti elettronici gestiti altrove, si può marcare "pagato" senza emettere ricevuta.
 
 ## Catalogo iscrizioni / abbonamenti
 
@@ -61,16 +61,16 @@ Aree:
 
 ### Emissione
 - Avvio dal dettaglio cliente ("Emetti ricevuta") o dall'opzione "emetti ricevuta ora" in fase di assegnamento.
-- Voci: la schermata elenca le voci pagabili del cliente (iscrizione/abbonamenti con stato "da incassare"); selezioni quelle da includere e formano le righe. Per riga: voce, periodo, prezzo (precaricato dall'assegnazione). È possibile aggiungere una **riga libera** (addebito una tantum non legato a un'assegnazione: descrizione + prezzo).
+- Voci: la schermata elenca le voci pagabili del cliente (iscrizione/abbonamenti non presenti su una ricevuta emessa, pagati o da incassare); selezioni quelle da includere e formano le righe. Per riga: voce, periodo, prezzo (precaricato dall'assegnazione). È possibile aggiungere una **riga libera** (addebito una tantum non legato a un'assegnazione: descrizione + prezzo).
 - Intestatario: cliente, o tutore se minorenne (dicitura "Tutore di [CF del minore]").
 - **Data di emissione**: scelta dall'utente al momento della generazione (default oggi).
 - Metodo di pagamento; dicitura a piè precaricata dalla configurazione, modificabile per la singola ricevuta.
-- Il numero **non** è assegnato in anteprima: al salvataggio l'app assegna il numero progressivo della serie dell'anno della data di emissione, marca le voci incluse come "pagate" e genera il PDF. Da quel momento il numero è immutabile e i re-download producono lo stesso documento.
+- Il numero **non** è assegnato in anteprima: al salvataggio l'app assegna il numero progressivo della serie dell'anno della data di emissione, lega le voci incluse alla ricevuta senza cambiarne lo stato di pagamento e genera il PDF. Da quel momento il numero è immutabile e i re-download producono lo stesso documento.
 
 ### Numerazione
 - Serie progressiva per **anno della data di emissione** (emessa nel 2025 → `2025-N`, nel 2026 → `2026-N`); riparte ogni anno e si scrive senza zeri davanti. Assegnato al salvataggio.
 - In Impostazioni › Ricevute si vede l'ultimo numero raggiunto nell'anno in corso; «Modifica» apre la finestra con tutti gli anni (in corso, con ricevute, aggiunti, anche futuri). Il valore si può alzare o abbassare, mai sotto l'ultima ricevuta emessa in quell'anno (annullate comprese). «Aggiungi un anno» (2000–2100) chiede il numero della prima ricevuta di quell'anno. Gli anni non in elenco partono da 1.
-- Annullamento: mantiene il numero (stato "annullata"), nessun buco nella serie; le voci coperte tornano "da incassare".
+- Annullamento: mantiene il numero (stato "annullata"), nessun buco nella serie; le voci coperte tornano fatturabili, senza cambiare il loro stato di pagamento.
 
 ### Elenco ricevute
 - Pagina globale Ricevute: numero, data, cliente, importo, metodo, stato pagamento, stato (emessa/annullata); filtri per anno/stato/cliente, ricerca per numero; azioni: visualizza/scarica PDF, annulla.
