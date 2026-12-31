@@ -258,6 +258,7 @@ export default function TabellaTipi<T extends TipoCatalogo>({
       </Section>
 
       <Modal
+        senzaPulsanteChiudi
         isOpen={showForm}
         onClose={() => setShowForm(false)}
         title={editTarget ? titoloFormModifica : titoloFormNuovo}

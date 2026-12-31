@@ -138,7 +138,7 @@ export default function UpdateNotification(): React.JSX.Element | null {
             <button
               type="button"
               onClick={isMac ? handleRevealInFinder : handleInstall}
-              className="shrink-0 h-10 bg-white text-green-800 font-medium text-sm px-4 rounded hover:bg-green-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors"
+              className="shrink-0 h-10 bg-white text-green-800 font-medium text-sm px-4 rounded-lg hover:bg-green-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors"
             >
               {isMac ? t('aggiornamento.apri_finder') : t('aggiornamento.installa')}
             </button>
@@ -146,7 +146,7 @@ export default function UpdateNotification(): React.JSX.Element | null {
         )}
 
         {stato.fase === 'errore' && (
-          <div className="flex items-center gap-2 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-sm px-4 py-2 rounded shadow-raised">
+          <div className="flex items-center gap-2 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-sm px-4 py-2 rounded-lg shadow-raised">
             <Icona nome="alert-triangle" misura={16} />
             <span className="min-w-0 flex-1">{stato.messaggio ?? t('aggiornamento.errore')}</span>
             <button

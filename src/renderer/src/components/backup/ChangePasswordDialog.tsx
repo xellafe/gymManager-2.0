@@ -62,7 +62,7 @@ export default function ChangePasswordDialog({
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} title={t('backup.cambia_password_titolo')} maxWidth="max-w-lg">
+    <Modal isOpen={isOpen} onClose={handleClose} title={t('backup.cambia_password_titolo')} maxWidth="max-w-lg" senzaPulsanteChiudi>
       {success ? (
         <div className="space-y-6">
           <div role="status" aria-live="polite" className={alertSuccessClass}>

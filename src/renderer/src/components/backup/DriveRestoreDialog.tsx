@@ -88,7 +88,7 @@ export default function DriveRestoreDialog({
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} title={t('backup.drive_ripristina_titolo')} maxWidth="max-w-lg">
+    <Modal isOpen={isOpen} onClose={handleClose} title={t('backup.drive_ripristina_titolo')} maxWidth="max-w-lg" senzaPulsanteChiudi={!success}>
       {success ? (
         <div
           role="status"
@@ -167,7 +167,7 @@ export default function DriveRestoreDialog({
 
             {/* Azioni */}
             <div className={piedeFinestraClass}>
-              <Button variant="secondary" onClick={handleClose} disabled={isLoading}>
+              <Button data-autofocus variant="secondary" onClick={handleClose} disabled={isLoading}>
                 {t('common.cancel')}
               </Button>
               <Button variant="dangerSolid" type="submit" disabled={isLoading || !selectedId}>

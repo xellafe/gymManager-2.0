@@ -92,7 +92,7 @@ export default function ChangelogModal({
   const { t } = useTranslation()
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={t('changelog.titolo')} maxWidth="max-w-2xl">
+    <Modal isOpen={isOpen} onClose={onClose} title={t('changelog.titolo')} maxWidth="max-w-2xl" senzaPulsanteChiudi>
       <div className="max-h-[60vh] overflow-y-auto space-y-6 pr-1">
         {voci.map((voce) => (
           <section key={voce.versione}>

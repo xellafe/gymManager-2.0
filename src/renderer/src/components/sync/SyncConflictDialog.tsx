@@ -71,6 +71,7 @@ export default function SyncConflictDialog(): React.JSX.Element | null {
       title={t('sync.conflitto_titolo')}
       maxWidth="max-w-lg"
       describedById={messageId}
+      senzaPulsanteChiudi
     >
       <div className="space-y-6">
         <p
@@ -86,7 +87,8 @@ export default function SyncConflictDialog(): React.JSX.Element | null {
           </div>
         )}
 
-        <div className="flex flex-col gap-2">
+        {/* Senza «Chiudi» sotto, le scelte fanno da fondo: stessi 16 px */}
+        <div className={`flex flex-col gap-2 ${canClose ? '' : '!-mb-2'}`}>
           <Button
             variant="secondary"
                         className="w-full justify-start"
@@ -104,6 +106,8 @@ export default function SyncConflictDialog(): React.JSX.Element | null {
             {t('sync.conflitto_sovrascrivi')}
           </Button>
           <Button
+            // Nessun «Annulla»: il focus parte dalla scelta che non perde dati
+            data-autofocus
             variant="secondary"
                         className="w-full justify-start"
             onClick={() => { void handleResolve('copia') }}

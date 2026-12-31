@@ -96,7 +96,7 @@ export default function RestoreDialog({ isOpen, onClose }: RestoreDialogProps): 
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} title={t('backup.ripristina_titolo')} maxWidth="max-w-lg">
+    <Modal isOpen={isOpen} onClose={handleClose} title={t('backup.ripristina_titolo')} maxWidth="max-w-lg" senzaPulsanteChiudi={!success}>
       {success ? (
         <div
           role="status"
@@ -163,7 +163,7 @@ export default function RestoreDialog({ isOpen, onClose }: RestoreDialogProps): 
 
             {/* Azioni */}
             <div className={piedeFinestraClass}>
-              <Button variant="secondary" onClick={handleClose} disabled={isLoading}>
+              <Button data-autofocus variant="secondary" onClick={handleClose} disabled={isLoading}>
                 {t('common.cancel')}
               </Button>
               <Button variant="dangerSolid" type="submit" disabled={isLoading}>

@@ -93,7 +93,7 @@ export default function GeneraChiaveDialog({
   const prefisso = variante === 'invito' ? 'invito-chiave' : 'genera-chiave'
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} title={titolo} maxWidth="max-w-md">
+    <Modal isOpen={isOpen} onClose={handleClose} title={titolo} maxWidth="max-w-md" senzaPulsanteChiudi>
       <form
         data-testid={`${prefisso}-form`}
         onSubmit={(e) => {

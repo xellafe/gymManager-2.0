@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Button from '../ui/Button'
 import Modal from '../ui/Modal'
-import { alertErrorClass, alertSuccessClass, piedeFinestraClass, inputClass, labelClass, aiutoClass, alertWarningClass } from '../ui/form-classes'
+import { alertErrorClass, alertSuccessClass, piedeFinestraClass, bordoCampo, inputClass, labelClass, aiutoClass, alertWarningClass } from '../ui/form-classes'
 
 interface ResetPasswordDialogProps {
   isOpen: boolean
@@ -83,7 +83,7 @@ export default function ResetPasswordDialog({
       : t('backup.reset_step2_titolo')
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} title={title} maxWidth="max-w-lg">
+    <Modal isOpen={isOpen} onClose={handleClose} title={title} maxWidth="max-w-lg" senzaPulsanteChiudi={!success}>
       {success ? (
         <div
           role="status"
@@ -118,7 +118,7 @@ export default function ResetPasswordDialog({
               type="checkbox"
               checked={checkboxConfirmed}
               onChange={(e) => setCheckboxConfirmed(e.target.checked)}
-              className="mt-1 w-4 h-4 rounded border-[#858C99] dark:border-gray-500 dark:bg-surface-raised text-red-600 focus:ring-red-500 focus:ring-2 cursor-pointer shrink-0"
+              className={`mt-1 w-4 h-4 rounded ${bordoCampo} dark:bg-surface-raised text-red-600 focus:ring-red-500 focus:ring-2 cursor-pointer shrink-0`}
             />
             <span className="text-sm text-gray-700 dark:text-gray-300 select-none">
               {t('backup.reset_step1_checkbox')}
@@ -127,7 +127,7 @@ export default function ResetPasswordDialog({
 
           {/* Azioni */}
           <div className={piedeFinestraClass}>
-            <Button variant="secondary" onClick={handleClose}>
+            <Button data-autofocus variant="secondary" onClick={handleClose}>
               {t('common.cancel')}
             </Button>
             <Button variant="dangerSolid" onClick={handleContinua} disabled={!checkboxConfirmed}>
@@ -155,6 +155,7 @@ export default function ResetPasswordDialog({
               <input
                 id="reset-new-password"
                 type="password"
+                autoFocus
                 value={newPassword}
                 onChange={(e) => { setNewPassword(e.target.value); setError(null) }}
                 disabled={isLoading}

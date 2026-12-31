@@ -215,6 +215,7 @@ export default function SettingsPage(): React.JSX.Element {
   const [logoError, setLogoError] = useState<string | null>(null)
   // Ultimo stato del modulo persistito: base per capire cosa è cambiato (salvataggio automatico)
   const ultimoSalvatoRef = useRef<FormState | null>(null)
+  const statoRef = useRef<HTMLParagraphElement>(null)
   // Salvataggio in attesa del debounce: eseguito subito se si esce dalla pagina
   const salvaInSospesoRef = useRef<(() => void) | null>(null)
 
@@ -653,6 +654,8 @@ export default function SettingsPage(): React.JSX.Element {
 
   /** Ritenta il salvataggio dei campi rimasti in sospeso. */
   function riprovaSalvataggio(): void {
+    // Il pulsante sparisce con l'errore: il focus passa allo stato, che racconta l'esito
+    statoRef.current?.focus()
     setSaveError(null)
     const errs = validate(form)
     if (Object.keys(errs).length > 0) setErrors(errs)
@@ -721,11 +724,13 @@ export default function SettingsPage(): React.JSX.Element {
     <div className="relative grid grid-cols-[200px_minmax(0,720px)] items-start gap-8 max-[1199px]:grid-cols-[152px_minmax(0,1fr)] max-[1199px]:gap-6">
       <AzioniTestata>
         <p
+          ref={statoRef}
+          tabIndex={-1}
           role="status"
           aria-live="polite"
           data-testid="stato-salvataggio"
           className={[
-            'flex items-center gap-2 text-sm',
+            'flex items-center gap-2 text-sm rounded',
             erroreSalvataggio !== null
               ? 'text-red-700 dark:text-red-400'
               : inAttesa

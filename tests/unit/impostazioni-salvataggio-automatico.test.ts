@@ -173,6 +173,8 @@ describe('Impostazioni: salvataggio automatico', () => {
     expect(set).toHaveBeenLastCalledWith({ ragione_sociale: 'Altra' })
     expect(stato()).toBe('Impostazioni salvate')
     expect(container.querySelector('[data-testid="btn-riprova-salvataggio"]')).toBeNull()
+    // Il pulsante sparisce: il focus passa allo stato, non cade sul body
+    expect(document.activeElement).toBe(container.querySelector('[data-testid="stato-salvataggio"]'))
   })
 
   it('il colore scritto a mano si salva solo quando è completo', async () => {

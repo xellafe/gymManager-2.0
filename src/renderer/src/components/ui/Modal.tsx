@@ -41,6 +41,31 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(',')
 
+/** Campi da cui far partire il focus (le tendine sono pulsanti con ruolo combobox). */
+const CAMPO_SELECTOR = [
+  'input:not([type="hidden"]):not([disabled]):not([readonly])',
+  'textarea:not([disabled]):not([readonly])',
+  'select:not([disabled])',
+  '[role="combobox"]:not([disabled])',
+].join(',')
+
+/**
+ * Dove va il focus all'apertura: l'elemento marcato `data-autofocus` (il pulsante sicuro delle
+ * conferme distruttive), quello che React ha già messo a fuoco con `autoFocus`, il primo campo,
+ * infine il primo pulsante che non è la «×».
+ */
+function focusIniziale(panel: HTMLElement): void {
+  const marcato = panel.querySelector<HTMLElement>('[data-autofocus]')
+  if (!marcato && panel.contains(document.activeElement)) return
+  const scelto =
+    marcato ??
+    panel.querySelector<HTMLElement>(CAMPO_SELECTOR) ??
+    Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).find(
+      (el) => !el.hasAttribute('data-chiudi'),
+    )
+  ;(scelto ?? panel).focus()
+}
+
 export default function Modal({
   isOpen,
   onClose,
@@ -55,6 +80,10 @@ export default function Modal({
   const titleId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
   const previouslyFocused = useRef<HTMLElement | null>(null)
+  // Si legge durante il render: dopo, un `autoFocus` dentro la finestra l'ha già spostato
+  const eraAperto = useRef(false)
+  if (isOpen && !eraAperto.current) previouslyFocused.current = document.activeElement as HTMLElement | null
+  eraAperto.current = isOpen
 
   const [childDirty, setChildDirty] = useState(false)
   const [showDiscard, setShowDiscard] = useState(false)
@@ -87,10 +116,12 @@ export default function Modal({
       const first = focusables[0]
       const last = focusables[focusables.length - 1]
       const active = document.activeElement as HTMLElement | null
-      if (e.shiftKey && (active === first || active === panel)) {
+      // Fuori dal pannello o sul pannello (es. il pulsante premuto è sparito): si rientra
+      const fuori = active === panel || !panel.contains(active)
+      if (e.shiftKey && (active === first || fuori)) {
         e.preventDefault()
         last.focus()
-      } else if (!e.shiftKey && active === last) {
+      } else if (!e.shiftKey && (active === last || fuori)) {
         e.preventDefault()
         first.focus()
       }
@@ -102,12 +133,7 @@ export default function Modal({
   // Sposta il focus nel dialog all'apertura, lo ripristina alla chiusura
   useEffect(() => {
     if (!isOpen) return
-    previouslyFocused.current = document.activeElement as HTMLElement | null
-    const panel = panelRef.current
-    if (panel) {
-      const firstFocusable = panel.querySelector<HTMLElement>(FOCUSABLE_SELECTOR)
-      ;(firstFocusable ?? panel).focus()
-    }
+    if (panelRef.current) focusIniziale(panelRef.current)
     return () => {
       previouslyFocused.current?.focus?.()
     }
@@ -151,7 +177,7 @@ export default function Modal({
         tabIndex={-1}
         className={[
           'relative w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-raised shadow-raised',
-          'flex flex-col max-h-[90vh] focus:outline-none',
+          'flex flex-col max-h-[90vh] focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0',
           maxWidth,
         ].join(' ')}
       >
@@ -168,6 +194,7 @@ export default function Modal({
           {!senzaPulsanteChiudi && (
             <button
               type="button"
+              data-chiudi
               onClick={() => requestClose.current()}
               aria-label={t('common.close')}
               className="shrink-0 flex items-center justify-center w-10 h-10 -mr-2 rounded-lg text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"

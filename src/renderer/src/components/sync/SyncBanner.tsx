@@ -51,7 +51,7 @@ export default function SyncBanner(): React.JSX.Element | null {
             type="button"
             onClick={handleReload}
             disabled={isSyncing}
-            className="shrink-0 h-10 bg-white text-primary-700 font-medium text-sm px-4 rounded hover:bg-primary-50 disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors"
+            className="shrink-0 h-10 bg-white text-primary-700 font-medium text-sm px-4 rounded-lg hover:bg-primary-50 disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors"
           >
             {isSyncing ? t('sync.sincronizzazione_in_corso') : t('sync.banner_ricarica')}
           </button>

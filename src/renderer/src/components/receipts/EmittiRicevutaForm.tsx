@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useModalDirty } from '../ui/Modal'
 import type {
@@ -86,6 +86,16 @@ export default function EmittiRicevutaForm({
   const indirizzoOk = indirizzoIntestatarioCompleto(cliente)
   const [ricevutaEmessa, setRicevutaEmessa] = useState<RicevutaConRighe | null>(null)
   const [pdfError, setPdfError] = useState('')
+  // La finestra mette il focus all'apertura, quando qui c'è ancora l'attesa: al primo
+  // caricamento lo si porta sul primo campo
+  const formRef = useRef<HTMLFormElement>(null)
+  const focusDato = useRef(false)
+  useEffect(() => {
+    if (submitState !== 'idle' || focusDato.current) return
+    focusDato.current = true
+    formRef.current?.querySelector<HTMLElement>('input, [role="combobox"]')?.focus()
+  }, [submitState])
+
   // A ricevuta emessa non c'è più nulla da scartare
   useModalDirty(touched && !ricevutaEmessa)
 
@@ -326,7 +336,7 @@ export default function EmittiRicevutaForm({
   }
 
   return (
-    <form onSubmit={(e) => void handleSubmit(e)} noValidate className="space-y-6">
+    <form ref={formRef} onSubmit={(e) => void handleSubmit(e)} noValidate className="space-y-6">
       {/* Intestatario */}
       <div className="rounded-lg bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 px-4 py-3 text-sm">
         <span className="text-gray-600 dark:text-gray-300">{t('ricevute.form.intestatario')}: </span>

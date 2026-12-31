@@ -632,6 +632,7 @@ export default function ClientDetail({
 
       {/* Modal modifica cliente */}
       <Modal
+        senzaPulsanteChiudi
         isOpen={showEditModal}
         onClose={() => setShowEditModal(false)}
         title={t('clienti.form.titolo_modifica')}
@@ -647,6 +648,7 @@ export default function ClientDetail({
 
       {/* Modal aggiungi / aggiorna certificato */}
       <Modal
+        senzaPulsanteChiudi
         isOpen={showCertModal}
         onClose={() => setShowCertModal(false)}
         title={t(certCorrente ? 'clienti.certificato.form_titolo' : 'clienti.certificato.form_titolo_aggiungi')}
@@ -692,6 +694,7 @@ export default function ClientDetail({
 
       {/* Modal assegna / rinnova iscrizione */}
       <Modal
+        senzaPulsanteChiudi
         isOpen={showAssegnaIscrizione}
         onClose={() => setShowAssegnaIscrizione(false)}
         title={iscrizioneAttiva ? t('iscrizioni.rinnova') : t('iscrizioni.assegna')}
@@ -715,6 +718,7 @@ export default function ClientDetail({
 
       {/* Modal assegna abbonamento */}
       <Modal
+        senzaPulsanteChiudi
         isOpen={showAssegnaAbbonamento}
         onClose={() => setShowAssegnaAbbonamento(false)}
         title={t('abbonamenti.assegna')}
@@ -761,6 +765,7 @@ export default function ClientDetail({
 
       {/* Modal modifica date abbonamento */}
       <Modal
+        senzaPulsanteChiudi
         isOpen={modificaDateAbbTarget !== null}
         onClose={() => setModificaDateAbbTarget(null)}
         title={t('abbonamenti.modifica_date')}
@@ -771,6 +776,7 @@ export default function ClientDetail({
         }
       >
         <CampiDate
+          inFinestra
           id="abb"
           etichettaInizio={t('abbonamenti.form.data_inizio')}
           etichettaScadenza={t('abbonamenti.form.data_scadenza')}
@@ -784,6 +790,7 @@ export default function ClientDetail({
 
       {/* Modal emetti ricevuta */}
       <Modal
+        senzaPulsanteChiudi
         isOpen={showEmittiRicevuta}
         onClose={chiudiEmetti}
         title={t('ricevute.form.titolo')}

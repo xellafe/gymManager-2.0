@@ -35,7 +35,7 @@ export default function ConfirmDialog({
   const messageId = useId()
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={title} maxWidth="max-w-md" describedById={messageId}>
+    <Modal isOpen={isOpen} onClose={onClose} title={title} maxWidth="max-w-md" describedById={messageId} senzaPulsanteChiudi>
       <div className="space-y-6">
         <p id={messageId} className="text-sm text-gray-600 dark:text-gray-300">{message}</p>
 
@@ -49,7 +49,7 @@ export default function ConfirmDialog({
         )}
 
         <div className={piedeFinestraClass}>
-          <Button onClick={onClose} disabled={isLoading}>
+          <Button data-autofocus onClick={onClose} disabled={isLoading}>
             {cancelLabel ?? t('common.cancel')}
           </Button>
           <Button variant={variant === 'danger' ? 'dangerSolid' : 'primary'} onClick={onConfirm} disabled={isLoading}>

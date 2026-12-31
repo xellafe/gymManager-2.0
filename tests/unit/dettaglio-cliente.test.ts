@@ -375,9 +375,11 @@ describe('Dettaglio cliente', () => {
     await monta({ libere: LIBERE })
     await clic(q('btn-nuova-ricevuta'))
     expect(spunte()).toEqual([true, true, true])
+    // Le voci arrivano dopo l'apertura: il focus va comunque al primo campo
+    expect(document.activeElement).toBe(finestra()!.querySelector('input[type="checkbox"]'))
   })
 
-  it('chiusa con la X dopo l’emissione, ricevute e menu di riga si aggiornano', async () => {
+  it('chiusa con Esc dopo l’emissione, ricevute e menu di riga si aggiornano', async () => {
     await monta({ libere: LIBERE, ricevute: [] })
     await clic(q('btn-azioni-abbonamento'))
     await voce('Emetti ricevuta')
@@ -385,21 +387,22 @@ describe('Dettaglio cliente', () => {
     expect(api.ricevute.crea).toHaveBeenCalledTimes(1)
     api.ricevute.list.mockResolvedValue([{ ...RICEVUTA, id: 32, numero: 88 }])
     api.ricevute.vociPagabili.mockResolvedValue([])
-    await clic(finestra()!.querySelector('button[aria-label="Chiudi"]'))
+    // Chiusura della finestra (non il pulsante del form): qui da tastiera
+    await act(async () => void document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })))
     expect(finestra()).toBeNull()
     expect(q('numero-ricevuta')!.textContent).toBe('2026-88')
     await clic(q('btn-azioni-abbonamento'))
     expect(voci()).not.toContain('Emetti ricevuta')
   })
 
-  it('dopo l’emissione Esc e X chiudono senza chiedere di scartare', async () => {
-    for (const chiudi of ['Esc', 'X']) {
+  it('dopo l’emissione Esc e «Chiudi» chiudono senza chiedere di scartare', async () => {
+    for (const chiudi of ['Esc', 'Chiudi']) {
       await monta({ libere: LIBERE })
       await clic(q('btn-nuova-ricevuta'))
       // Una voce tolta a mano: prima dell'emissione ci sono modifiche da scartare
       await clic(q('check-voce-iscrizione'))
       await clic(q('btn-emetti-ricevuta'))
-      if (chiudi === 'X') await clic(finestra()!.querySelector('button[aria-label="Chiudi"]'))
+      if (chiudi === 'Chiudi') await clic(q('btn-chiudi-ricevuta'))
       else await act(async () => void document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })))
       expect(document.querySelector('[role="alertdialog"]'), chiudi).toBeNull()
       expect(finestra(), chiudi).toBeNull()
@@ -457,7 +460,7 @@ describe('Dettaglio cliente', () => {
     await clic(pulsante('Annulla', finestra()!))
     await clic(q('btn-nuova-ricevuta'))
     expect(finestra()).not.toBeNull()
-    await clic(pulsante('Annulla', finestra()!) ?? pulsante('Chiudi', finestra()!))
+    await clic(pulsante('Chiudi senza emettere', finestra()!))
     await clic(q('btn-altre-azioni'))
     expect(voci()).toEqual(['Assegna abbonamento', 'Anonimizza'])
     await voce('Anonimizza')

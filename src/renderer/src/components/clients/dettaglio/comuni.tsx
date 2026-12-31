@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { formatData, formatValuta } from '../../../utils/formato'
 import Badge, { type BadgeVariant } from '../../ui/Badge'
 import Button from '../../ui/Button'
-import { inputClass, labelClass, linkClass } from '../../ui/form-classes'
+import { inputClass, labelClass, linkClass, piedeFinestraClass } from '../../ui/form-classes'
 
 /** Pezzi condivisi dalle sezioni della scheda cliente. */
 
@@ -98,6 +98,8 @@ interface CampiDateProps {
   salvataggio: boolean
   onAnnulla: () => void
   onSalva: () => void
+  /** In una finestra i pulsanti fanno da fondo (linea e 16 px). */
+  inFinestra?: boolean
 }
 
 /** «Modifica date»: inizio e scadenza, Annulla e Salva. */
@@ -110,6 +112,7 @@ export function CampiDate({
   salvataggio,
   onAnnulla,
   onSalva,
+  inFinestra = false,
 }: CampiDateProps): React.JSX.Element {
   const { t } = useTranslation()
   return (
@@ -142,7 +145,7 @@ export function CampiDate({
           />
         </div>
       </div>
-      <div className="flex justify-end gap-2">
+      <div className={inFinestra ? piedeFinestraClass : 'flex justify-end gap-2'}>
         <Button onClick={onAnnulla} disabled={salvataggio}>
           {t('common.cancel')}
         </Button>

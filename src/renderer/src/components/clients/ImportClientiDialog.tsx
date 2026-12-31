@@ -97,7 +97,7 @@ export default function ImportClientiDialog({
   const scarti = preview?.righe.filter((r) => r.esito !== 'nuovo') ?? []
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} title={t('clienti.import.titolo')} maxWidth="max-w-2xl">
+    <Modal isOpen={isOpen} onClose={handleClose} title={t('clienti.import.titolo')} maxWidth="max-w-2xl" senzaPulsanteChiudi>
       <div className="space-y-4">
         {errore && (
           <div className={alertErrorClass} role="alert">
@@ -110,19 +110,15 @@ export default function ImportClientiDialog({
             <p className="text-sm text-gray-600 dark:text-gray-400">
               {t('clienti.import.riepilogo')}
             </p>
-            <div className="flex flex-wrap gap-4">
-              <Button
-                variant="primary"
-                disabled={busy}
-                onClick={handleScegliFile}
-              >
-                {busy ? t('clienti.import.analisi_in_corso') : t('clienti.import.seleziona_file')}
+            <div className={`${piedeFinestraClass} flex-wrap`}>
+              <Button variant="secondary" onClick={handleClose}>
+                {t('clienti.import.annulla')}
               </Button>
-              <Button
-                variant="secondary"
-                onClick={handleScaricaModello}
-              >
+              <Button variant="secondary" onClick={handleScaricaModello}>
                 {t('clienti.import.scarica_modello')}
+              </Button>
+              <Button variant="primary" disabled={busy} onClick={handleScegliFile}>
+                {busy ? t('clienti.import.analisi_in_corso') : t('clienti.import.seleziona_file')}
               </Button>
             </div>
           </div>

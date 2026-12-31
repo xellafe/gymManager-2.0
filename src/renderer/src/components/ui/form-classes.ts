@@ -1,7 +1,7 @@
 /** Classi Tailwind condivise per i controlli dei form: un solo aspetto in tutta l'app. */
 
 /** Bordo di campi e caselle: abbastanza scuro da passare 3:1 sullo sfondo, in entrambi i temi. */
-const bordoCampo = 'border-[#858C99] dark:border-gray-500'
+export const bordoCampo = 'border-[#858C99] dark:border-gray-500'
 
 /** Campo di testo/select senza larghezza: componi con w-full, w-24, flex-1… */
 export const inputBase = `rounded-lg border ${bordoCampo} bg-white dark:bg-surface-raised dark:[color-scheme:dark] text-gray-900 dark:text-gray-100 h-10 px-4 text-sm placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 disabled:opacity-60 disabled:cursor-not-allowed`

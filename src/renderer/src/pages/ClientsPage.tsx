@@ -377,6 +377,7 @@ export default function ClientsPage({
 
       {/* Modal nuovo cliente */}
       <Modal
+        senzaPulsanteChiudi
         isOpen={showNewModal}
         onClose={() => setShowNewModal(false)}
         title={t('clienti.form.titolo_crea')}

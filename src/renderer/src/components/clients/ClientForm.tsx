@@ -456,11 +456,14 @@ export default function ClientForm({
             error={getFieldError('codice_fiscale')}
             required
             hint={
-              (mostraAvvisoCf || cfError) && (
-                <p role="alert" className="text-sm text-amber-700 dark:text-amber-400">
-                  {mostraAvvisoCf ? t('clienti.form.cf_formato_invalido') : cfError}
-                </p>
-              )
+              <>
+                <p className="text-sm text-gray-600 dark:text-gray-400">{t('clienti.form.cf_aiuto')}</p>
+                {(mostraAvvisoCf || cfError) && (
+                  <p role="alert" className="mt-1 text-sm text-amber-700 dark:text-amber-400">
+                    {mostraAvvisoCf ? t('clienti.form.cf_formato_invalido') : cfError}
+                  </p>
+                )}
+              </>
             }
           >
             <input

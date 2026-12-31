@@ -95,6 +95,7 @@ export default function ImpostaPinDialog({
       onClose={handleClose}
       title={cambio ? t('sicurezza.pin_cambia_titolo') : t('sicurezza.pin_attiva_titolo')}
       maxWidth="max-w-md"
+      senzaPulsanteChiudi
     >
       <form
         onSubmit={(e) => {
