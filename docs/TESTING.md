@@ -51,7 +51,7 @@ Da eseguire prima della release pubblica (vedi BLOCKERS.md per prerequisiti).
 - [x] Emetti ricevuta multi-riga con voci pagabili + riga libera → verificato (test F3)
 - [x] Verifica PDF: due copie per pagina, dati corretti, formato IT → verificato (test ricevuta-html.test.ts)
 - [x] Re-download: stesso numero ricevuta → verificato (test F3 E2E-equivalent)
-- [x] Annulla ricevuta: numero rimane, voci tornano da_incassare → verificato (test F3 invarianti 5-6)
+- [x] Annulla ricevuta: numero rimane, voci di nuovo fatturabili, stato di pagamento invariato → verificato (test F3 invarianti 5-6)
 
 ### Dashboard
 - [ ] Widget corretti con dati reali

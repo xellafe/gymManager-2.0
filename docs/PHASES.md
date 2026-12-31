@@ -33,7 +33,7 @@ Per ogni fase: **DoD** = criteri verificabili di completamento; **Gate** = revis
 **Obiettivo**: pagamenti e generazione ricevute.
 **DoD**
 - Stato pagamento (pagato/da incassare) e metodo (contanti/POS/bonifico).
-- Ricevuta PDF con numerazione progressiva per anno della data di emissione (scelta dall'utente), numero iniziale configurabile, assegnazione al salvataggio e immutabilità sui re-download; **due copie per pagina**; ricevuta **multi-riga** da voci pagabili e **riga libera**; annullamento che mantiene il numero e riporta le voci coperte a «da incassare».
+- Ricevuta PDF con numerazione progressiva per anno della data di emissione (scelta dall'utente), numero iniziale configurabile, assegnazione al salvataggio e immutabilità sui re-download; **due copie per pagina**; ricevuta **multi-riga** da voci pagabili e **riga libera**; annullamento che mantiene il numero e libera le voci coperte (di nuovo fatturabili), senza cambiarne lo stato di pagamento.
 - Template con logo e dati attività; importi in € IVA inclusa.
 **Gate**: unit sulla numerazione (reset annuale, numero iniziale, immutabilità, annullamento senza buchi); e2e "transazione → ricevuta salvata → re-download stesso numero"; il reviewer confronta il template con il riferimento.
 

@@ -12,6 +12,9 @@ files:
   - package.json
 
 extraResources:
+  # La licenza MIT di Tabler Icons chiede che l'avviso viaggi con le copie
+  - from: THIRD-PARTY-NOTICES.txt
+    to: THIRD-PARTY-NOTICES.txt
   - from: resources/
     to: resources/
     filter:
