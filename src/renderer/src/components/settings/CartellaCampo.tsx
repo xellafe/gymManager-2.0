@@ -26,7 +26,7 @@ export default function CartellaCampo({
   labelKey,
   placeholderKey,
   helpKey,
-  className = 'mb-6',
+  className = '',
 }: Props): React.JSX.Element {
   const { t } = useTranslation()
   const [cartella, setCartella] = useState('')
@@ -93,14 +93,14 @@ export default function CartellaCampo({
           </Button>
         )}
       </div>
-      <p id={helpId} className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-        {t(helpKey)}
+      {/* L'errore prende il posto della spiegazione: niente si sposta */}
+      <p
+        id={helpId}
+        role={errore ? 'alert' : undefined}
+        className={`mt-2 text-sm ${errore ? 'text-red-700 dark:text-red-400' : 'text-gray-600 dark:text-gray-400'}`}
+      >
+        {errore ? t('common.error_generic') : t(helpKey)}
       </p>
-      {errore ? (
-        <p role="alert" className="mt-2 text-xs text-red-600 dark:text-red-400">
-          {t('common.error_generic')}
-        </p>
-      ) : null}
     </div>
   )
 }

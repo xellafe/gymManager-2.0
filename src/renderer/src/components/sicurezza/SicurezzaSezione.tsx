@@ -6,6 +6,8 @@ import GeneraChiaveDialog from './GeneraChiaveDialog'
 import ImpostaPinDialog from './ImpostaPinDialog'
 import type { StatoSblocco } from '../../../../types/shared'
 import Button from '../ui/Button'
+import { checkboxClass } from '../ui/form-classes'
+import RigaImpostazione from '../settings/RigaImpostazione'
 
 /** Impostazioni → Sicurezza: chiave di recupero e PIN di sblocco. */
 export default function SicurezzaSezione(): React.JSX.Element | null {
@@ -76,105 +78,85 @@ export default function SicurezzaSezione(): React.JSX.Element | null {
 
   return (
     <>
-      {/* Chiave di recupero */}
-      <div className="mb-6" data-testid="sicurezza-chiave">
-        <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-2">
-          {t('sicurezza.chiave_titolo')}
-        </h4>
-        <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
-          {t('sicurezza.chiave_sezione_descrizione')}
-        </p>
-        <p className="text-xs text-gray-600 dark:text-gray-300 mb-4">
-          {stato.recuperoAttivo
-            ? t('sicurezza.chiave_stato_attiva')
-            : t('sicurezza.chiave_stato_assente')}
-        </p>
-        <Button
-          variant="primary"
-          data-testid="btn-genera-chiave"
-          onClick={() => setMostraChiave(true)}
-        >
-          {stato.recuperoAttivo
-            ? t('sicurezza.rigenera_pulsante')
-            : t('sicurezza.genera_pulsante_sezione')}
-        </Button>
-      </div>
+      <RigaImpostazione
+        data-testid="sicurezza-chiave"
+        titolo={t('sicurezza.chiave_titolo')}
+        azioni={
+          <Button data-testid="btn-genera-chiave" onClick={() => setMostraChiave(true)}>
+            {stato.recuperoAttivo
+              ? t('sicurezza.rigenera_pulsante')
+              : t('sicurezza.genera_pulsante_sezione')}
+          </Button>
+        }
+      >
+        {stato.recuperoAttivo ? (
+          <>
+            <p>{t('sicurezza.chiave_stato_attiva')}</p>
+            <p>{t('sicurezza.chiave_sezione_descrizione')}</p>
+          </>
+        ) : (
+          <p>{t('sicurezza.chiave_stato_assente')}</p>
+        )}
+      </RigaImpostazione>
 
-      {/* PIN */}
-      <div className="mb-6" data-testid="sicurezza-pin">
-        <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-2">
-          {t('sicurezza.pin_titolo')}
-        </h4>
-        <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
-          {stato.pinDisponibile
-            ? t('sicurezza.pin_sezione_descrizione')
-            : t('sicurezza.pin_non_disponibile')}
-        </p>
-        {stato.pinDisponibile && (
-          <div className="mb-4 flex items-start justify-between gap-4">
-            <div>
-              <p
-                id="pin-mostra-label"
-                className="text-sm font-medium text-gray-700 dark:text-gray-300"
-              >
-                {t('sicurezza.pin_mostra')}
-              </p>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                {t('sicurezza.pin_mostra_descrizione')}
-              </p>
-              {pinVisibileErrore !== null && (
-                <p role="alert" className="text-xs text-red-600 dark:text-red-400 mt-1">
-                  {pinVisibileErrore}
-                </p>
+      <RigaImpostazione
+        data-testid="sicurezza-pin"
+        titolo={t('sicurezza.pin_titolo')}
+        azioni={
+          stato.pinDisponibile && (
+            <>
+              {stato.pinAttivo && (
+                <Button
+                  data-testid="btn-pin-disattiva"
+                  onClick={() => {
+                    setDisattivaErrore(null)
+                    setMostraDisattiva(true)
+                  }}
+                >
+                  {t('sicurezza.pin_disattiva')}
+                </Button>
               )}
-            </div>
-            <button
-              type="button"
-              data-testid="pin-mostra-toggle"
-              onClick={() => {
-                void togglePinVisibile()
-              }}
-              className={[
-                'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2',
-                pinVisibile ? 'bg-primary-600' : 'bg-gray-200 dark:bg-gray-700'
-              ].join(' ')}
-              role="switch"
-              aria-checked={pinVisibile}
-              aria-labelledby="pin-mostra-label"
-            >
-              <span
-                className={[
-                  'inline-block h-4 w-4 rounded-full bg-white shadow transform transition-transform',
-                  pinVisibile ? 'translate-x-6' : 'translate-x-1'
-                ].join(' ')}
-                aria-hidden="true"
-              />
-            </button>
-          </div>
-        )}
-        {stato.pinDisponibile && (
-          <div className="flex flex-wrap gap-4">
-            <Button
-              variant="primary"
-              data-testid="btn-pin-imposta"
-              onClick={() => setMostraPin(true)}
-            >
-              {stato.pinAttivo ? t('sicurezza.pin_cambia') : t('sicurezza.pin_attiva')}
-            </Button>
-            {stato.pinAttivo && (
-              <Button
-                data-testid="btn-pin-disattiva"
-                onClick={() => {
-                  setDisattivaErrore(null)
-                  setMostraDisattiva(true)
-                }}
-              >
-                {t('sicurezza.pin_disattiva')}
+              <Button data-testid="btn-pin-imposta" onClick={() => setMostraPin(true)}>
+                {stato.pinAttivo ? t('sicurezza.pin_cambia') : t('sicurezza.pin_attiva')}
               </Button>
-            )}
-          </div>
-        )}
-      </div>
+            </>
+          )
+        }
+      >
+        {!stato.pinDisponibile
+          ? t('sicurezza.pin_non_disponibile')
+          : stato.pinAttivo
+            ? t('sicurezza.pin_stato_attivo')
+            : t('sicurezza.pin_stato_assente')}
+      </RigaImpostazione>
+
+      {stato.pinDisponibile && (
+        <RigaImpostazione
+          titoloId="pin-mostra-label"
+          titolo={t('sicurezza.pin_mostra')}
+          azioni={
+            <label className="flex h-10 w-10 cursor-pointer items-center justify-center">
+              <input
+                type="checkbox"
+                data-testid="pin-mostra-toggle"
+                checked={pinVisibile}
+                onChange={() => {
+                  void togglePinVisibile()
+                }}
+                aria-labelledby="pin-mostra-label"
+                className={`${checkboxClass} !h-5 !w-5`}
+              />
+            </label>
+          }
+        >
+          <p>{t('sicurezza.pin_mostra_descrizione')}</p>
+          {pinVisibileErrore !== null && (
+            <p role="alert" className="text-red-700 dark:text-red-400">
+              {pinVisibileErrore}
+            </p>
+          )}
+        </RigaImpostazione>
+      )}
 
       {/* Portale su body + stop del submit sintetico: nessuna <form> annidata in quella delle Impostazioni */}
       {createPortal(

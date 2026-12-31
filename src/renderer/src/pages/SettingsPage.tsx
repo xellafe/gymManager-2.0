@@ -15,8 +15,19 @@ import { ridimensionaLogo } from '../utils/logo'
 import Tooltip from '../components/ui/Tooltip'
 import Section from '../components/ui/Section'
 import Button from '../components/ui/Button'
-import Snackbar from '../components/ui/Snackbar'
-import { inputClass, inputBase, labelClass, checkboxClass, alertErrorClass, selectClass, selectBase } from '../components/ui/form-classes'
+import { AzioniTestata } from '../components/ui/Testata'
+import IndiceSezioni from '../components/settings/IndiceSezioni'
+import NumerazioneRicevute from '../components/settings/NumerazioneRicevute'
+import RigaImpostazione from '../components/settings/RigaImpostazione'
+import {
+  inputClass,
+  inputBase,
+  labelClass,
+  checkboxClass,
+  linkClass,
+  selectClass,
+  selectBase,
+} from '../components/ui/form-classes'
 import Tendina from '../components/ui/Tendina'
 import Icona from '../components/ui/Icona'
 
@@ -33,9 +44,9 @@ const PRESET_COLORS: PresetColor[] = [
   { labelKey: 'impostazioni.colore_viola', rgb: '124,58,237' },
   { labelKey: 'impostazioni.colore_rosa', rgb: '219,39,119' },
   { labelKey: 'impostazioni.colore_rosso', rgb: '220,38,38' },
-  { labelKey: 'impostazioni.colore_arancione', rgb: '234,88,12' },
-  { labelKey: 'impostazioni.colore_verde', rgb: '22,163,74' },
-  { labelKey: 'impostazioni.colore_teal', rgb: '13,148,136' },
+  { labelKey: 'impostazioni.colore_arancione', rgb: '194,65,12' },
+  { labelKey: 'impostazioni.colore_verde', rgb: '21,128,61' },
+  { labelKey: 'impostazioni.colore_teal', rgb: '15,118,110' },
 ]
 
 // ── Widget disponibili ────────────────────────────────────────────────────────
@@ -82,6 +93,35 @@ function hexToRgbString(hex: string): string {
   const b = parseInt(clean.slice(4, 6), 16)
   return `${r},${g},${b}`
 }
+
+const ESADECIMALE = /^#?[0-9a-f]{6}$/i
+
+/** Le sezioni della pagina, nell'ordine dell'indice. */
+const SEZIONI = [
+  { id: 'dati-attivita', labelKey: 'impostazioni.sezione_dati_attivita' },
+  { id: 'aspetto', labelKey: 'impostazioni.sezione_aspetto' },
+  { id: 'ricevute', labelKey: 'impostazioni.sezione_ricevute' },
+  { id: 'scadenze', labelKey: 'impostazioni.sezione_scadenze' },
+  { id: 'dashboard', labelKey: 'impostazioni.sezione_dashboard' },
+  { id: 'backup', labelKey: 'backup.titolo' },
+  { id: 'sicurezza', labelKey: 'impostazioni.sezione_sicurezza' },
+  { id: 'informazioni', labelKey: 'impostazioni.sezione_info' },
+]
+
+/** Proprietà comuni a tutte le sezioni. */
+const sezione = (id: string): { id: string; titoloGrande: true; className: string } => ({
+  id,
+  titoloGrande: true,
+  className: 'scroll-mt-8 max-[1199px]:scroll-mt-4',
+})
+
+const sottoClass = 'text-sm text-gray-600 dark:text-gray-400'
+const erroreClass = 'text-sm text-red-700 dark:text-red-400'
+const chiudiClass =
+  'shrink-0 rounded text-gray-500 hover:text-gray-900 dark:hover:text-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500'
+const casellaClass = 'flex min-h-10 cursor-pointer items-center gap-2 text-sm text-gray-900 dark:text-gray-100 select-none'
+const grigliaClass = 'grid grid-cols-2 gap-6'
+const numeroClass = `text-right tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none`
 
 // ── Form state ────────────────────────────────────────────────────────────────
 
@@ -166,10 +206,13 @@ export default function SettingsPage(): React.JSX.Element {
   })
   const [errors, setErrors] = useState<FormErrors>({})
   const [isLoading, setIsLoading] = useState(true)
-  const [successMessage, setSuccessMessage] = useState(false)
+  // Copia in stato dell'ultimo salvato: serve a dire in testata se c'è qualcosa in attesa
+  const [salvato, setSalvato] = useState<FormState | null>(null)
+  // Testo del colore mentre lo si scrive (null: si mostra quello in uso)
+  const [bozzaColore, setBozzaColore] = useState<string | null>(null)
+  const [coloreErrato, setColoreErrato] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [logoError, setLogoError] = useState<string | null>(null)
-  const successTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   // Ultimo stato del modulo persistito: base per capire cosa è cambiato (salvataggio automatico)
   const ultimoSalvatoRef = useRef<FormState | null>(null)
   // Salvataggio in attesa del debounce: eseguito subito se si esce dalla pagina
@@ -232,6 +275,7 @@ export default function SettingsPage(): React.JSX.Element {
           backup_retention: s.backup_retention ?? 10,
         }
         ultimoSalvatoRef.current = caricato
+        setSalvato(caricato)
         setForm(caricato)
       })
       .catch(() => {
@@ -242,9 +286,6 @@ export default function SettingsPage(): React.JSX.Element {
       })
 
     return () => {
-      if (successTimerRef.current !== null) {
-        clearTimeout(successTimerRef.current)
-      }
       if (backupTimerRef.current !== null) {
         clearTimeout(backupTimerRef.current)
       }
@@ -295,10 +336,33 @@ export default function SettingsPage(): React.JSX.Element {
 
   function handleColorPickerChange(e: React.ChangeEvent<HTMLInputElement>): void {
     const rgb = hexToRgbString(e.target.value)
+    azzeraBozzaColore()
     setForm((prev) => ({ ...prev, primaryColor: rgb }))
   }
 
+  function azzeraBozzaColore(): void {
+    setBozzaColore(null)
+    setColoreErrato(false)
+  }
+
+  /** Si applica solo quando è un colore completo: il resto non viene salvato. */
+  function handleColorTextChange(e: React.ChangeEvent<HTMLInputElement>): void {
+    const testo = e.target.value
+    setBozzaColore(testo)
+    setColoreErrato(false)
+    if (ESADECIMALE.test(testo.trim())) {
+      setForm((prev) => ({ ...prev, primaryColor: hexToRgbString(testo.trim()) }))
+    }
+  }
+
+  function handleColorTextBlur(): void {
+    if (bozzaColore === null) return
+    if (ESADECIMALE.test(bozzaColore.trim())) azzeraBozzaColore()
+    else setColoreErrato(true)
+  }
+
   function handlePresetColor(rgb: string): void {
+    azzeraBozzaColore()
     setForm((prev) => ({ ...prev, primaryColor: rgb }))
   }
 
@@ -518,6 +582,7 @@ export default function SettingsPage(): React.JSX.Element {
     try {
       await window.api.settings.set(modifiche)
       ultimoSalvatoRef.current = f
+      setSalvato(f)
       // Applica immediatamente lingua, tema e colore senza riavvio (C4)
       if (f.language !== i18n.language) {
         await i18n.changeLanguage(f.language)
@@ -528,14 +593,6 @@ export default function SettingsPage(): React.JSX.Element {
       }
       // Aggiorna il context delle impostazioni (soglie scadenza, widget, ecc.) (C5)
       refreshSettings()
-
-      setSuccessMessage(true)
-      if (successTimerRef.current !== null) {
-        clearTimeout(successTimerRef.current)
-      }
-      successTimerRef.current = setTimeout(() => {
-        setSuccessMessage(false)
-      }, 2000)
     } catch {
       setSaveError(t('common.error_generic'))
     }
@@ -551,7 +608,11 @@ export default function SettingsPage(): React.JSX.Element {
   useEffect(() => {
     salvaInSospesoRef.current = null
     if (isLoading || ultimoSalvatoRef.current === null) return
-    if (JSON.stringify(form) === JSON.stringify(ultimoSalvatoRef.current)) return
+    if (JSON.stringify(form) === JSON.stringify(ultimoSalvatoRef.current)) {
+      // Tornati ai valori salvati: un errore precedente non ha più niente da segnalare
+      setSaveError(null)
+      return
+    }
     const esegui = (): void => {
       salvaInSospesoRef.current = null
       const errs = validate(form)
@@ -600,398 +661,336 @@ export default function SettingsPage(): React.JSX.Element {
 
   const hexColor = rgbStringToHex(form.primaryColor)
 
+  // Stato del salvataggio automatico, mostrato in testata
+  const erroreSalvataggio =
+    saveError !== null
+      ? ultimoSalvatoRef.current === null
+        ? saveError
+        : t('impostazioni.non_salvato_errore')
+      : Object.values(errors).some(Boolean)
+        ? t('impostazioni.non_salvato_preavviso')
+        : coloreErrato
+          ? t('impostazioni.non_salvato_colore')
+          : null
+  const inAttesa = salvato !== null && JSON.stringify(form) !== JSON.stringify(salvato)
+
+  const rigaGiorni = (
+    campo: keyof FormErrors,
+    id: string,
+    etichetta: string,
+  ): React.JSX.Element => (
+    <div className="flex min-h-14 items-center gap-4 border-t border-gray-100 dark:border-gray-800 py-1">
+      {/* L'errore sta sotto l'etichetta, nello spazio che la riga ha già */}
+      <div className="min-w-0 flex-1">
+        <label htmlFor={id} className="block text-sm text-gray-900 dark:text-gray-100">
+          {etichetta}
+        </label>
+        {errors[campo] && (
+          <p id={`${id}-error`} role="alert" className={erroreClass}>
+            {errors[campo]}
+          </p>
+        )}
+      </div>
+      <input
+        id={id}
+        type="number"
+        min={1}
+        max={365}
+        step={1}
+        value={form[campo]}
+        onChange={handleWarningDaysChange(campo)}
+        className={`w-[4.5rem] shrink-0 ${inputBase} ${numeroClass} aria-[invalid=true]:border-red-700 dark:aria-[invalid=true]:border-red-400`}
+        aria-describedby={errors[campo] ? `${id}-error` : undefined}
+        aria-invalid={errors[campo] !== undefined}
+      />
+      <span className={sottoClass}>{t('impostazioni.giorni')}</span>
+    </div>
+  )
+
   return (
-    <div className="max-w-2xl mx-auto">
+    <div className="relative grid grid-cols-[200px_minmax(0,720px)] items-start gap-8 max-[1199px]:grid-cols-[152px_minmax(0,1fr)] max-[1199px]:gap-6">
+      <AzioniTestata>
+        <p
+          role="status"
+          aria-live="polite"
+          data-testid="stato-salvataggio"
+          className={[
+            'flex items-center gap-2 text-sm',
+            erroreSalvataggio !== null
+              ? 'text-red-700 dark:text-red-400'
+              : inAttesa
+                ? 'text-gray-600 dark:text-gray-400'
+                : 'text-green-800 dark:text-green-300',
+          ].join(' ')}
+        >
+          {erroreSalvataggio === null && !inAttesa && <Icona nome="check" misura={16} />}
+          {erroreSalvataggio ??
+            (inAttesa ? t('impostazioni.salvataggio_in_corso') : t('impostazioni.salvato'))}
+        </p>
+      </AzioniTestata>
+
+      <IndiceSezioni voci={SEZIONI.map((s) => ({ id: s.id, etichetta: t(s.labelKey) }))} />
+
+      <div className="flex min-w-0 flex-col gap-6">
       {/* Le impostazioni si salvano da sole: il form serve solo a raggruppare i campi */}
-      <form onSubmit={(e) => { e.preventDefault() }} noValidate>
-        <div className="space-y-6">
+      <form onSubmit={(e) => { e.preventDefault() }} noValidate className="flex flex-col gap-6">
 
         {/* ── Sezione Dati attività ────────────────────────────────────────── */}
-        <Section title={t('impostazioni.sezione_dati_attivita')}>
+        <Section
+          {...sezione('dati-attivita')}
+          title={t('impostazioni.sezione_dati_attivita')}
+          sottotitolo={t('impostazioni.sezione_dati_sottotitolo')}
+        >
+          <div className={`${grigliaClass} pt-2`}>
+            <div className="col-span-2">
+              <label htmlFor="settings-ragione-sociale" className={labelClass}>
+                {t('impostazioni.ragione_sociale')}
+              </label>
+              <input
+                id="settings-ragione-sociale"
+                type="text"
+                value={form.ragione_sociale}
+                onChange={handleRagioneSocialeChange}
+                className={inputClass}
+              />
+            </div>
 
-          {/* Ragione sociale */}
-          <div className="mb-6">
-            <label htmlFor="settings-ragione-sociale" className={labelClass}>
-              {t('impostazioni.ragione_sociale')}
-            </label>
-            <input
-              id="settings-ragione-sociale"
-              type="text"
-              value={form.ragione_sociale}
-              onChange={handleRagioneSocialeChange}
-              className={inputClass}
-            />
-          </div>
+            <div>
+              <label htmlFor="settings-indirizzo" className={labelClass}>
+                {t('impostazioni.indirizzo_attivita')}
+              </label>
+              <input
+                id="settings-indirizzo"
+                type="text"
+                value={form.indirizzo_attivita}
+                onChange={handleIndirizzoChange}
+                className={inputClass}
+              />
+            </div>
 
-          {/* Indirizzo attività */}
-          <div className="mb-6">
-            <label htmlFor="settings-indirizzo" className={labelClass}>
-              {t('impostazioni.indirizzo_attivita')}
-            </label>
-            <input
-              id="settings-indirizzo"
-              type="text"
-              value={form.indirizzo_attivita}
-              onChange={handleIndirizzoChange}
-              className={inputClass}
-            />
-          </div>
+            <div>
+              <label htmlFor="settings-cf-piva" className={labelClass}>
+                {t('impostazioni.codice_fiscale_piva')}
+              </label>
+              <input
+                id="settings-cf-piva"
+                type="text"
+                value={form.codice_fiscale_piva}
+                onChange={handleCodFiscalePivaChange}
+                className={inputClass}
+              />
+            </div>
 
-          {/* Codice fiscale / P.IVA */}
-          <div className="mb-6">
-            <label htmlFor="settings-cf-piva" className={labelClass}>
-              {t('impostazioni.codice_fiscale_piva')}
-            </label>
-            <input
-              id="settings-cf-piva"
-              type="text"
-              value={form.codice_fiscale_piva}
-              onChange={handleCodFiscalePivaChange}
-              className={inputClass}
-            />
-          </div>
-
-          {/* Logo */}
-          <div>
-            <p className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              {t('impostazioni.logo')}
-            </p>
-            {form.logo_base64 ? (
-              <div className="mb-4 flex items-start gap-4">
-                <div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
-                    {t('impostazioni.logo_anteprima')}
-                  </p>
+            <div className="col-span-2">
+              <p className={labelClass}>{t('impostazioni.logo')}</p>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                {form.logo_base64 ? (
                   <img
                     src={form.logo_base64}
                     alt={t('impostazioni.logo_anteprima')}
-                    className="h-16 max-w-[200px] object-contain rounded border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-1"
+                    className="h-16 min-w-16 max-w-[200px] rounded-lg border border-gray-200 dark:border-gray-700 bg-white object-contain p-1"
                   />
-                </div>
-                <Button
-                  variant="danger"
-                  size="sm"
-                  onClick={handleLogoRimuovi}
-                  className="mt-6"
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className="flex h-16 w-16 items-center justify-center rounded-lg border border-dashed border-[#858C99] dark:border-gray-500 bg-gray-100 dark:bg-surface-raised text-sm text-gray-600 dark:text-gray-400"
+                  >
+                    {t('impostazioni.logo_segnaposto')}
+                  </span>
+                )}
+                <label
+                  htmlFor="settings-logo-upload"
+                  className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-4 text-sm font-medium text-gray-900 dark:text-gray-100 transition-colors hover:bg-gray-50 dark:hover:bg-gray-800 focus-within:ring-2 focus-within:ring-primary-500"
                 >
-                  {t('impostazioni.logo_rimuovi')}
-                </Button>
+                  {t('impostazioni.logo_carica')}
+                  <input
+                    id="settings-logo-upload"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
+                    onChange={(e) => void handleLogoFileChange(e)}
+                    className="sr-only"
+                  />
+                </label>
+                {form.logo_base64 && (
+                  <button
+                    type="button"
+                    onClick={handleLogoRimuovi}
+                    className="min-h-10 rounded text-sm font-medium text-red-700 dark:text-red-400 hover:underline underline-offset-4"
+                  >
+                    {t('impostazioni.logo_rimuovi')}
+                  </button>
+                )}
               </div>
-            ) : null}
-            <label
-              htmlFor="settings-logo-upload"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 text-sm font-medium cursor-pointer transition-colors focus-within:ring-2 focus-within:ring-primary-500"
-            >
-              {t('impostazioni.logo_carica')}
-              <input
-                id="settings-logo-upload"
-                type="file"
-                accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
-                onChange={(e) => void handleLogoFileChange(e)}
-                className="sr-only"
-              />
-            </label>
-            <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-              {t('impostazioni.logo_hint')}
-            </p>
-            {logoError ? (
-              <p role="alert" className="mt-2 text-xs text-red-600 dark:text-red-400">
-                {logoError}
+              {/* L'errore prende il posto del suggerimento: niente si sposta */}
+              <p
+                role={logoError ? 'alert' : undefined}
+                className={`mt-2 ${logoError ? erroreClass : sottoClass}`}
+              >
+                {logoError ?? t('impostazioni.logo_hint')}
               </p>
-            ) : null}
+            </div>
           </div>
         </Section>
 
         {/* ── Sezione Aspetto ──────────────────────────────────────────────── */}
-        <Section title={t('impostazioni.sezione_aspetto')}>
-
-          {/* Tema */}
-          <div className="mb-6">
-            <label htmlFor="settings-theme" className={labelClass}>
-              {t('impostazioni.tema')}
-            </label>
-            <Tendina
-              id="settings-theme"
-              value={form.theme}
-              onChange={handleThemeChange}
-              className={selectClass}
-              opzioni={[
-                { value: 'system', label: t('impostazioni.tema_sistema') },
-                { value: 'light', label: t('impostazioni.tema_chiaro') },
-                { value: 'dark', label: t('impostazioni.tema_scuro') },
-              ]}
-            />
-          </div>
-
-          {/* Lingua */}
-          <div className="mb-6">
-            <label htmlFor="settings-language" className={labelClass}>
-              {t('impostazioni.lingua')}
-            </label>
-            <Tendina
-              id="settings-language"
-              value={form.language}
-              onChange={handleLanguageChange}
-              className={selectClass}
-              opzioni={[
-                { value: 'it', label: t('impostazioni.lingua_it') },
-                { value: 'en', label: t('impostazioni.lingua_en') },
-              ]}
-            />
-          </div>
-
-          {/* Colore primario */}
-          <div>
-            <label htmlFor="settings-color" className={labelClass}>
-              {t('impostazioni.colore_primario')}
-            </label>
-
-            {/* Preset */}
-            <div className="flex flex-wrap gap-2 mb-4" role="group" aria-label={t('impostazioni.colore_primario')}>
-              {PRESET_COLORS.map((preset) => {
-                const isSelected = form.primaryColor === preset.rgb
-                const presetHex = rgbStringToHex(preset.rgb)
-                const presetLabel = t(preset.labelKey)
-                return (
-                  <Tooltip key={preset.rgb} testo={presetLabel}>
-                    <button
-                      type="button"
-                      aria-pressed={isSelected}
-                      onClick={() => handlePresetColor(preset.rgb)}
-                      className={[
-                        'w-8 h-8 rounded-full border-2 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary-500',
-                        isSelected
-                          ? 'border-gray-900 dark:border-white scale-110'
-                          : 'border-transparent hover:scale-110',
-                      ].join(' ')}
-                      style={{ backgroundColor: presetHex }}
-                    >
-                      {isSelected && (
-                        <span className="flex items-center justify-center text-white">
-                          <Icona nome="check" misura={16} />
-                        </span>
-                      )}
-                      <span className="sr-only">{presetLabel}</span>
-                    </button>
-                  </Tooltip>
-                )
-              })}
+        <Section {...sezione('aspetto')} title={t('impostazioni.sezione_aspetto')}>
+          <div className={`${grigliaClass} pt-2`}>
+            <div>
+              <label htmlFor="settings-theme" className={labelClass}>
+                {t('impostazioni.tema')}
+              </label>
+              <Tendina
+                id="settings-theme"
+                value={form.theme}
+                onChange={handleThemeChange}
+                className={selectClass}
+                opzioni={[
+                  { value: 'system', label: t('impostazioni.tema_sistema') },
+                  { value: 'light', label: t('impostazioni.tema_chiaro') },
+                  { value: 'dark', label: t('impostazioni.tema_scuro') },
+                ]}
+              />
             </div>
 
-            {/* Color picker personalizzato */}
-            <div className="flex items-center gap-4">
-              <input
-                id="settings-color"
-                type="color"
-                value={hexColor}
-                onChange={handleColorPickerChange}
-                className="w-10 h-10 rounded-lg border border-gray-300 dark:border-gray-700 cursor-pointer p-1 bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-primary-500"
-                aria-label={t('impostazioni.colore_primario')}
+            <div>
+              <label htmlFor="settings-language" className={labelClass}>
+                {t('impostazioni.lingua')}
+              </label>
+              <Tendina
+                id="settings-language"
+                value={form.language}
+                onChange={handleLanguageChange}
+                className={selectClass}
+                opzioni={[
+                  { value: 'it', label: t('impostazioni.lingua_it') },
+                  { value: 'en', label: t('impostazioni.lingua_en') },
+                ]}
               />
-              <span className="text-sm text-gray-500 dark:text-gray-400 font-mono">
-                {hexColor}
-              </span>
+            </div>
+
+            <div className="col-span-2">
+              <p className={labelClass}>{t('impostazioni.colore_primario')}</p>
+              <div className="flex flex-wrap gap-4" role="group" aria-label={t('impostazioni.colore_primario')}>
+                {PRESET_COLORS.map((preset) => {
+                  const isSelected = form.primaryColor === preset.rgb
+                  const presetLabel = t(preset.labelKey)
+                  return (
+                    <Tooltip key={preset.rgb} testo={presetLabel}>
+                      <button
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => handlePresetColor(preset.rgb)}
+                        className="flex h-10 w-10 items-center justify-center rounded-lg text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary-500 dark:focus-visible:ring-offset-gray-900"
+                        style={{ backgroundColor: rgbStringToHex(preset.rgb) }}
+                      >
+                        {isSelected && <Icona nome="check" misura={16} />}
+                        <span className="sr-only">{presetLabel}</span>
+                      </button>
+                    </Tooltip>
+                  )
+                })}
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="settings-color-hex" className={labelClass}>
+                {t('impostazioni.colore_personalizzato')}
+              </label>
+              <div className="flex gap-2">
+                <input
+                  id="settings-color-hex"
+                  type="text"
+                  maxLength={7}
+                  spellCheck={false}
+                  value={bozzaColore ?? hexColor.toUpperCase()}
+                  onChange={handleColorTextChange}
+                  onBlur={handleColorTextBlur}
+                  aria-invalid={coloreErrato}
+                  aria-describedby="settings-color-errore"
+                  className={`min-w-0 flex-1 ${inputBase} aria-[invalid=true]:border-red-700 dark:aria-[invalid=true]:border-red-400`}
+                />
+                <input
+                  id="settings-color"
+                  type="color"
+                  value={hexColor}
+                  onChange={handleColorPickerChange}
+                  className="h-10 w-10 shrink-0 cursor-pointer rounded-lg border border-[#858C99] dark:border-gray-500 bg-white dark:bg-surface-raised p-1 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  aria-label={t('impostazioni.colore_selettore')}
+                />
+              </div>
+              <p id="settings-color-errore" className={`min-h-5 ${erroreClass}`}>
+                {coloreErrato ? t('impostazioni.colore_errore') : ''}
+              </p>
             </div>
           </div>
         </Section>
 
         {/* ── Sezione Ricevute ─────────────────────────────────────────────── */}
-        <Section title={t('impostazioni.sezione_ricevute')}>
+        <Section {...sezione('ricevute')} title={t('impostazioni.sezione_ricevute')}>
+          <div className="flex flex-col gap-6 pt-2">
+            <NumerazioneRicevute />
 
-          {/* Dicitura piè di ricevuta */}
-          <div className="mb-6">
-            <label htmlFor="settings-dicitura" className={labelClass}>
-              {t('impostazioni.dicitura_pie')}
-            </label>
-            <textarea
-              id="settings-dicitura"
-              value={form.dicitura_pie}
-              onChange={handleDizituraChange}
-              rows={3}
-              maxLength={200}
-              className={`${inputClass} resize-none`}
+            <CartellaCampo
+              chiave="receipt_download_dir"
+              id="settings-receipt-dir"
+              labelKey="impostazioni.cartella_ricevute_label"
+              placeholderKey="impostazioni.cartella_ricevute_placeholder"
+              helpKey="impostazioni.cartella_ricevute_help"
             />
-            <p className="mt-1 text-xs text-gray-400 dark:text-gray-500 text-right">
-              {form.dicitura_pie.length}/200
-            </p>
-          </div>
 
-          {/* Cartella di salvataggio ricevute */}
-          <CartellaCampo
-            chiave="receipt_download_dir"
-            id="settings-receipt-dir"
-            labelKey="impostazioni.cartella_ricevute_label"
-            placeholderKey="impostazioni.cartella_ricevute_placeholder"
-            helpKey="impostazioni.cartella_ricevute_help"
-          />
+            <div>
+              <label htmlFor="settings-dicitura" className={labelClass}>
+                {t('impostazioni.dicitura_pie')}
+              </label>
+              <textarea
+                id="settings-dicitura"
+                value={form.dicitura_pie}
+                onChange={handleDizituraChange}
+                rows={2}
+                maxLength={200}
+                className={`${inputClass} !h-auto resize-none py-2`}
+              />
+              <p className={`mt-1 text-right ${sottoClass}`}>{form.dicitura_pie.length}/200</p>
+            </div>
+          </div>
         </Section>
 
         {/* ── Sezione Scadenze ─────────────────────────────────────────────── */}
-        <Section title={t('impostazioni.sezione_scadenze')}>
-
-          {/* Preavviso certificati */}
-          <div className="mb-6">
-            <label htmlFor="settings-warning-days-cert" className={labelClass}>
-              {t('impostazioni.preavviso_certificati')}
-            </label>
-            <div className="flex items-center gap-2">
-              <input
-                id="settings-warning-days-cert"
-                type="number"
-                min={1}
-                max={365}
-                step={1}
-                value={form.expiry_warning_days_certificates}
-                onChange={handleWarningDaysChange('expiry_warning_days_certificates')}
-                className={[
-                  `block w-32 ${inputBase}`,
-                  errors.expiry_warning_days_certificates ? 'border-red-400 dark:border-red-500' : '',
-                ].join(' ')}
-                aria-describedby={
-                  errors.expiry_warning_days_certificates
-                    ? 'settings-warning-days-cert-error'
-                    : undefined
-                }
-                aria-invalid={errors.expiry_warning_days_certificates !== undefined}
-              />
-              <span className="text-sm text-gray-500 dark:text-gray-400">
-                {t('impostazioni.giorni')}
-              </span>
-            </div>
-            {errors.expiry_warning_days_certificates && (
-              <p
-                id="settings-warning-days-cert-error"
-                role="alert"
-                className="mt-2 text-sm text-red-600 dark:text-red-400"
-              >
-                {errors.expiry_warning_days_certificates}
-              </p>
-            )}
-          </div>
-
-          {/* Preavviso iscrizioni */}
-          <div className="mb-6">
-            <label htmlFor="settings-warning-days-isc" className={labelClass}>
-              {t('impostazioni.preavviso_iscrizioni')}
-            </label>
-            <div className="flex items-center gap-2">
-              <input
-                id="settings-warning-days-isc"
-                type="number"
-                min={1}
-                max={365}
-                step={1}
-                value={form.expiry_warning_days_memberships}
-                onChange={handleWarningDaysChange('expiry_warning_days_memberships')}
-                className={[
-                  `block w-32 ${inputBase}`,
-                  errors.expiry_warning_days_memberships ? 'border-red-400 dark:border-red-500' : '',
-                ].join(' ')}
-                aria-describedby={
-                  errors.expiry_warning_days_memberships
-                    ? 'settings-warning-days-isc-error'
-                    : undefined
-                }
-                aria-invalid={errors.expiry_warning_days_memberships !== undefined}
-              />
-              <span className="text-sm text-gray-500 dark:text-gray-400">
-                {t('impostazioni.giorni')}
-              </span>
-            </div>
-            {errors.expiry_warning_days_memberships && (
-              <p
-                id="settings-warning-days-isc-error"
-                role="alert"
-                className="mt-2 text-sm text-red-600 dark:text-red-400"
-              >
-                {errors.expiry_warning_days_memberships}
-              </p>
-            )}
-          </div>
-
-          {/* Preavviso abbonamenti */}
-          <div>
-            <label htmlFor="settings-warning-days-abb" className={labelClass}>
-              {t('impostazioni.preavviso_abbonamenti')}
-            </label>
-            <div className="flex items-center gap-2">
-              <input
-                id="settings-warning-days-abb"
-                type="number"
-                min={1}
-                max={365}
-                step={1}
-                value={form.expiry_warning_days_subscriptions}
-                onChange={handleWarningDaysChange('expiry_warning_days_subscriptions')}
-                className={[
-                  `block w-32 ${inputBase}`,
-                  errors.expiry_warning_days_subscriptions ? 'border-red-400 dark:border-red-500' : '',
-                ].join(' ')}
-                aria-describedby={
-                  errors.expiry_warning_days_subscriptions
-                    ? 'settings-warning-days-abb-error'
-                    : undefined
-                }
-                aria-invalid={errors.expiry_warning_days_subscriptions !== undefined}
-              />
-              <span className="text-sm text-gray-500 dark:text-gray-400">
-                {t('impostazioni.giorni')}
-              </span>
-            </div>
-            {errors.expiry_warning_days_subscriptions && (
-              <p
-                id="settings-warning-days-abb-error"
-                role="alert"
-                className="mt-2 text-sm text-red-600 dark:text-red-400"
-              >
-                {errors.expiry_warning_days_subscriptions}
-              </p>
-            )}
+        <Section {...sezione('scadenze')} title={t('impostazioni.sezione_scadenze')}>
+          <div className="pt-2">
+            {rigaGiorni('expiry_warning_days_certificates', 'settings-warning-days-cert', t('impostazioni.preavviso_certificati'))}
+            {rigaGiorni('expiry_warning_days_memberships', 'settings-warning-days-isc', t('impostazioni.preavviso_iscrizioni'))}
+            {rigaGiorni('expiry_warning_days_subscriptions', 'settings-warning-days-abb', t('impostazioni.preavviso_abbonamenti'))}
           </div>
         </Section>
 
         {/* ── Sezione Dashboard ─────────────────────────────────────────────── */}
-        <Section title={t('impostazioni.sezione_dashboard')}>
-
-          <fieldset>
+        <Section
+          {...sezione('dashboard')}
+          title={t('impostazioni.sezione_dashboard')}
+          sottotitolo={t('impostazioni.dashboard_sottotitolo')}
+        >
+          <fieldset className="pt-2">
             <legend className="sr-only">{t('impostazioni.sezione_dashboard')}</legend>
-            <div className="space-y-4">
-              {WIDGET_DEFS.map((widget) => {
-                const isChecked = form.dashboard_widgets.includes(widget.id)
-                return (
-                  <label
-                    key={widget.id}
-                    className="flex items-center gap-4 cursor-pointer group"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={isChecked}
-                      onChange={() => handleWidgetToggle(widget.id)}
-                      className={checkboxClass}
-                    />
-                    <span className="text-sm text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-gray-100 transition-colors select-none">
-                      {t(widget.labelKey)}
-                    </span>
-                  </label>
-                )
-              })}
+            <div className="grid grid-cols-2 gap-x-6">
+              {WIDGET_DEFS.map((widget) => (
+                <label key={widget.id} className={casellaClass}>
+                  <input
+                    type="checkbox"
+                    checked={form.dashboard_widgets.includes(widget.id)}
+                    onChange={() => handleWidgetToggle(widget.id)}
+                    className={`${checkboxClass} !h-5 !w-5`}
+                  />
+                  {t(widget.labelKey)}
+                </label>
+              ))}
             </div>
           </fieldset>
         </Section>
 
-        {/* ── Sezione Backup e sicurezza ───────────────────────────────────── */}
-        <Section title={t('backup.titolo')} data-testid="tab-backup">
-
-          {/* Backup locale */}
-          <div className="mb-6">
-            <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4">
-              {t('backup.locale_titolo')}
-            </h4>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
-              {t('backup.locale_descrizione')}
-            </p>
-
-            {/* Cartella di destinazione */}
+        {/* ── Sezione Backup (con la sincronizzazione) ─────────────────────── */}
+        <Section {...sezione('backup')} title={t('backup.titolo')} data-testid="tab-backup">
+          <div className="pt-2 pb-4">
             <CartellaCampo
               chiave="backup_dir"
               id="settings-backup-dir"
@@ -1001,64 +1000,53 @@ export default function SettingsPage(): React.JSX.Element {
               className="mb-4"
             />
 
-            {/* Backup automatico alla chiusura */}
-            <label className="flex items-center gap-4 mb-4 cursor-pointer">
+            <label className={casellaClass}>
               <input
                 type="checkbox"
                 checked={form.backup_on_close}
                 onChange={handleBackupOnCloseChange}
-                className={checkboxClass}
+                className={`${checkboxClass} !h-5 !w-5`}
               />
-              <span className="text-sm text-gray-700 dark:text-gray-300 select-none">
-                {t('impostazioni.backup_on_close')}
-              </span>
+              {t('impostazioni.backup_on_close')}
             </label>
 
-            {/* Backup periodico */}
-            <label className="flex items-center gap-4 mb-4 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={form.backup_periodic_enabled}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, backup_periodic_enabled: e.target.checked }))
-                }
-                className={checkboxClass}
-              />
-              <span className="text-sm text-gray-700 dark:text-gray-300 select-none">
-                {t('backup.periodico_label')}
-              </span>
-            </label>
-            {form.backup_periodic_enabled && (
-              <div className="flex items-center gap-2 mb-4 ml-8">
-                <span className="text-sm text-gray-600 dark:text-gray-400">
-                  {t('backup.periodico_ogni')}
-                </span>
+            <div className="flex flex-wrap items-center gap-x-4">
+              <label className={casellaClass}>
                 <input
-                  type="number"
-                  min={1}
-                  max={168}
-                  step={1}
-                  value={form.backup_periodic_hours}
+                  type="checkbox"
+                  checked={form.backup_periodic_enabled}
                   onChange={(e) =>
-                    setForm((prev) => ({
-                      ...prev,
-                      backup_periodic_hours: Math.min(168, Math.max(1, Number(e.target.value) || 1)),
-                    }))
+                    setForm((prev) => ({ ...prev, backup_periodic_enabled: e.target.checked }))
                   }
-                  className={`block w-24 ${inputBase}`}
+                  className={`${checkboxClass} !h-5 !w-5`}
                 />
-                <span className="text-sm text-gray-600 dark:text-gray-400">
-                  {t('backup.periodico_ore')}
-                </span>
-              </div>
-            )}
+                {t('backup.periodico_label')}
+              </label>
+              {form.backup_periodic_enabled && (
+                <div className="flex items-center gap-2">
+                  <span className={sottoClass}>{t('backup.periodico_ogni')}</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={168}
+                    step={1}
+                    aria-label={t('backup.periodico_label')}
+                    value={form.backup_periodic_hours}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        backup_periodic_hours: Math.min(168, Math.max(1, Number(e.target.value) || 1)),
+                      }))
+                    }
+                    className={`w-24 ${inputBase} tabular-nums`}
+                  />
+                  <span className={sottoClass}>{t('backup.periodico_ore')}</span>
+                </div>
+              )}
+            </div>
 
-            {/* Retention */}
-            <div className="flex items-center gap-2 mb-4">
-              <label
-                htmlFor="settings-backup-retention"
-                className="text-sm text-gray-700 dark:text-gray-300"
-              >
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <label htmlFor="settings-backup-retention" className="text-sm text-gray-900 dark:text-gray-100">
                 {t('backup.retention_label')}
               </label>
               <input
@@ -1074,365 +1062,243 @@ export default function SettingsPage(): React.JSX.Element {
                     backup_retention: Math.min(100, Math.max(1, Number(e.target.value) || 1)),
                   }))
                 }
-                className={`block w-24 ${inputBase}`}
+                className={`w-24 ${inputBase} tabular-nums`}
               />
-              <span className="text-sm text-gray-600 dark:text-gray-400">
-                {t('backup.retention_unita')}
-              </span>
-            </div>
-
-            {/* Feedback backup */}
-            {backupStatus !== null && (
-              <div
-                data-testid={backupStatus.type === 'success' ? 'backup-success' : undefined}
-                role="status"
-                aria-live="polite"
-                className={[
-                  'mb-4 rounded-lg px-4 py-3 text-sm border',
-                  backupStatus.type === 'success'
-                    ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-700 dark:text-green-400'
-                    : 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-700 dark:text-red-400',
-                ].join(' ')}
-              >
-                {backupStatus.message}
-              </div>
-            )}
-
-            <div className="flex flex-wrap gap-4">
-              <Button
-                data-testid="btn-backup-locale"
-                variant="primary"
-                type="button"
-                onClick={() => { void handleBackupNow() }}
-                disabled={isBackingUp}
-              >
-                {isBackingUp ? t('common.loading') : t('backup.backup_ora')}
-              </Button>
-              <Button
-                type="button"
-                onClick={() => setShowRestoreDialog(true)}
-              >
-                {t('backup.ripristina_pulsante')}
-              </Button>
+              <span className={sottoClass}>{t('backup.retention_unita')}</span>
             </div>
           </div>
 
-          {/* Google Drive */}
-          <div className="mb-6 pb-6 border-b border-gray-100 dark:border-gray-800">
-            <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4">
-              {t('backup.drive_titolo')}
-            </h4>
-
-            {/* Stato connessione */}
-            <div className="flex items-center gap-2 mb-4">
-              {driveConnected ? (
-                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800">
-                  <span className="w-1.5 h-1.5 rounded-full bg-green-500" aria-hidden="true" />
-                  {t('backup.drive_connesso')}
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-gray-700">
-                  <span className="w-1.5 h-1.5 rounded-full bg-gray-400 dark:bg-gray-500" aria-hidden="true" />
-                  {t('backup.drive_non_connesso')}
-                </span>
-              )}
-            </div>
-
-            {!driveConnected && (
+          <RigaImpostazione
+            titolo={t('backup.locale_titolo')}
+            azioni={
               <>
-                {/* Messaggio di errore Drive */}
-                {driveError !== null && (
-                  <div role="alert" className={`mb-4 ${alertErrorClass}`}>
-                    {driveError}
-                  </div>
-                )}
-
-                {/* Pulsante Connetti */}
+                <Button onClick={() => setShowRestoreDialog(true)}>
+                  {t('backup.ripristina_pulsante')}
+                </Button>
                 <Button
-                  variant="primary"
-                  type="button"
-                  onClick={() => { void handleDriveConnect() }}
-                  disabled={isConnectingDrive}
+                  data-testid="btn-backup-locale"
+                  onClick={() => { void handleBackupNow() }}
+                  disabled={isBackingUp}
                 >
-                  {isConnectingDrive ? t('backup.drive_connessione_in_corso') : t('backup.drive_connetti')}
+                  {isBackingUp ? t('common.loading') : t('backup.backup_ora')}
                 </Button>
               </>
-            )}
+            }
+          >
+            {/* L'esito prende il posto della spiegazione */}
+            <p
+              role="status"
+              aria-live="polite"
+              data-testid={backupStatus?.type === 'success' ? 'backup-success' : undefined}
+              className={
+                backupStatus === null
+                  ? undefined
+                  : backupStatus.type === 'success'
+                    ? 'break-all text-green-800 dark:text-green-300'
+                    : erroreClass
+              }
+            >
+              {backupStatus?.message ?? t('backup.locale_descrizione')}
+            </p>
+          </RigaImpostazione>
 
-            {driveConnected && (
-              <div className="space-y-4">
-                {driveBackupMsg !== null && (
-                  <p className="text-xs text-gray-600 dark:text-gray-400">{driveBackupMsg}</p>
-                )}
-                {driveError !== null && (
-                  <span className="text-xs text-red-600 dark:text-red-400">{driveError}</span>
-                )}
-                <div className="flex flex-wrap items-center gap-4">
-                  <Button
-                    variant="primary"
-                    type="button"
-                    onClick={() => { void handleDriveBackup() }}
-                    disabled={isDriveBacking}
-                  >
+          <RigaImpostazione
+            titolo={t('backup.drive_titolo')}
+            azioni={
+              driveConnected ? (
+                <>
+                  <Button onClick={() => { void handleDriveBackup() }} disabled={isDriveBacking}>
                     {isDriveBacking ? t('backup.drive_backup_in_corso') : t('backup.drive_backup_ora')}
                   </Button>
-                  <Button
-                    type="button"
-                    onClick={() => setShowDriveRestore(true)}
-                  >
+                  <Button onClick={() => setShowDriveRestore(true)}>
                     {t('backup.drive_ripristina_pulsante')}
                   </Button>
-                  <Button
-                    type="button"
-                    onClick={() => { void handleDriveDisconnect() }}
-                  >
+                  <Button onClick={() => { void handleDriveDisconnect() }}>
                     {t('backup.drive_disconnetti')}
                   </Button>
-                </div>
-              </div>
+                </>
+              ) : (
+                <Button onClick={() => { void handleDriveConnect() }} disabled={isConnectingDrive}>
+                  {isConnectingDrive ? t('backup.drive_connessione_in_corso') : t('backup.drive_connetti')}
+                </Button>
+              )
+            }
+          >
+            <p
+              role="status"
+              aria-live="polite"
+              className={driveError !== null ? erroreClass : undefined}
+            >
+              {driveError ??
+                (driveConnected
+                  ? (driveBackupMsg ?? t('backup.drive_connesso'))
+                  : t('backup.drive_non_connesso'))}
+            </p>
+          </RigaImpostazione>
+
+          <RigaImpostazione
+            titolo={t('sync.titolo')}
+            azioni={
+              <>
+                {driveConnected && syncStatus?.enabled && (
+                  <Button onClick={() => { void handleSyncNow() }} disabled={isSyncNow}>
+                    {isSyncNow ? t('sync.sincronizzazione_in_corso') : t('sync.sincronizza_ora')}
+                  </Button>
+                )}
+                <Button
+                  data-testid="btn-sync-attiva"
+                  disabled={!driveConnected}
+                  onClick={() => {
+                    if (syncStatus?.enabled) void handleSyncDisable()
+                    else void handleSyncEnable()
+                  }}
+                >
+                  {driveConnected && syncStatus?.enabled ? t('sync.disabilita') : t('sync.abilita')}
+                </Button>
+              </>
+            }
+          >
+            {!driveConnected ? (
+              <>
+                <p>{t('sync.descrizione')}</p>
+                <p>{t('sync.drive_non_connesso')}</p>
+              </>
+            ) : (
+              <>
+                <p>{syncStatus?.enabled ? t('sync.stato_attiva') : t('sync.descrizione')}</p>
+                {syncStatus !== null && (syncStatus.enabled || syncStatus.lastSyncAt !== null) && (
+                  <p>
+                    {syncStatus.lastSyncAt !== null
+                      ? t('sync.ultimo_sync', {
+                          data: new Intl.DateTimeFormat('it-IT', {
+                            dateStyle: 'short',
+                            timeStyle: 'short',
+                          }).format(new Date(syncStatus.lastSyncAt)),
+                        })
+                      : t('sync.stato_aggiornato')}
+                  </p>
+                )}
+                {syncStatus?.dirty === true && (
+                  <p className="text-amber-800 dark:text-amber-300">{t('sync.stato_modifiche_locali')}</p>
+                )}
+                {syncNowResult === 'ok' && (
+                  <p role="status" className="text-green-800 dark:text-green-300">{t('sync.sincronizza_ok')}</p>
+                )}
+                {syncNowResult === 'errore' && syncError === null && (
+                  <p role="alert" className={erroreClass}>{t('sync.sincronizza_errore')}</p>
+                )}
+                {syncError !== null && (
+                  <div role="alert" className={`flex items-start gap-2 ${erroreClass}`}>
+                    <span className="min-w-0 break-words">{syncError}</span>
+                    <button
+                      type="button"
+                      onClick={() => setSyncError(null)}
+                      aria-label={t('common.close')}
+                      className={chiudiClass}
+                    >
+                      <Icona nome="x" misura={16} />
+                    </button>
+                  </div>
+                )}
+              </>
             )}
-          </div>
+          </RigaImpostazione>
 
-          {/* Sicurezza — Cambio password (non distruttivo) */}
-          <div className="mb-6">
-            <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-2">
-              {t('backup.cambia_password_titolo')}
-            </h4>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">{t('backup.cambia_password_descrizione')}</p>
-            <Button
-              variant="primary"
-              type="button"
-              onClick={() => setShowChangePasswordDialog(true)}
-            >
-              {t('backup.cambia_password_pulsante')}
-            </Button>
-          </div>
-
-          {/* Sicurezza — Chiave di recupero e PIN */}
-          <SicurezzaSezione />
-
-          {/* Sicurezza — Reset password */}
-          <div>
-            <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4">
-              {t('backup.reset_titolo')}
-            </h4>
-            <Button
-              variant="dangerSolid"
-              type="button"
-              onClick={() => setShowResetPasswordDialog(true)}
-            >
-              {t('backup.reset_pulsante')}
-            </Button>
-          </div>
+          {driveConnected && syncStatus?.enabled && (
+            <div className="mt-4">
+              <label htmlFor="settings-sync-polling" className={labelClass}>
+                {t('sync.intervallo_polling')}
+              </label>
+              <Tendina
+                id="settings-sync-polling"
+                value={String(syncStatus.pollingSec ?? 60)}
+                onChange={(v) => { void handleSyncSetPolling(parseInt(v, 10)) }}
+                className={`block w-48 ${selectBase}`}
+                opzioni={[
+                  { value: '30', label: `30 ${t('sync.secondi')}` },
+                  { value: '60', label: `60 ${t('sync.secondi')}` },
+                  { value: '300', label: `300 ${t('sync.secondi')}` },
+                ]}
+              />
+            </div>
+          )}
         </Section>
 
-        {/* ── Sezione Sincronizzazione ─────────────────────────────────────── */}
-        <Section title={t('sync.titolo')}>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mb-6">
-            {t('sync.descrizione')}
-          </p>
+        {/* ── Sezione Sicurezza ────────────────────────────────────────────── */}
+        <Section {...sezione('sicurezza')} title={t('impostazioni.sezione_sicurezza')}>
+          <div className="pt-2">
+            <RigaImpostazione
+              titolo={t('sicurezza.password_label')}
+              azioni={
+                <Button onClick={() => setShowChangePasswordDialog(true)}>
+                  {t('backup.cambia_password_pulsante')}
+                </Button>
+              }
+            >
+              {t('backup.cambia_password_descrizione')}
+            </RigaImpostazione>
 
-          {!driveConnected ? (
-            <p className="text-sm text-amber-600 dark:text-amber-400">
-              {t('sync.drive_non_connesso')}
-            </p>
-          ) : (
-            <div className="space-y-6">
-              {syncError !== null && (
-                <div
-                  role="alert"
-                  className={`flex items-start justify-between gap-2 ${alertErrorClass}`}
-                >
-                  <span className="min-w-0 break-words">{syncError}</span>
+            <SicurezzaSezione />
+
+            <RigaImpostazione
+              titolo={t('backup.reset_titolo')}
+              azioni={
+                <Button variant="danger" onClick={() => setShowResetPasswordDialog(true)}>
+                  {t('backup.reset_pulsante')}
+                </Button>
+              }
+            />
+          </div>
+        </Section>
+      </form>
+
+      {/* ── Sezione Informazioni app (fuori dal form — non salvabile) ──────── */}
+      <Section {...sezione('informazioni')} title={t('impostazioni.sezione_info')}>
+        <div className="pt-2">
+          <RigaImpostazione
+            titolo={t('aggiornamento.versione', { versione: appVersion !== '' ? appVersion : '…' })}
+            azioni={
+              <>
+                {novitaCorrente.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => setSyncError(null)}
-                    aria-label={t('common.close')}
-                    className="shrink-0 text-red-400 hover:text-red-700 dark:hover:text-red-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded"
+                    onClick={() => setNovitaAperte(true)}
+                    className={`${linkClass} min-h-10 px-2 text-sm`}
                   >
-                    <Icona nome="x" misura={16} />
+                    {t('changelog.apri')}
                   </button>
-                </div>
-              )}
-              {/* Toggle abilita / disabilita */}
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                    {syncStatus?.enabled ? t('sync.disabilita') : t('sync.abilita')}
-                  </p>
-                  {syncStatus !== null && (
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                      {syncStatus.lastSyncAt !== null
-                        ? t('sync.ultimo_sync', {
-                            data: new Intl.DateTimeFormat('it-IT', {
-                              dateStyle: 'short',
-                              timeStyle: 'short',
-                            }).format(new Date(syncStatus.lastSyncAt)),
-                          })
-                        : t('sync.stato_aggiornato')}
-                    </p>
-                  )}
-                  {syncStatus?.dirty === true && (
-                    <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
-                      {t('sync.stato_modifiche_locali')}
-                    </p>
-                  )}
+                )}
+                <Button onClick={handleCheckUpdate} disabled={isCheckingUpdate}>
+                  {isCheckingUpdate ? t('aggiornamento.controllo') : t('aggiornamento.controlla_pulsante')}
+                </Button>
+              </>
+            }
+          >
+            {updateCheckResult === 'errore' ? (
+              <div role="alert" className="flex items-start gap-2">
+                <div className="min-w-0">
+                  <p className={erroreClass}>{t('aggiornamento.errore_verifica')}</p>
+                  {updateErrorMsg !== null && <p className="break-all font-mono">{updateErrorMsg}</p>}
                 </div>
                 <button
                   type="button"
                   onClick={() => {
-                    if (syncStatus?.enabled) {
-                      void handleSyncDisable()
-                    } else {
-                      void handleSyncEnable()
-                    }
+                    setUpdateCheckResult('idle')
+                    setUpdateErrorMsg(null)
                   }}
-                  className={[
-                    'relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2',
-                    syncStatus?.enabled
-                      ? 'bg-primary-600'
-                      : 'bg-gray-200 dark:bg-gray-700',
-                  ].join(' ')}
-                  role="switch"
-                  aria-checked={syncStatus?.enabled ?? false}
-                  aria-label={syncStatus?.enabled ? t('sync.disabilita') : t('sync.abilita')}
+                  aria-label={t('common.close')}
+                  className={chiudiClass}
                 >
-                  <span
-                    className={[
-                      'inline-block h-4 w-4 rounded-full bg-white shadow transform transition-transform',
-                      syncStatus?.enabled ? 'translate-x-6' : 'translate-x-1',
-                    ].join(' ')}
-                    aria-hidden="true"
-                  />
+                  <Icona nome="x" misura={16} />
                 </button>
               </div>
-
-              {syncStatus?.enabled && (
-                <>
-                  {/* Pulsante Sincronizza ora */}
-                  <div>
-                    {syncNowResult === 'ok' && (
-                      <p className="mb-2 text-sm text-green-600 dark:text-green-400">
-                        {t('sync.sincronizza_ok')}
-                      </p>
-                    )}
-                    {syncNowResult === 'errore' && (
-                      <p className="mb-2 text-sm text-red-600 dark:text-red-400">
-                        {t('sync.sincronizza_errore')}
-                      </p>
-                    )}
-                    <Button
-                      variant="primary"
-                      type="button"
-                      onClick={() => { void handleSyncNow() }}
-                      disabled={isSyncNow}
-                    >
-                      {isSyncNow ? t('sync.sincronizzazione_in_corso') : t('sync.sincronizza_ora')}
-                    </Button>
-                  </div>
-
-                  {/* Selettore intervallo polling */}
-                  <div>
-                    <label htmlFor="settings-sync-polling" className={labelClass}>
-                      {t('sync.intervallo_polling')}
-                    </label>
-                    <Tendina
-                      id="settings-sync-polling"
-                      value={String(syncStatus.pollingSec ?? 60)}
-                      onChange={(v) => { void handleSyncSetPolling(parseInt(v, 10)) }}
-                      className={`block w-48 ${selectBase}`}
-                      opzioni={[
-                        { value: '30', label: `30 ${t('sync.secondi')}` },
-                        { value: '60', label: `60 ${t('sync.secondi')}` },
-                        { value: '300', label: `300 ${t('sync.secondi')}` },
-                      ]}
-                    />
-                  </div>
-                </>
-              )}
-            </div>
-          )}
-        </Section>
-        </div>
-
-        {/* ── Feedback del salvataggio automatico ──────────────────────────── */}
-
-        {saveError !== null && (
-          <Snackbar
-            message={saveError}
-            variant="error"
-            onClose={() => setSaveError(null)}
-            closeLabel={t('common.close')}
-          />
-        )}
-
-        {successMessage && (
-          <Snackbar
-            message={t('impostazioni.salvato')}
-            variant="success"
-            onClose={() => setSuccessMessage(false)}
-            closeLabel={t('common.close')}
-          />
-        )}
-      </form>
-
-      {/* ── Sezione Informazioni app (fuori dal form — non salvabile) ──────── */}
-      <Section title={t('impostazioni.sezione_info')} className="mt-6">
-
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
-              {t('aggiornamento.versione_corrente')}
-            </p>
-            <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
-              {appVersion !== '' ? `v${appVersion}` : '…'}
-            </p>
-            {novitaCorrente.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setNovitaAperte(true)}
-                className="mt-1 text-sm text-primary-600 dark:text-primary-400 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded"
-              >
-                {t('changelog.apri')}
-              </button>
+            ) : (
+              t('app.name')
             )}
-          </div>
-
-          <Button
-            type="button"
-            onClick={handleCheckUpdate}
-            disabled={isCheckingUpdate}
-          >
-            {isCheckingUpdate ? t('aggiornamento.controllo') : t('aggiornamento.controlla_pulsante')}
-          </Button>
+          </RigaImpostazione>
         </div>
-
-        {updateCheckResult === 'errore' && (
-          <div className="mt-4 flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-sm text-red-600 dark:text-red-400">
-                {t('aggiornamento.errore_verifica')}
-              </p>
-              {updateErrorMsg !== null && (
-                <p className="mt-1 text-xs text-gray-600 dark:text-gray-400 font-mono break-all">
-                  {updateErrorMsg}
-                </p>
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setUpdateCheckResult('idle')
-                setUpdateErrorMsg(null)
-              }}
-              aria-label={t('common.close')}
-              className="shrink-0 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded"
-            >
-              <Icona nome="x" misura={16} />
-            </button>
-          </div>
-        )}
       </Section>
+      </div>
 
       {/* Dialogs backup — fuori dal form per non interferire con il submit */}
       <RestoreDialog

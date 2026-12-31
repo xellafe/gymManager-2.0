@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import React, { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import SettingsPage from '../../src/renderer/src/pages/SettingsPage'
+import '../../src/renderer/src/i18n'
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 /**
@@ -65,6 +66,8 @@ describe('Impostazioni: salvataggio automatico', () => {
 
   beforeEach(async () => {
     set = vi.fn().mockResolvedValue(undefined)
+    // jsdom non ha matchMedia: serve ad applicare il tema «sistema» dopo il salvataggio
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false, addEventListener: () => {} })
     ;(window as unknown as { api: unknown }).api = fintaApi({
       'settings.get': vi.fn().mockResolvedValue(IMPOSTAZIONI),
       'settings.set': set,
@@ -78,6 +81,7 @@ describe('Impostazioni: salvataggio automatico', () => {
       'app.getVersion': vi.fn().mockResolvedValue('0.0.0'),
       'changelog.getCurrent': vi.fn().mockResolvedValue([]),
       'sync.status': vi.fn().mockResolvedValue(null),
+      'ricevute.numerazione': vi.fn().mockResolvedValue([]),
       on: vi.fn(() => () => {})
     })
     container = document.createElement('div')
@@ -132,5 +136,58 @@ describe('Impostazioni: salvataggio automatico', () => {
     expect(set).toHaveBeenCalledWith({ ragione_sociale: 'Uscita rapida' })
     // afterEach smonta di nuovo: ricrea una radice vuota
     root = createRoot(container)
+  })
+
+  const stato = (): string =>
+    container.querySelector('[data-testid="stato-salvataggio"]')!.textContent ?? ''
+
+  it('dice se è tutto salvato, se sta salvando e perché non ha salvato', async () => {
+    expect(stato()).toBe('Impostazioni salvate')
+    await act(async () => {
+      scrivi(campo('settings-ragione-sociale'), 'Altra')
+    })
+    expect(stato()).toBe('Salvataggio…')
+    await act(() => attendi(PAUSA_MS))
+    expect(stato()).toBe('Impostazioni salvate')
+    await act(async () => {
+      scrivi(campo('settings-warning-days-cert'), '0')
+    })
+    await act(() => attendi(PAUSA_MS))
+    expect(stato()).toBe('Non salvato: il preavviso deve essere tra 1 e 365 giorni.')
+  })
+
+  it('se il salvataggio fallisce lo dice in testata', async () => {
+    set.mockRejectedValueOnce(new Error('disco pieno'))
+    await act(async () => {
+      scrivi(campo('settings-ragione-sociale'), 'Altra')
+    })
+    await act(() => attendi(PAUSA_MS))
+    expect(stato()).toBe('Non salvato: operazione non riuscita. Riprova.')
+  })
+
+  it('il colore scritto a mano si salva solo quando è completo', async () => {
+    const colore = campo('settings-color-hex')
+    await act(async () => {
+      scrivi(colore, '#12')
+    })
+    await act(() => attendi(PAUSA_MS))
+    expect(set).not.toHaveBeenCalled()
+    await act(async () => {
+      colore.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
+    })
+    expect(stato()).toBe('Non salvato: il colore deve essere nel formato #RRGGBB.')
+    await act(async () => {
+      scrivi(colore, '#102030')
+    })
+    await act(() => attendi(PAUSA_MS))
+    expect(set).toHaveBeenCalledWith({ primaryColor: '16,32,48' })
+  })
+
+  it('ha una voce d’indice per ogni sezione', () => {
+    const voci = [...container.querySelectorAll('nav a')]
+    expect(voci).toHaveLength(8)
+    for (const voce of voci) {
+      expect(container.querySelector(voce.getAttribute('href')!)).not.toBeNull()
+    }
   })
 })

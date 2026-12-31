@@ -11,6 +11,9 @@ const NUMERO_MAX = 999999
 /**
  * Valida l'intero elenco da salvare.
  * `ultimiEmessi`: anno → numero dell'ultima ricevuta emessa (annullate comprese).
+ * I limiti valgono per ciò che si imposta, non per ciò che è già registrato: un anno
+ * con ricevute e il numero dell'ultima emessa si accettano sempre (altrimenti un
+ * refuso nella data di una ricevuta bloccherebbe ogni salvataggio).
  */
 export function validaNumerazione(
   voci: VoceNumerazione[],
@@ -21,16 +24,18 @@ export function validaNumerazione(
 
   const anni = new Set<number>()
   for (const { anno, ultimo_numero } of voci) {
-    if (!Number.isInteger(anno) || anno < ANNO_MIN || anno > ANNO_MAX) {
+    const nelLimite = anno >= ANNO_MIN && anno <= ANNO_MAX
+    if (!Number.isInteger(anno) || (!nelLimite && !ultimiEmessi.has(anno))) {
       throw new Error('NUMERAZIONE_ANNO_NON_VALIDO')
     }
     if (anni.has(anno)) throw new Error('NUMERAZIONE_ANNO_DOPPIO')
     anni.add(anno)
 
-    if (!Number.isInteger(ultimo_numero) || ultimo_numero < 0 || ultimo_numero > NUMERO_MAX) {
+    const emesso = ultimiEmessi.get(anno) ?? 0
+    const troppoAlto = ultimo_numero > NUMERO_MAX && ultimo_numero !== emesso
+    if (!Number.isInteger(ultimo_numero) || ultimo_numero < 0 || troppoAlto) {
       throw new Error('NUMERAZIONE_NUMERO_NON_VALIDO')
     }
-    const emesso = ultimiEmessi.get(anno) ?? 0
     if (ultimo_numero < emesso) {
       throw new Error(`NUMERAZIONE_SOTTO_ULTIMA_EMESSA:${anno}:${emesso}`)
     }

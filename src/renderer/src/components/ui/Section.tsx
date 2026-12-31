@@ -12,6 +12,8 @@ interface SectionProps {
   /** Senza padding interno: per tabelle ed elenchi a tutta larghezza. */
   flush?: boolean
   className?: string
+  /** Sezione raggiungibile da un indice: riceve anche il focus quando ci si arriva. */
+  id?: string
   'data-testid'?: string
 }
 
@@ -24,11 +26,14 @@ export default function Section({
   children,
   flush = false,
   className = '',
+  id,
   'data-testid': dataTestId,
 }: SectionProps): React.JSX.Element {
   return (
     <section
-      className={`card overflow-hidden ${className}`}
+      id={id}
+      tabIndex={id ? -1 : undefined}
+      className={`card overflow-hidden focus:outline-none ${className}`}
       data-testid={dataTestId}
     >
       <div className={`flex flex-wrap items-center justify-between gap-4 px-6 py-4 ${titoloGrande ? 'min-h-[4.5rem]' : ''}`}>

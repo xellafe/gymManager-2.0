@@ -179,6 +179,23 @@ describe('salvaNumerazione', () => {
   })
 })
 
+describe('dati già registrati fuori dai limiti (un refuso nella data di una ricevuta)', () => {
+  it.each([1999, 2202])('l’anno %i con ricevute si può salvare', (anno) => {
+    emetti(anno)
+    expect(() => salvaNumerazione(leggiNumerazione())).not.toThrow()
+    expect(emetti(anno).numero).toBe(2)
+  })
+
+  it('un ultimo numero oltre 999999 si può salvare se è quello dell’ultima emessa', () => {
+    emetti(2026)
+    _testDb!.prepare('UPDATE ricevute SET numero = 1000005').run()
+    expect(() => salvaNumerazione([{ anno: 2026, ultimo_numero: 1000005 }])).not.toThrow()
+    expect(() => salvaNumerazione([{ anno: 2026, ultimo_numero: 1000006 }])).toThrow(
+      'NUMERAZIONE_NUMERO_NON_VALIDO'
+    )
+  })
+})
+
 describe('leggiNumerazione', () => {
   it('contiene sempre l’anno corrente', () => {
     expect(leggiNumerazione()).toEqual([{ anno: ANNO, ultimo_numero: 0, ultimo_emesso: 0 }])
