@@ -133,7 +133,7 @@ export default function ShellPage(): React.JSX.Element {
       case 'catalog':
         return <CatalogoPage />
       case 'receipts':
-        return <ReceiptsPage key={receiptsFilter ? `${receiptsFilter.dal}_${receiptsFilter.al}` : 'tutte'} initialFilter={receiptsFilter} />
+        return <ReceiptsPage key={receiptsFilter ? `${receiptsFilter.dal}_${receiptsFilter.al}` : 'tutte'} initialFilter={receiptsFilter} onApriCliente={(clienteId) => handleDashboardNavigate('clients', { clienteId })} />
       case 'settings':
         return <SettingsPage />
       default:

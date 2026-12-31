@@ -8,8 +8,8 @@ import ImportClientiDialog from '../components/clients/ImportClientiDialog'
 import Modal from '../components/ui/Modal'
 import Button from '../components/ui/Button'
 import SearchInput from '../components/ui/SearchInput'
-import Spinner from '../components/ui/Spinner'
 import { alertErrorClass, selectBase } from '../components/ui/form-classes'
+import { AzioniTestata } from '../components/ui/Testata'
 import Tendina from '../components/ui/Tendina'
 import Icona from '../components/ui/Icona'
 
@@ -239,17 +239,31 @@ export default function ClientsPage({
   const selectFiltro = (attivo: boolean): string =>
     [
       selectBase,
-      'w-full',
       attivo
         ? 'border-primary-500 dark:border-primary-400 ring-1 ring-primary-500 dark:ring-primary-400 bg-primary-50 dark:bg-gray-800 text-primary-800 dark:text-primary-200 font-medium'
         : '',
     ].join(' ')
-  const etichettaFiltro = 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2'
+
+  const conteggio =
+    totaleClienti === null || !caricatoAlmenoUnaVolta
+      ? ''
+      : clienti.length === totaleClienti
+        ? t('clienti.conteggio_totale', { count: totaleClienti })
+        : t('clienti.conteggio_filtrati', { count: clienti.length, totale: totaleClienti })
 
   return (
     <div className="space-y-6">
-      {/* Ricerca e azioni: il titolo "Clienti" è già nella testata della shell */}
-      <div className="flex items-center gap-4">
+      <AzioniTestata>
+        <Button data-testid="btn-importa-csv" onClick={() => setShowImportModal(true)}>
+          {t('clienti.import.pulsante')}
+        </Button>
+        <Button variant="primary" data-testid="btn-nuovo-cliente" onClick={() => apriNuovoCliente()}>
+          <Icona nome="plus" misura={16} />
+          {t('clienti.nuovo')}
+        </Button>
+      </AzioniTestata>
+
+      <div className="space-y-4">
         <SearchInput
           value={ricerca}
           onChange={handleRicercaChange}
@@ -258,37 +272,15 @@ export default function ClientsPage({
           grande
           // La ricerca è il motivo per cui si apre la pagina: il cursore parte già lì
           autoFocus
-          className="flex-1 max-w-2xl"
+          className="max-w-2xl"
           data-testid="clienti-ricerca"
         />
-        <div className="ml-auto flex items-center gap-2">
-          <Button
-            variant="ghost"
-            data-testid="btn-importa-csv"
-            onClick={() => setShowImportModal(true)}
-          >
-            {t('clienti.import.pulsante')}
-          </Button>
-          <Button
-            variant="primary"
-            size="lg"
-            data-testid="btn-nuovo-cliente"
-            onClick={() => apriNuovoCliente()}
-          >
-            <Icona nome="plus" />
-            {t('clienti.nuovo')}
-          </Button>
-        </div>
-      </div>
 
-      {/* Filtri: sempre visibili sotto la ricerca */}
-      <div className="flex flex-wrap items-end gap-4">
-        <div className="w-44">
-          <label htmlFor="filtro-stato-iscrizione" className={etichettaFiltro}>
-            {t('clienti.filtri.stato_iscrizione')}
-          </label>
+        {/* Filtri: sempre visibili sotto la ricerca */}
+        <div className="flex flex-wrap items-center gap-2">
           <Tendina
             id="filtro-stato-iscrizione"
+            etichettaInterna={t('clienti.filtri.stato_iscrizione')}
             value={filtri.iscrizione}
             onChange={(v) => cambiaFiltri({ iscrizione: v as StatoIscrizioneFilter })}
             className={selectFiltro(filtri.iscrizione !== '')}
@@ -299,14 +291,9 @@ export default function ClientsPage({
               { value: 'assente', label: t('clienti.filtri.iscrizione_assente') },
             ]}
           />
-        </div>
-
-        <div className="w-56">
-          <label htmlFor="filtro-stato-certificato" className={etichettaFiltro}>
-            {t('clienti.filtri.certificato')}
-          </label>
           <Tendina
             id="filtro-stato-certificato"
+            etichettaInterna={t('clienti.filtri.certificato')}
             value={filtri.certificato}
             onChange={(v) => cambiaFiltri({ certificato: v as StatoCertificatoFilter })}
             className={selectFiltro(filtri.certificato !== '')}
@@ -319,14 +306,9 @@ export default function ClientsPage({
               { value: 'da_gestire', label: t('clienti.filtri.cert_da_gestire') },
             ]}
           />
-        </div>
-
-        <div className="w-52">
-          <label htmlFor="filtro-tipo-abbonamento" className={etichettaFiltro}>
-            {t('clienti.filtri.tipo_abbonamento')}
-          </label>
           <Tendina
             id="filtro-tipo-abbonamento"
+            etichettaInterna={t('clienti.filtri.tipo_abbonamento')}
             value={filtri.tipoAbbonamento != null ? String(filtri.tipoAbbonamento) : ''}
             onChange={(v) => cambiaFiltri({ tipoAbbonamento: v ? Number(v) : null })}
             disabled={tipiNonDisponibili}
@@ -337,14 +319,9 @@ export default function ClientsPage({
               ...tipiAbbonamento.map((tipo) => ({ value: String(tipo.id), label: tipo.nome, colore: tipo.colore })),
             ]}
           />
-        </div>
-
-        <div className="w-40">
-          <label htmlFor="filtro-eta" className={etichettaFiltro}>
-            {t('clienti.filtri.eta')}
-          </label>
           <Tendina
             id="filtro-eta"
+            etichettaInterna={t('clienti.filtri.eta')}
             value={filtri.eta}
             onChange={(v) => cambiaFiltri({ eta: v as EtaFilter })}
             className={selectFiltro(filtri.eta !== '')}
@@ -354,31 +331,16 @@ export default function ClientsPage({
               { value: 'maggiorenne', label: t('clienti.filtri.eta_maggiorenni') },
             ]}
           />
+          {filtriAttivi && (
+            <Button variant="ghost" onClick={azzeraFiltri} data-testid="btn-azzera-filtri">
+              {t('clienti.filtri.azzera')}
+            </Button>
+          )}
         </div>
-
-        {filtriAttivi && (
-          <Button variant="ghost" onClick={azzeraFiltri} data-testid="btn-azzera-filtri">
-            {t('clienti.filtri.azzera')}
-          </Button>
-        )}
-      </div>
-      {tipiNonDisponibili && (
-        <p id="filtro-tipo-abbonamento-nota" className="-mt-4 text-sm text-gray-600 dark:text-gray-400">
-          {t('clienti.filtri.tipi_non_disponibili')}
-        </p>
-      )}
-
-      {/* Conteggio: annunciato ai lettori di schermo quando cambia */}
-      <div className="flex min-h-6 items-center gap-4" aria-live="polite">
-        {!loadError && totaleClienti !== null && caricatoAlmenoUnaVolta && (
-          <p className="text-sm text-gray-600 dark:text-gray-400" data-testid="clienti-conteggio">
-            {clienti.length === totaleClienti
-              ? t('clienti.conteggio_totale', { count: totaleClienti })
-              : t('clienti.conteggio_filtrati', { count: clienti.length, totale: totaleClienti })}
+        {tipiNonDisponibili && (
+          <p id="filtro-tipo-abbonamento-nota" className="text-sm text-gray-600 dark:text-gray-400">
+            {t('clienti.filtri.tipi_non_disponibili')}
           </p>
-        )}
-        {isLoading && caricatoAlmenoUnaVolta && (
-          <Spinner label={t('clienti.aggiornamento')} className="text-sm" />
         )}
       </div>
 
@@ -395,6 +357,7 @@ export default function ClientsPage({
       ) : (
         <ClientList
           clienti={clienti}
+          conteggio={conteggio}
           isLoading={primoCaricamento}
           isUpdating={isLoading && caricatoAlmenoUnaVolta}
           motivoVuoto={motivoVuoto}

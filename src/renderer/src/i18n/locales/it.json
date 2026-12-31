@@ -304,15 +304,13 @@
       "apri": "Apri",
       "minore": "Minore",
       "mai_iscritto": "Mai iscritto",
-      "scaduta_il": "Scaduta il {{data}}",
       "in_scadenza": "In scadenza",
-      "cf": "C.F. {{cf}}"
+      "il_data": "il {{data}}",
+      "nessun_abbonamento": "Nessuno"
     }
   },
   "catalogo": {
     "titolo": "Catalogo",
-    "tab_iscrizioni": "Iscrizioni",
-    "tab_abbonamenti": "Abbonamenti",
     "nuovo_tipo_iscrizione": "Nuovo tipo iscrizione",
     "nuovo_tipo_abbonamento": "Nuovo tipo abbonamento",
     "mostra_non_validi": "Mostra anche non validi",
@@ -323,14 +321,13 @@
       "durata": "Durata",
       "prezzo": "Prezzo",
       "stato": "Stato",
-      "categoria": "Categoria"
+      "assegnazioni": "Assegnazioni"
     },
     "azioni": {
       "modifica": "Modifica",
       "invalida": "Invalida",
       "elimina": "Elimina"
     },
-    "elimina_non_consentito": "Non eliminabile: assegnato a {{count}} clienti (puoi invalidarlo).",
     "elimina_errore": "Impossibile eliminare: tipo già assegnato a dei clienti.",
     "invalida_conferma_titolo": "Invalida tipo",
     "invalida_conferma_msg": "Il tipo verrà reso non valido e non sarà più assegnabile. Confermi?",
@@ -354,7 +351,10 @@
       "salva": "Salva",
       "annulla": "Annulla",
       "errore_salvataggio": "Errore durante il salvataggio. Riprova."
-    }
+    },
+    "elimina_non_consentito_one": "Non eliminabile: {{count}} assegnazione",
+    "elimina_non_consentito_other": "Non eliminabile: {{count}} assegnazioni",
+    "nota_eliminazione": "Quelli già assegnati non si possono eliminare, ma si possono invalidare."
   },
   "iscrizioni": {
     "assegna": "Assegna iscrizione",
@@ -424,7 +424,7 @@
     "stato": {
       "emessa": "Emessa",
       "annullata": "Annullata",
-      "annullata_il": "Annullata il {{data}}"
+      "il_data": "il {{data}}"
     },
     "annulla_dialog": {
       "titolo": "Annulla ricevuta",
@@ -500,7 +500,20 @@
       "RIFERIMENTO_NON_VALIDO": "Una delle voci non appartiene più a questo cliente. Chiudi e riapri il modulo.",
       "PDF_TROPPO_GRANDE": "Il PDF non si può creare: il logo è troppo pesante. Caricane uno più leggero in Impostazioni › Dati attività."
     },
-    "nessuna": "Nessuna ricevuta"
+    "nessuna": "Nessuna ricevuta",
+    "riepilogo": {
+      "titolo": "Riepilogo",
+      "totale_anno": "Totale delle emesse nel {{anno}}",
+      "totale": "Totale delle emesse",
+      "annullate_escluse": "ricevute annullate escluse",
+      "emesse": "Ricevute emesse",
+      "annullate_one": "{{count}} annullata",
+      "annullate_other": "{{count}} annullate",
+      "senza_ricevuta": "Senza ricevuta questo mese",
+      "pagamenti_one": "{{count}} pagamento",
+      "pagamenti_other": "{{count}} pagamenti",
+      "vedi_quali": "Vedi quali"
+    }
   },
   "impostazioni": {
     "titolo": "Impostazioni",

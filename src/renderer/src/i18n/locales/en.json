@@ -304,15 +304,13 @@
       "apri": "Open",
       "minore": "Minor",
       "mai_iscritto": "Never enrolled",
-      "scaduta_il": "Expired on {{data}}",
       "in_scadenza": "Expiring soon",
-      "cf": "Tax code {{cf}}"
+      "il_data": "on {{data}}",
+      "nessun_abbonamento": "None"
     }
   },
   "catalogo": {
     "titolo": "Catalog",
-    "tab_iscrizioni": "Memberships",
-    "tab_abbonamenti": "Subscriptions",
     "nuovo_tipo_iscrizione": "New membership type",
     "nuovo_tipo_abbonamento": "New subscription type",
     "mostra_non_validi": "Show invalid too",
@@ -323,14 +321,13 @@
       "durata": "Duration",
       "prezzo": "Price",
       "stato": "Status",
-      "categoria": "Category"
+      "assegnazioni": "Assignments"
     },
     "azioni": {
       "modifica": "Edit",
       "invalida": "Invalidate",
       "elimina": "Delete"
     },
-    "elimina_non_consentito": "Cannot delete: assigned to {{count}} clients (you can invalidate it).",
     "elimina_errore": "Cannot delete: type already assigned to clients.",
     "invalida_conferma_titolo": "Invalidate type",
     "invalida_conferma_msg": "The type will be made invalid and can no longer be assigned. Confirm?",
@@ -354,7 +351,10 @@
       "salva": "Save",
       "annulla": "Cancel",
       "errore_salvataggio": "Error during save. Please try again."
-    }
+    },
+    "elimina_non_consentito_one": "Cannot be deleted: {{count}} assignment",
+    "elimina_non_consentito_other": "Cannot be deleted: {{count}} assignments",
+    "nota_eliminazione": "Types already assigned cannot be deleted, but they can be invalidated."
   },
   "iscrizioni": {
     "assegna": "Assign membership",
@@ -424,7 +424,7 @@
     "stato": {
       "emessa": "Issued",
       "annullata": "Cancelled",
-      "annullata_il": "Cancelled on {{data}}"
+      "il_data": "on {{data}}"
     },
     "annulla_dialog": {
       "titolo": "Cancel receipt",
@@ -500,7 +500,20 @@
       "RIFERIMENTO_NON_VALIDO": "One of the items no longer belongs to this client. Close and reopen the form.",
       "PDF_TROPPO_GRANDE": "The PDF cannot be created: the logo is too large. Upload a lighter one in Settings › Business details."
     },
-    "nessuna": "No receipts"
+    "nessuna": "No receipts",
+    "riepilogo": {
+      "titolo": "Summary",
+      "totale_anno": "Total issued in {{anno}}",
+      "totale": "Total issued",
+      "annullate_escluse": "voided receipts excluded",
+      "emesse": "Receipts issued",
+      "annullate_one": "{{count}} voided",
+      "annullate_other": "{{count}} voided",
+      "senza_ricevuta": "Without receipt this month",
+      "pagamenti_one": "{{count}} payment",
+      "pagamenti_other": "{{count}} payments",
+      "vedi_quali": "See which"
+    }
   },
   "impostazioni": {
     "titolo": "Settings",

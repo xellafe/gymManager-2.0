@@ -379,19 +379,27 @@ describe('listClienti — elenco della pagina Clienti', () => {
     expect(listClienti({ stato_certificato: 'mancante' }).map((r) => r.id)).toEqual([senza])
   })
 
-  it('riporta i nomi degli abbonamenti attivi', () => {
+  it('riporta nome e colore degli abbonamenti attivi, anche con virgole nel nome', () => {
     const db = _testDb!
     const c = creaCliente(db, 'RSSMRA85T10H501Z')
-    const tipo = db.prepare(`INSERT INTO tipi_abbonamento (nome) VALUES ('Sala pesi')`).run()
-      .lastInsertRowid as number
-    db.prepare(
-      `INSERT INTO abbonamenti_cliente (cliente_id, tipo_abbonamento_id, data_inizio, data_scadenza, prezzo)
-       VALUES (?, ?, '2025-01-01', '2099-01-31', 40)`
-    ).run(c, tipo)
+    creaCliente(db, 'VRDLCU90A41H501B')
+    for (const [nome, colore] of [['Sala pesi, corsi e sauna', '#2563EB'], ['Nuoto', '#0D9488']]) {
+      const tipo = db.prepare('INSERT INTO tipi_abbonamento (nome, colore) VALUES (?, ?)').run(nome, colore)
+        .lastInsertRowid as number
+      db.prepare(
+        `INSERT INTO abbonamenti_cliente (cliente_id, tipo_abbonamento_id, data_inizio, data_scadenza, prezzo)
+         VALUES (?, ?, '2025-01-01', '2099-01-31', 40)`
+      ).run(c, tipo)
+    }
 
-    const [row] = listClienti()
-    expect(row.abbonamenti_attivi_count).toBe(1)
-    expect(row.abbonamenti_attivi_nomi).toBe('Sala pesi')
+    const righe = listClienti()
+    const con = righe.find((r) => r.id === c)!
+    expect(con.abbonamenti_attivi_count).toBe(2)
+    expect(con.abbonamenti_attivi).toEqual([
+      { nome: 'Sala pesi, corsi e sauna', colore: '#2563EB' },
+      { nome: 'Nuoto', colore: '#0D9488' },
+    ])
+    expect(righe.find((r) => r.id !== c)!.abbonamenti_attivi).toEqual([])
   })
 })
 

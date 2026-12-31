@@ -1,7 +1,7 @@
 import React from 'react'
 
 interface SectionProps {
-  title: string
+  title: React.ReactNode
   /** Riga di spiegazione sotto il titolo. */
   sottotitolo?: string
   /** Sezione principale della pagina: titolo 20/28 e testata alta 72 px. */

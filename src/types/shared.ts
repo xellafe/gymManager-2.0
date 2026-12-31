@@ -120,6 +120,12 @@ export type { CertificatoConStato } from '../main/domain/certificato-medico'
 
 // ── Clienti ──────────────────────────────────────────────────────────────────
 
+/** Abbonamento attivo come serve all'elenco clienti. */
+export interface AbbonamentoAttivoBreve {
+  nome: string
+  colore: string | null
+}
+
 /** Riflette la riga della tabella `clienti`. */
 export interface ClienteRow {
   id: number
@@ -161,8 +167,8 @@ export interface ClienteRow {
   iscrizione_scadenza?: string | null
   /** Numero di abbonamenti attivi */
   abbonamenti_attivi_count?: number | null
-  /** Nomi dei tipi degli abbonamenti attivi, separati da virgola (null se nessuno) */
-  abbonamenti_attivi_nomi?: string | null
+  /** Nome e colore del tipo di ogni abbonamento attivo (vuoto se nessuno) */
+  abbonamenti_attivi?: AbbonamentoAttivoBreve[]
 }
 
 /** Dati in ingresso per la creazione di un cliente. */

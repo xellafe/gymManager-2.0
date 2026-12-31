@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { ImportPreview } from '../../../../types/shared'
 import Modal from '../ui/Modal'
 import Button from '../ui/Button'
-import { theadClass, thClass, alertErrorClass } from '../ui/form-classes'
+import { theadClass, thClass, tdClass, alertErrorClass } from '../ui/form-classes'
 
 interface ImportClientiDialogProps {
   isOpen: boolean
@@ -143,7 +143,7 @@ export default function ImportClientiDialog({
                   {t('clienti.import.dettaglio_scarti')}
                 </h3>
                 <div className="max-h-60 overflow-y-auto rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 overflow-hidden">
-                  <table className="w-full text-sm">
+                  <table className="w-full border-separate border-spacing-0 [&_th]:border-t-0">
                     <thead className={`${theadClass} sticky top-0`}>
                       <tr>
                         <th scope="col" className={thClass}>{t('clienti.import.colonna_riga')}</th>
@@ -153,10 +153,10 @@ export default function ImportClientiDialog({
                     </thead>
                     <tbody>
                       {scarti.map((r) => (
-                        <tr key={r.riga} className="border-t border-gray-100 dark:border-gray-800">
-                          <td className="px-3 py-2 text-gray-700 dark:text-gray-300">{r.riga}</td>
-                          <td className="px-3 py-2 text-gray-700 dark:text-gray-300">{r.cf ?? '—'}</td>
-                          <td className="px-3 py-2 text-gray-700 dark:text-gray-300">
+                        <tr key={r.riga}>
+                          <td className={`${tdClass} !h-10 tabular-nums`}>{r.riga}</td>
+                          <td className={`${tdClass} !h-10`}>{r.cf ?? '—'}</td>
+                          <td className={`${tdClass} !h-10`}>
                             {r.motivo ? t(`clienti.import.motivi.${r.motivo}`, r.motivoParams) : ''}
                           </td>
                         </tr>

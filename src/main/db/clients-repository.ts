@@ -1,5 +1,6 @@
 import { getDatabase } from './database'
 import type {
+  AbbonamentoAttivoBreve,
   ClienteRow,
   CreateClienteInput,
   UpdateClienteInput,
@@ -241,7 +242,7 @@ export function listClienti(filters?: ClientiFilters, giorniPreavvisoCert = 30):
       ic.stato AS iscrizione_stato,
       ic.data_scadenza AS iscrizione_scadenza,
       COALESCE(ac.cnt, 0) AS abbonamenti_attivi_count,
-      ac.nomi AS abbonamenti_attivi_nomi,
+      ac.elenco AS abbonamenti_attivi_json,
       tut.nome AS tutore_nome, tut.cognome AS tutore_cognome, tut.codice_fiscale AS tutore_cf,
       tut.via AS tutore_via, tut.civico AS tutore_civico, tut.citta AS tutore_citta,
       tut.provincia AS tutore_provincia, tut.cap AS tutore_cap
@@ -264,7 +265,9 @@ export function listClienti(filters?: ClientiFilters, giorniPreavvisoCert = 30):
       FROM iscrizioni_cliente
     ) ic ON ic.cliente_id = c.id AND ic.rn = 1
     LEFT JOIN (
-      SELECT a.cliente_id, COUNT(*) AS cnt, GROUP_CONCAT(ta.nome, ', ') AS nomi
+      -- JSON e non testo concatenato: i nomi possono contenere virgole
+      SELECT a.cliente_id, COUNT(*) AS cnt,
+        json_group_array(json_object('nome', ta.nome, 'colore', ta.colore)) AS elenco
       FROM abbonamenti_cliente a
       JOIN tipi_abbonamento ta ON ta.id = a.tipo_abbonamento_id
       WHERE a.stato = 'attivo'
@@ -284,7 +287,12 @@ export function listClienti(filters?: ClientiFilters, giorniPreavvisoCert = 30):
     )
     .all(stato, ...Array<string | null>(7).fill(search), ...extraParams, limit, offset)
 
-  return rows as ClienteRow[]
+  return (rows as (ClienteRow & { abbonamenti_attivi_json: string | null })[]).map(
+    ({ abbonamenti_attivi_json, ...cliente }) => ({
+      ...cliente,
+      abbonamenti_attivi: JSON.parse(abbonamenti_attivi_json ?? '[]') as AbbonamentoAttivoBreve[],
+    })
+  )
 }
 
 export function anonimizzaCliente(id: number): void {

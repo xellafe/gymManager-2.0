@@ -4,6 +4,8 @@ import { inputClass, labelClass } from './form-classes'
 interface CampoRicercaProps<T> {
   id: string
   label: string
+  /** L'etichetta resta solo per i lettori di schermo (campo in una fila di filtri). */
+  etichettaNascosta?: boolean
   value: string
   onChange: (value: string) => void
   placeholder?: string
@@ -23,6 +25,7 @@ interface CampoRicercaProps<T> {
 export default function CampoRicerca<T>({
   id,
   label,
+  etichettaNascosta = false,
   value,
   onChange,
   placeholder,
@@ -67,7 +70,7 @@ export default function CampoRicerca<T>({
 
   return (
     <div className="relative">
-      <label htmlFor={id} className={labelClass}>
+      <label htmlFor={id} className={etichettaNascosta ? 'sr-only' : labelClass}>
         {label}
       </label>
       <input
