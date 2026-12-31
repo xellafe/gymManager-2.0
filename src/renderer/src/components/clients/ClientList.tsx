@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { ClienteRow } from '../../../../types/shared'
 import { useSettings } from '../../context/SettingsContext'
 import Badge from '../ui/Badge'
+import Tooltip from '../ui/Tooltip'
 import Button from '../ui/Button'
 import Spinner from '../ui/Spinner'
 import { thClass } from '../ui/form-classes'
@@ -248,9 +249,11 @@ export default function ClientList(props: ClientListProps): React.JSX.Element {
                 </td>
                 <td className="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
                   {cliente.abbonamenti_attivi_nomi ? (
-                    <span className="line-clamp-2" title={cliente.abbonamenti_attivi_nomi}>
-                      {cliente.abbonamenti_attivi_nomi}
-                    </span>
+                    <Tooltip testo={cliente.abbonamenti_attivi_nomi} soloSeTagliato>
+                      <span className="line-clamp-2">
+                        {cliente.abbonamenti_attivi_nomi}
+                      </span>
+                    </Tooltip>
                   ) : (
                     <span className="text-gray-500 dark:text-gray-400">—</span>
                   )}

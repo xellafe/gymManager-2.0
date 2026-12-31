@@ -53,12 +53,11 @@ describe('Sidebar', () => {
     expect(el('nav-impostazioni').parentElement?.className).toContain('mt-auto')
   })
 
-  it('da compressa nasconde i nomi alla vista ma non a screen reader e suggerimento', () => {
+  it('da compressa nasconde i nomi alla vista ma non agli screen reader', () => {
     const nome = (): HTMLElement => el('nav-clienti').lastElementChild as HTMLElement
     expect(nome().className).not.toContain('sr-only')
     clic('sidebar-comprimi')
     expect(nome().className).toContain('sr-only')
-    expect(el('nav-clienti').title).toBe('Clienti')
     expect(el('sidebar-comprimi').getAttribute('aria-expanded')).toBe('false')
     clic('nav-clienti')
     expect(onSeleziona).toHaveBeenCalledWith('clients')

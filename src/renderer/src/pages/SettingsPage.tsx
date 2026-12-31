@@ -12,6 +12,7 @@ import DriveRestoreDialog from '../components/backup/DriveRestoreDialog'
 import SicurezzaSezione from '../components/sicurezza/SicurezzaSezione'
 import CartellaCampo from '../components/settings/CartellaCampo'
 import { ridimensionaLogo } from '../utils/logo'
+import Tooltip from '../components/ui/Tooltip'
 import Section from '../components/ui/Section'
 import Button from '../components/ui/Button'
 import Snackbar from '../components/ui/Snackbar'
@@ -804,27 +805,27 @@ export default function SettingsPage(): React.JSX.Element {
                 const presetHex = rgbStringToHex(preset.rgb)
                 const presetLabel = t(preset.labelKey)
                 return (
-                  <button
-                    key={preset.rgb}
-                    type="button"
-                    title={presetLabel}
-                    aria-pressed={isSelected}
-                    onClick={() => handlePresetColor(preset.rgb)}
-                    className={[
-                      'w-8 h-8 rounded-full border-2 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary-500',
-                      isSelected
-                        ? 'border-gray-900 dark:border-white scale-110'
-                        : 'border-transparent hover:scale-110',
-                    ].join(' ')}
-                    style={{ backgroundColor: presetHex }}
-                  >
-                    {isSelected && (
-                      <span className="flex items-center justify-center text-white">
-                        <CheckIcon />
-                      </span>
-                    )}
-                    <span className="sr-only">{presetLabel}</span>
-                  </button>
+                  <Tooltip key={preset.rgb} testo={presetLabel}>
+                    <button
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => handlePresetColor(preset.rgb)}
+                      className={[
+                        'w-8 h-8 rounded-full border-2 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary-500',
+                        isSelected
+                          ? 'border-gray-900 dark:border-white scale-110'
+                          : 'border-transparent hover:scale-110',
+                      ].join(' ')}
+                      style={{ backgroundColor: presetHex }}
+                    >
+                      {isSelected && (
+                        <span className="flex items-center justify-center text-white">
+                          <CheckIcon />
+                        </span>
+                      )}
+                      <span className="sr-only">{presetLabel}</span>
+                    </button>
+                  </Tooltip>
                 )
               })}
             </div>

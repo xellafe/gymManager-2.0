@@ -22,7 +22,7 @@ export const checkboxClass =
 
 /** Testata di tabella (riga <thead>) e cella di intestazione. */
 export const theadClass = 'bg-gray-50/80 dark:bg-gray-800/40 border-y border-gray-100 dark:border-gray-800'
-export const thClass = 'px-6 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300'
+export const thClass = 'px-4 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300'
 
 /** Messaggio d'errore in un riquadro. */
 export const alertErrorClass =

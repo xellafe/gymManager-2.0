@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TipoIscrizioneRow, TipoAbbonamentoRow } from '../../../types/shared'
+import Tooltip from '../components/ui/Tooltip'
 import Badge from '../components/ui/Badge'
 import Button from '../components/ui/Button'
 import Modal from '../components/ui/Modal'
@@ -278,6 +279,8 @@ function TipoIscrizioneRow({
 }: TipoIscrizioneRowProps): React.JSX.Element {
   const { t } = useTranslation()
   const isAttivo = tipo.stato === 'attivo'
+  // Resta raggiungibile da tastiera anche se non disponibile, così il suggerimento spiega il perché
+  const inUso = tipo.assegnati_count > 0
 
   return (
     <tr className="bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800/40 transition-colors">
@@ -300,40 +303,46 @@ function TipoIscrizioneRow({
       </td>
       <td className="px-4 py-3">
         <div className="flex items-center justify-end gap-1">
-          <button
-            type="button"
-            onClick={onModifica}
-            title={t('catalogo.azioni.modifica')}
-            className="p-2 rounded-md text-gray-500 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-          >
-            <PencilIcon />
-            <span className="sr-only">{t('catalogo.azioni.modifica')}</span>
-          </button>
-          {isAttivo && (
+          <Tooltip testo={t('catalogo.azioni.modifica')}>
             <button
               type="button"
-              onClick={onInvalida}
-              title={t('catalogo.azioni.invalida')}
-              className="p-2 rounded-md text-gray-500 hover:text-yellow-600 dark:hover:text-yellow-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+              onClick={onModifica}
+              className="p-2 rounded-md text-gray-500 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
             >
-              <BanIcon />
-              <span className="sr-only">{t('catalogo.azioni.invalida')}</span>
+              <PencilIcon />
+              <span className="sr-only">{t('catalogo.azioni.modifica')}</span>
             </button>
+          </Tooltip>
+          {isAttivo && (
+            <Tooltip testo={t('catalogo.azioni.invalida')}>
+              <button
+                type="button"
+                onClick={onInvalida}
+                className="p-2 rounded-md text-gray-500 hover:text-yellow-600 dark:hover:text-yellow-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+              >
+                <BanIcon />
+                <span className="sr-only">{t('catalogo.azioni.invalida')}</span>
+              </button>
+            </Tooltip>
           )}
-          <button
-            type="button"
-            onClick={onElimina}
-            disabled={tipo.assegnati_count > 0}
-            title={
-              tipo.assegnati_count > 0
+          <Tooltip
+            testo={
+              inUso
                 ? t('catalogo.elimina_non_consentito', { count: tipo.assegnati_count })
                 : t('catalogo.azioni.elimina')
             }
-            className="p-2 rounded-md text-gray-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-gray-500 disabled:hover:bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+            descrive={inUso}
           >
-            <TrashIcon />
-            <span className="sr-only">{t('catalogo.azioni.elimina')}</span>
-          </button>
+            <button
+              type="button"
+              onClick={inUso ? undefined : onElimina}
+              aria-disabled={inUso}
+              className="p-2 rounded-md text-gray-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors aria-disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:hover:text-gray-500 aria-disabled:hover:bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+            >
+              <TrashIcon />
+              <span className="sr-only">{t('catalogo.azioni.elimina')}</span>
+            </button>
+          </Tooltip>
         </div>
       </td>
     </tr>
@@ -564,6 +573,8 @@ function TipoAbbonamentoRow({
 }: TipoAbbonamentoRowProps): React.JSX.Element {
   const { t } = useTranslation()
   const isAttivo = tipo.stato === 'attivo'
+  // Resta raggiungibile da tastiera anche se non disponibile, così il suggerimento spiega il perché
+  const inUso = tipo.assegnati_count > 0
 
   return (
     <tr className="bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800/40 transition-colors">
@@ -598,40 +609,46 @@ function TipoAbbonamentoRow({
       </td>
       <td className="px-4 py-3">
         <div className="flex items-center justify-end gap-1">
-          <button
-            type="button"
-            onClick={onModifica}
-            title={t('catalogo.azioni.modifica')}
-            className="p-2 rounded-md text-gray-500 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-          >
-            <PencilIcon />
-            <span className="sr-only">{t('catalogo.azioni.modifica')}</span>
-          </button>
-          {isAttivo && (
+          <Tooltip testo={t('catalogo.azioni.modifica')}>
             <button
               type="button"
-              onClick={onInvalida}
-              title={t('catalogo.azioni.invalida')}
-              className="p-2 rounded-md text-gray-500 hover:text-yellow-600 dark:hover:text-yellow-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+              onClick={onModifica}
+              className="p-2 rounded-md text-gray-500 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
             >
-              <BanIcon />
-              <span className="sr-only">{t('catalogo.azioni.invalida')}</span>
+              <PencilIcon />
+              <span className="sr-only">{t('catalogo.azioni.modifica')}</span>
             </button>
+          </Tooltip>
+          {isAttivo && (
+            <Tooltip testo={t('catalogo.azioni.invalida')}>
+              <button
+                type="button"
+                onClick={onInvalida}
+                className="p-2 rounded-md text-gray-500 hover:text-yellow-600 dark:hover:text-yellow-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+              >
+                <BanIcon />
+                <span className="sr-only">{t('catalogo.azioni.invalida')}</span>
+              </button>
+            </Tooltip>
           )}
-          <button
-            type="button"
-            onClick={onElimina}
-            disabled={tipo.assegnati_count > 0}
-            title={
-              tipo.assegnati_count > 0
+          <Tooltip
+            testo={
+              inUso
                 ? t('catalogo.elimina_non_consentito', { count: tipo.assegnati_count })
                 : t('catalogo.azioni.elimina')
             }
-            className="p-2 rounded-md text-gray-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-gray-500 disabled:hover:bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+            descrive={inUso}
           >
-            <TrashIcon />
-            <span className="sr-only">{t('catalogo.azioni.elimina')}</span>
-          </button>
+            <button
+              type="button"
+              onClick={inUso ? undefined : onElimina}
+              aria-disabled={inUso}
+              className="p-2 rounded-md text-gray-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors aria-disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:hover:text-gray-500 aria-disabled:hover:bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+            >
+              <TrashIcon />
+              <span className="sr-only">{t('catalogo.azioni.elimina')}</span>
+            </button>
+          </Tooltip>
         </div>
       </td>
     </tr>

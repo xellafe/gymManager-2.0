@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import Tooltip from './ui/Tooltip'
 
 export interface VoceSidebar<Id extends string> {
   id: Id
@@ -52,25 +53,25 @@ export default function Sidebar<Id extends string>({
   }
 
   const renderVoce = (voce: VoceSidebar<Id>): React.JSX.Element => (
-    <button
-      key={voce.id}
-      type="button"
-      data-testid={voce.testId}
-      onClick={() => onSeleziona(voce.id)}
-      aria-current={attiva === voce.id ? 'page' : undefined}
-      title={compressa ? voce.label : undefined}
-      className={[
-        'relative w-full shrink-0 flex items-center gap-4 min-h-10 rounded-lg text-sm font-medium transition-colors text-left whitespace-nowrap',
-        compressa ? 'justify-center' : 'px-3',
-        attiva === voce.id
-          ? 'bg-primary-50 text-primary-700'
-          : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100',
-      ].join(' ')}
-    >
-      <span className="shrink-0 w-5 h-5">{voce.icon}</span>
-      {/* Da compressa il nome resta per gli screen reader */}
-      <span className={compressa ? 'sr-only' : ''}>{voce.label}</span>
-    </button>
+    <Tooltip key={voce.id} testo={compressa ? voce.label : undefined} lato="destra">
+      <button
+        type="button"
+        data-testid={voce.testId}
+        onClick={() => onSeleziona(voce.id)}
+        aria-current={attiva === voce.id ? 'page' : undefined}
+        className={[
+          'relative w-full shrink-0 flex items-center gap-4 min-h-10 rounded-lg text-sm font-medium transition-colors text-left whitespace-nowrap',
+          compressa ? 'justify-center' : 'px-3',
+          attiva === voce.id
+            ? 'bg-primary-50 text-primary-700 dark:bg-primary-500/20 dark:text-primary-300'
+            : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100',
+        ].join(' ')}
+      >
+        <span className="shrink-0 w-5 h-5">{voce.icon}</span>
+        {/* Da compressa il nome resta per gli screen reader */}
+        <span className={compressa ? 'sr-only' : ''}>{voce.label}</span>
+      </button>
+    </Tooltip>
   )
 
   return (
@@ -92,23 +93,24 @@ export default function Sidebar<Id extends string>({
         {!compressa && (
           <span className="truncate text-base font-semibold text-gray-900 dark:text-gray-100">{t('app.name')}</span>
         )}
-        <button
-          type="button"
-          data-testid="sidebar-comprimi"
-          onClick={alterna}
-          aria-expanded={!compressa}
-          aria-label={etichettaComando}
-          title={etichettaComando}
-          className="shrink-0 flex items-center justify-center w-10 h-10 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
-        >
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M6 4.5h12A2.25 2.25 0 0120.25 6.75v10.5A2.25 2.25 0 0118 19.5H6a2.25 2.25 0 01-2.25-2.25V6.75A2.25 2.25 0 016 4.5zM9 4.5v15"
-            />
-          </svg>
-        </button>
+        <Tooltip testo={etichettaComando} lato="destra">
+          <button
+            type="button"
+            data-testid="sidebar-comprimi"
+            onClick={alterna}
+            aria-expanded={!compressa}
+            aria-label={etichettaComando}
+            className="shrink-0 flex items-center justify-center w-10 h-10 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
+          >
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M6 4.5h12A2.25 2.25 0 0120.25 6.75v10.5A2.25 2.25 0 0118 19.5H6a2.25 2.25 0 01-2.25-2.25V6.75A2.25 2.25 0 016 4.5zM9 4.5v15"
+              />
+            </svg>
+          </button>
+        </Tooltip>
       </div>
 
       <nav

@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Button from './Button'
+import Tooltip from './Tooltip'
 
 export interface VoceMenu {
   label: string
@@ -154,25 +155,26 @@ export default function MenuAzioni({ voci, etichetta, testo, 'data-testid': data
           </svg>
         </Button>
       ) : (
-        <button
-          ref={pulsante}
-          type="button"
-          onClick={() => setAperto((v) => !v)}
-          aria-haspopup="menu"
-          aria-expanded={aperto}
-          aria-controls={aperto ? menuId : undefined}
-          aria-label={etichetta}
-          title={etichetta}
-          disabled={vociAttive.length === 0}
-          data-testid={dataTestId}
-          className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:opacity-40 disabled:cursor-not-allowed"
-        >
-          <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-            <circle cx="4" cy="10" r="1.6" />
-            <circle cx="10" cy="10" r="1.6" />
-            <circle cx="16" cy="10" r="1.6" />
-          </svg>
-        </button>
+        <Tooltip testo={etichetta}>
+          <button
+            ref={pulsante}
+            type="button"
+            onClick={() => setAperto((v) => !v)}
+            aria-haspopup="menu"
+            aria-expanded={aperto}
+            aria-controls={aperto ? menuId : undefined}
+            aria-label={etichetta}
+            disabled={vociAttive.length === 0}
+            data-testid={dataTestId}
+            className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+              <circle cx="4" cy="10" r="1.6" />
+              <circle cx="10" cy="10" r="1.6" />
+              <circle cx="16" cy="10" r="1.6" />
+            </svg>
+          </button>
+        </Tooltip>
       )}
       {aperto &&
         posizione &&

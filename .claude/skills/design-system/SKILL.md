@@ -21,6 +21,7 @@ Obiettivo: interfaccia **moderna, pulita e professionale**, facile per un utente
 - Tabelle clienti con ricerca/filtri; schede di dettaglio.
 - Form con validazione inline e messaggi in italiano (via i18n).
 - Widget dashboard con drill-down al click.
+- Suggerimenti al passaggio del mouse: sempre `Tooltip` (`components/ui/Tooltip.tsx`), mai l'attributo `title` del browser. Se il testo spiega perché un'azione non è disponibile, usa `descrive` e `aria-disabled` al posto di `disabled`.
 - Badge di stato per scadenze (valido / in scadenza / scaduto).
 
 ## Accessibilità (di base)
