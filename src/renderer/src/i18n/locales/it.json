@@ -94,8 +94,6 @@
     "campi_obbligatori": "I campi contrassegnati con * sono obbligatori",
     "tabella_clienti": "Elenco clienti",
     "tabella_ricevute": "Elenco ricevute",
-    "tabella_iscrizioni": "Elenco iscrizioni",
-    "tabella_abbonamenti": "Elenco abbonamenti",
     "tabella_certificati": "Elenco certificati medici",
     "tabella_tipi_iscrizione": "Tipi di iscrizione",
     "tabella_tipi_abbonamento": "Tipi di abbonamento",
@@ -135,7 +133,6 @@
       "sezione_abbonamenti": "Abbonamenti",
       "sezione_ricevute": "Ricevute",
       "nessun_certificato": "Nessun certificato registrato",
-      "aggiorna_certificato": "Aggiorna certificato",
       "vedi_dettaglio": "Vedi dettaglio",
       "data_inserimento": "Data inserimento",
       "stato": "Stato",
@@ -146,13 +143,10 @@
       "errore_caricamento": "Errore durante il caricamento del cliente.",
       "errore_anonimizzazione": "Errore durante l'anonimizzazione del cliente.",
       "altre_azioni": "Altre azioni",
-      "tessera": "Tessera n. {{numero}}",
       "riepilogo_iscrizione": "Iscrizione",
-      "riepilogo_pagamenti": "Pagamenti",
       "riepilogo_abbonamenti": "Abbonamenti attivi",
       "riepilogo_nessun_abbonamento": "Nessuno",
       "fino_al": "fino al {{data}}",
-      "importo_da_incassare": "{{importo}} da incassare",
       "tutto_saldato": "Tutto saldato",
       "indirizzo": "Indirizzo",
       "indirizzo_per_ricevute": "Serve un indirizzo completo (via, CAP, città) per emettere le ricevute.",
@@ -160,7 +154,13 @@
       "eta_one": "{{count}} anno",
       "eta_other": "{{count}} anni",
       "cliente_dal": "Cliente dal {{data}}",
-      "collega_tutore": "Collega tutore"
+      "collega_tutore": "Collega tutore",
+      "riepilogo_da_incassare": "Da incassare",
+      "voci_one": "{{count}} voce",
+      "voci_other": "{{count}} voci",
+      "rinnova": "Rinnova",
+      "serve_iscrizione": "Serve un’iscrizione attiva per assegnare abbonamenti.",
+      "numero_tessera": "N° tessera"
     },
     "form": {
       "titolo_crea": "Nuovo cliente",
@@ -236,7 +236,7 @@
       "stato_in_scadenza": "In scadenza",
       "stato_scaduto": "Scaduto",
       "stato_assente": "Mancante",
-      "aggiorna": "Aggiorna certificato",
+      "aggiorna": "Aggiorna",
       "form_titolo": "Aggiorna certificato medico",
       "tipo_label": "Tipo certificato",
       "scadenza_label": "Data di scadenza",
@@ -244,7 +244,16 @@
       "errore_salvataggio": "Errore durante il salvataggio del certificato.",
       "descrizione_valido": "Il certificato è valido.",
       "descrizione_in_scadenza": "Il certificato è in scadenza entro i prossimi giorni.",
-      "descrizione_scaduto": "Il certificato è scaduto."
+      "descrizione_scaduto": "Il certificato è scaduto.",
+      "aggiungi": "Aggiungi",
+      "rimuovi": "Rimuovi",
+      "azioni": "Azioni per il certificato medico",
+      "scade_il": "Scade il {{data}}",
+      "scaduto_il": "Scaduto il {{data}}",
+      "form_titolo_aggiungi": "Aggiungi certificato medico",
+      "rimuovi_titolo": "Rimuovi certificato",
+      "rimuovi_messaggio": "Il certificato {{tipo}} (scadenza {{data}}) verrà rimosso e il cliente risulterà senza certificato medico.",
+      "errore_rimozione": "Errore durante la rimozione del certificato."
     },
     "import": {
       "pulsante": "Importa CSV",
@@ -365,14 +374,12 @@
     "invalida": "Invalida",
     "nessuna": "Nessuna iscrizione attiva",
     "assegna_prima": "Assegna prima un'iscrizione per poter aggiungere abbonamenti",
-    "storico": "Storico iscrizioni",
     "mostra_storico": "Mostra storico",
     "nascondi_storico": "Nascondi storico",
     "periodo": "Periodo",
     "prezzo": "Prezzo",
     "stato_pagamento": "Stato pagamento",
     "metodo_pagamento": "Metodo",
-    "tipo": "Tipo iscrizione",
     "invalida_conferma_titolo": "Invalida iscrizione",
     "invalida_conferma_msg": "L'iscrizione verrà invalidata. Confermi?",
     "errore_caricamento": "Errore durante il caricamento dell'iscrizione.",
@@ -850,17 +857,10 @@
     "invalida_conferma_msg": "L'abbonamento verrà invalidato. Confermi?",
     "errore_caricamento": "Errore durante il caricamento degli abbonamenti.",
     "errore_salvataggio": "Errore durante il salvataggio. Riprova.",
-    "warning_scadenza": "Scadenza oltre iscrizione",
     "stato": {
       "attivo": "Attivo",
       "scaduto": "Scaduto",
       "invalidato": "Invalidato"
-    },
-    "colonne": {
-      "tipo": "Tipo",
-      "periodo": "Periodo",
-      "stato": "Stato",
-      "prezzo": "Prezzo"
     },
     "form": {
       "tipo": "Tipo abbonamento",
@@ -871,7 +871,8 @@
       "stato_pagamento": "Stato pagamento",
       "metodo_pagamento": "Metodo di pagamento",
       "emetti_ricevuta": "Emetti ricevuta ora"
-    }
+    },
+    "avviso_oltre_iscrizione": "scade il {{scadenza}}, dopo la fine dell’iscrizione ({{fine}}). Puoi lasciarlo così o rinnovare l’iscrizione."
   },
   "sicurezza": {
     "password_label": "Master password",

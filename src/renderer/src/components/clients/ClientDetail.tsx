@@ -11,32 +11,29 @@ import type {
   TipoIscrizioneRow,
 } from '../../../../types/shared'
 import { useSettings } from '../../context/SettingsContext'
-import {
-  isMinorenne,
-  formatNomeCliente,
-  calcolaEta,
-  formatIndirizzo,
-  indirizzoIntestatarioCompleto,
-  totaleDaIncassare,
-} from '../../utils/dominio'
-import { formatData, formatValuta } from '../../utils/formato'
-import Badge, { type BadgeVariant } from '../ui/Badge'
+import { formatNomeCliente, totaleDaIncassare } from '../../utils/dominio'
+import { formatData } from '../../utils/formato'
 import Button from '../ui/Button'
-import Section from '../ui/Section'
-import Spinner from '../ui/Spinner'
-import MenuAzioni from '../ui/MenuAzioni'
-import PallinoColore from '../ui/PallinoColore'
+import MenuAzioni, { type VoceMenu } from '../ui/MenuAzioni'
 import Modal from '../ui/Modal'
 import ConfirmDialog from '../ui/ConfirmDialog'
-import ClientBadge, { getStatoCert } from './ClientBadge'
+import { AzioniTestata, TitoloTestata } from '../ui/Testata'
+import { getStatoCert } from './ClientBadge'
 import ClientForm from './ClientForm'
 import CertificatoForm from '../certificati/CertificatoForm'
 import AssegnaIscrizioneForm from '../memberships/AssegnaIscrizioneForm'
 import AssegnaAbbonamentoForm from '../memberships/AssegnaAbbonamentoForm'
 import EmittiRicevutaForm from '../receipts/EmittiRicevutaForm'
-import { parametriAnnullamento } from '../../utils/ricevute'
-import { apriPdfBase64 } from '../../utils/pdf'
+import { numeroRicevuta, parametriAnnullamento } from '../../utils/ricevute'
+import { apriPdfBase64, scaricaPdfBase64 } from '../../utils/pdf'
 import Icona from '../ui/Icona'
+import { CampiDate, type Date2 } from './dettaglio/comuni'
+import RiepilogoCliente from './dettaglio/RiepilogoCliente'
+import SezioneIscrizione from './dettaglio/SezioneIscrizione'
+import SezioneAbbonamenti from './dettaglio/SezioneAbbonamenti'
+import SezioneRicevute from './dettaglio/SezioneRicevute'
+import SezioneCertificato from './dettaglio/SezioneCertificato'
+import SezioneAnagrafica from './dettaglio/SezioneAnagrafica'
 
 interface ClientDetailProps {
   clienteId: number
@@ -44,60 +41,6 @@ interface ClientDetailProps {
   onClienteUpdated: () => void
   /** Apre il dettaglio di un altro cliente (tutore o tutelato). */
   onOpenCliente: (id: number) => void
-}
-
-// ── Componenti di presentazione ──────────────────────────────────────────────
-
-interface InfoRowProps {
-  label: string
-  value?: string | null
-  children?: React.ReactNode
-}
-
-/** Coppia etichetta/valore impilata: l'etichetta sopra, il valore sotto. */
-function InfoRow({ label, value, children }: InfoRowProps): React.JSX.Element {
-  return (
-    <div className="min-w-0">
-      <dt className="text-xs font-medium text-gray-500 dark:text-gray-400">{label}</dt>
-      <dd className="mt-1 text-sm text-gray-900 dark:text-gray-100 break-words">{children ?? (value || '—')}</dd>
-    </div>
-  )
-}
-
-function PagamentoBadge({ stato }: { stato: 'pagato' | 'da_incassare' }): React.JSX.Element {
-  const { t } = useTranslation()
-  return (
-    <Badge variant={stato === 'pagato' ? 'success' : 'warning'}>
-      {t(`iscrizioni.pagamento.${stato}`)}
-    </Badge>
-  )
-}
-
-/** Pulsante testuale per mostrare/nascondere uno storico. */
-function StoricoToggle({ aperto, conteggio, onToggle }: { aperto: boolean; conteggio: number; onToggle: () => void }): React.JSX.Element {
-  const { t } = useTranslation()
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-expanded={aperto}
-      className="inline-flex items-center gap-1 text-sm font-medium text-primary-600 dark:text-primary-400 hover:underline underline-offset-2 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-    >
-      <Icona nome="chevron-down" misura={16} className={`transition-transform ${aperto ? 'rotate-180' : ''}`} />
-      {aperto ? t('iscrizioni.nascondi_storico') : t('iscrizioni.mostra_storico')} ({conteggio})
-    </button>
-  )
-}
-
-const inputDataClass =
-  'px-3 py-2 text-sm rounded-lg border w-full border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:opacity-50'
-
-function badgeStatoIscrizione(stato: string): BadgeVariant {
-  return stato === 'attiva' ? 'success' : stato === 'scaduta' ? 'warning' : 'neutral'
-}
-
-function badgeStatoAbbonamento(stato: string): BadgeVariant {
-  return stato === 'attivo' ? 'success' : stato === 'scaduto' ? 'warning' : 'neutral'
 }
 
 export default function ClientDetail({
@@ -120,6 +63,9 @@ export default function ClientDetail({
 
   const [showEditModal, setShowEditModal] = useState(false)
   const [showCertModal, setShowCertModal] = useState(false)
+  const [showRimuoviCert, setShowRimuoviCert] = useState(false)
+  const [isRimuovendoCert, setIsRimuovendoCert] = useState(false)
+  const [erroreRimuoviCert, setErroreRimuoviCert] = useState(false)
   const [showAnonDialog, setShowAnonDialog] = useState(false)
   const [isAnonimizzando, setIsAnonimizzando] = useState(false)
 
@@ -129,15 +75,12 @@ export default function ClientDetail({
   const [tipiIscrizione, setTipiIscrizione] = useState<TipoIscrizioneRow[]>([])
   const [isLoadingIscrizione, setIsLoadingIscrizione] = useState(true)
   const [showAssegnaIscrizione, setShowAssegnaIscrizione] = useState(false)
-  const [showStoricoIscrizioni, setShowStoricoIscrizioni] = useState(false)
-  const [showModificaDateIscrizione, setShowModificaDateIscrizione] = useState(false)
   const [invalidaIscrizioneTarget, setInvalidaIscrizioneTarget] =
     useState<IscrizioneClienteRow | null>(null)
   const [isInvalidandoIscrizione, setIsInvalidandoIscrizione] = useState(false)
 
-  // Date inline per modifica
-  const [editDataInizio, setEditDataInizio] = useState('')
-  const [editDataScadenza, setEditDataScadenza] = useState('')
+  // Date in modifica sotto l'iscrizione; null se chiuse
+  const [dateIscrizione, setDateIscrizione] = useState<Date2 | null>(null)
   const [isSavingDate, setIsSavingDate] = useState(false)
 
   // ── Stato abbonamenti ──────────────────────────────────────────────────────
@@ -145,14 +88,12 @@ export default function ClientDetail({
   const [tipiAbbonamento, setTipiAbbonamento] = useState<TipoAbbonamentoRow[]>([])
   const [isLoadingAbbonamenti, setIsLoadingAbbonamenti] = useState(true)
   const [showAssegnaAbbonamento, setShowAssegnaAbbonamento] = useState(false)
-  const [showStoricoAbbonamenti, setShowStoricoAbbonamenti] = useState(false)
   const [invalidaAbbonamentoTarget, setInvalidaAbbonamentoTarget] =
     useState<AbbonamentoClienteRow | null>(null)
   const [isInvalidandoAbbonamento, setIsInvalidandoAbbonamento] = useState(false)
   const [modificaDateAbbTarget, setModificaDateAbbTarget] =
     useState<AbbonamentoClienteRow | null>(null)
-  const [editAbbDataInizio, setEditAbbDataInizio] = useState('')
-  const [editAbbDataScadenza, setEditAbbDataScadenza] = useState('')
+  const [dateAbb, setDateAbb] = useState<Date2>({ inizio: '', scadenza: '' })
   const [isSavingDateAbb, setIsSavingDateAbb] = useState(false)
 
   // ── Stato ricevute ─────────────────────────────────────────────────────────
@@ -166,6 +107,8 @@ export default function ClientDetail({
   const [isAnnullandoRicevuta, setIsAnnullandoRicevuta] = useState(false)
   const [pdfLoadingId, setPdfLoadingId] = useState<number | null>(null)
   const [pdfErrorId, setPdfErrorId] = useState<number | null>(null)
+  /** Voci senza ricevuta, come «abbonamento-12»: solo per loro si propone di emetterla. */
+  const [senzaRicevuta, setSenzaRicevuta] = useState<Set<string>>(new Set())
 
   const loadCliente = useCallback(async (): Promise<void> => {
     setIsLoadingCliente(true)
@@ -252,6 +195,14 @@ export default function ClientDetail({
     void loadRicevute()
   }, [loadRicevute])
 
+  // Si rilegge quando cambiano voci o ricevute
+  useEffect(() => {
+    window.api.ricevute
+      .vociPagabili(clienteId)
+      .then((voci) => setSenzaRicevuta(new Set(voci.map((v) => `${v.tipo}-${v.riferimentoId}`))))
+      .catch(() => setSenzaRicevuta(new Set()))
+  }, [clienteId, storicoIscrizioni, abbonamenti, ricevute])
+
   /** Esegue un'azione e, se fallisce, mostra l'errore invece di ignorarlo. */
   async function eseguiAzione(azione: () => Promise<void>): Promise<void> {
     setErroreAzione(false)
@@ -290,17 +241,17 @@ export default function ClientDetail({
   }
 
   async function handleSalvaDateIscrizione(): Promise<void> {
-    if (!iscrizioneAttiva) return
+    if (!iscrizioneAttiva || !dateIscrizione) return
     setIsSavingDate(true)
     await eseguiAzione(async () => {
       const updated = await window.api.iscrizioni.updateDate(
         iscrizioneAttiva.id,
-        editDataInizio,
-        editDataScadenza,
+        dateIscrizione.inizio,
+        dateIscrizione.scadenza,
       )
       setIscrizioneAttiva(updated)
       setStoricoIscrizioni((prev) => prev.map((i) => (i.id === updated.id ? updated : i)))
-      setShowModificaDateIscrizione(false)
+      setDateIscrizione(null)
     })
     setIsSavingDate(false)
   }
@@ -322,8 +273,8 @@ export default function ClientDetail({
     await eseguiAzione(async () => {
       const updated = await window.api.abbonamenti.updateDate(
         modificaDateAbbTarget.id,
-        editAbbDataInizio,
-        editAbbDataScadenza,
+        dateAbb.inizio,
+        dateAbb.scadenza,
       )
       setAbbonamenti((prev) => prev.map((a) => (a.id === updated.id ? updated : a)))
       setModificaDateAbbTarget(null)
@@ -331,13 +282,11 @@ export default function ClientDetail({
     setIsSavingDateAbb(false)
   }
 
-  /** Apre un PDF (stringa base64) in una nuova finestra */
-  async function handleVisualizzaPdf(ricevuta: RicevutaRow): Promise<void> {
+  async function conPdf(ricevuta: RicevutaRow, azione: (base64: string) => void): Promise<void> {
     setPdfLoadingId(ricevuta.id)
     setPdfErrorId(null)
     try {
-      const base64 = await window.api.pdf.genera({ ricevutaId: ricevuta.id })
-      apriPdfBase64(base64)
+      azione(await window.api.pdf.genera({ ricevutaId: ricevuta.id }))
     } catch {
       setPdfErrorId(ricevuta.id)
     } finally {
@@ -401,6 +350,78 @@ export default function ClientDetail({
       prev ? { ...prev, cert_scadenza: cert.data_scadenza, cert_tipo: cert.tipo } : prev,
     )
     setShowCertModal(false)
+    onClienteUpdated()
+  }
+
+  function chiudiRimuoviCert(): void {
+    setShowRimuoviCert(false)
+    setErroreRimuoviCert(false)
+  }
+
+  async function handleRimuoviCert(): Promise<void> {
+    setIsRimuovendoCert(true)
+    setErroreRimuoviCert(false)
+    try {
+      await window.api.certificati.rimuovi(clienteId)
+      setCertificati([])
+      setCliente((prev) => (prev ? { ...prev, cert_scadenza: null, cert_tipo: null } : prev))
+      chiudiRimuoviCert()
+      onClienteUpdated()
+    } catch {
+      setErroreRimuoviCert(true)
+    } finally {
+      setIsRimuovendoCert(false)
+    }
+  }
+
+  function emettiRicevutaPer(tipo: 'iscrizione' | 'abbonamento', riferimentoId: number): void {
+    setRicevutaPreselect({ tipo, riferimentoId })
+    setShowEmittiRicevuta(true)
+  }
+
+  function voceEmetti(tipo: 'iscrizione' | 'abbonamento', id: number): VoceMenu[] {
+    return senzaRicevuta.has(`${tipo}-${id}`)
+      ? [{ label: t('ricevute.nuova'), onClick: () => emettiRicevutaPer(tipo, id) }]
+      : []
+  }
+
+  function vociIscrizione(iscrizione: IscrizioneClienteRow): VoceMenu[] {
+    return [
+      {
+        label:
+          iscrizione.stato_pagamento === 'da_incassare'
+            ? t('iscrizioni.segna_pagato')
+            : t('iscrizioni.segna_da_incassare'),
+        onClick: () => handleTogglePagamentoIscrizione(iscrizione),
+      },
+      ...voceEmetti('iscrizione', iscrizione.id),
+      {
+        label: t('iscrizioni.modifica_date'),
+        onClick: () => setDateIscrizione({ inizio: iscrizione.data_inizio, scadenza: iscrizione.data_scadenza }),
+      },
+      { label: t('iscrizioni.invalida'), onClick: () => setInvalidaIscrizioneTarget(iscrizione), pericolosa: true },
+    ]
+  }
+
+  function vociAbbonamento(abb: AbbonamentoClienteRow): VoceMenu[] {
+    return [
+      {
+        label:
+          abb.stato_pagamento === 'da_incassare'
+            ? t('abbonamenti.segna_pagato')
+            : t('abbonamenti.segna_da_incassare'),
+        onClick: () => handleTogglePagamentoAbbonamento(abb),
+      },
+      ...voceEmetti('abbonamento', abb.id),
+      {
+        label: t('abbonamenti.modifica_date'),
+        onClick: () => {
+          setDateAbb({ inizio: abb.data_inizio, scadenza: abb.data_scadenza })
+          setModificaDateAbbTarget(abb)
+        },
+      },
+      { label: t('abbonamenti.invalida'), onClick: () => setInvalidaAbbonamentoTarget(abb), pericolosa: true },
+    ]
   }
 
   // ── Stati loading / error ─────────────────────────────────────────────────
@@ -433,9 +454,7 @@ export default function ClientDetail({
 
   // ── Dati derivati ─────────────────────────────────────────────────────────
 
-  const minorenne = isMinorenne(cliente.data_nascita)
   const anonimizzato = cliente.stato === 'anonimizzato'
-  const mascherato = (valore: string | null): string | null => (anonimizzato ? '***' : valore)
 
   // Certificato corrente = l'ultimo registrato: "Aggiorna" sostituisce il precedente anche a parità di scadenza
   const certCorrente =
@@ -443,165 +462,60 @@ export default function ClientDetail({
       ? certificati.reduce((a, b) => (a.id > b.id ? a : b))
       : null
 
-  const statoCert = getStatoCert(
-    certCorrente?.data_scadenza ?? cliente.cert_scadenza,
-    expiryWarningDaysCertificates,
-  )
+  const scadenzaCert = certCorrente?.data_scadenza ?? cliente.cert_scadenza ?? null
+  const statoCert = getStatoCert(scadenzaCert, expiryWarningDaysCertificates)
 
   const nomeTipoIscrizione = (id: number): string =>
     tipiIscrizione.find((ti) => ti.id === id)?.nome ?? `#${id}`
   const tipoAbbonamento = (id: number): TipoAbbonamentoRow | undefined =>
     tipiAbbonamento.find((ta) => ta.id === id)
+  const nomeTipoAbbonamento = (id: number): string => tipoAbbonamento(id)?.nome ?? `#${id}`
 
   const abbonamentiAttivi = abbonamenti.filter((a) => a.stato === 'attivo')
-  const storicoAbbonamenti = abbonamenti.filter((a) => a.stato !== 'attivo')
 
-  const riepilogoPronto = !isLoadingIscrizione && !isLoadingAbbonamenti
-  const daIncassare = totaleDaIncassare([...storicoIscrizioni, ...abbonamenti])
+  // Voci con un importo ancora da incassare, per la fascia in cima
+  const sospesi = [
+    ...storicoIscrizioni.map((i) => ({ ...i, nome: nomeTipoIscrizione(i.tipo_iscrizione_id) })),
+    ...abbonamenti.map((a) => ({ ...a, nome: nomeTipoAbbonamento(a.tipo_abbonamento_id) })),
+  ].filter((v) => totaleDaIncassare([v]) > 0)
+  const daIncassare =
+    isLoadingIscrizione || isLoadingAbbonamenti
+      ? null
+      : { totale: totaleDaIncassare(sospesi), voci: sospesi.map((v) => v.nome) }
 
-  const eta = calcolaEta(cliente.data_nascita)
-  const indirizzo = formatIndirizzo(cliente)
-  const haTutore = cliente.tutore_id != null
-  // Il minore con tutore riceve ricevute intestate al tutore: conta l'indirizzo del tutore.
-  const indirizzoRicevuteMancante = !anonimizzato && !indirizzoIntestatarioCompleto(cliente)
+  const nome = anonimizzato ? '*** ***' : formatNomeCliente(cliente)
 
   // ── Render ────────────────────────────────────────────────────────────────
 
   return (
     <div className="space-y-6">
-      {/* Breadcrumb / torna indietro */}
-      <div>
-        <button
-          type="button"
-          onClick={onBack}
-          className="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-        >
-          <Icona nome="chevron-left" misura={16} />
-          {t('clienti.titolo')}
-        </button>
-      </div>
+      <TitoloTestata indietro={{ etichetta: t('clienti.titolo'), onClick: onBack }}>
+        {/* Un nome lungo va su due righe, che nella testata ci stanno, invece di essere troncato */}
+        <span title={nome} className="line-clamp-2 whitespace-normal [overflow-wrap:anywhere]">{nome}</span>
+      </TitoloTestata>
 
-      {/* Intestazione: identità, azioni principali e riepilogo dello stato */}
-      <header className="card px-6 py-6">
-        <div className="flex flex-col lg:flex-row lg:items-start gap-4">
-          <div className="flex-1 min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">
-                {anonimizzato ? '*** ***' : formatNomeCliente(cliente)}
-              </h2>
-              {minorenne && !anonimizzato && (
-                <Badge variant="info">{t('clienti.dettaglio.minorenne')}</Badge>
-              )}
-              {anonimizzato && (
-                <Badge variant="neutral">{t('clienti.dettaglio.stato_anonimizzato')}</Badge>
-              )}
-            </div>
-            {cliente.numero_tessera && (
-              <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                {t('clienti.dettaglio.tessera', { numero: cliente.numero_tessera })}
-              </p>
-            )}
-          </div>
-
-          {!anonimizzato && (
-            <div className="flex flex-wrap gap-2 shrink-0">
-              <Button variant="secondary" onClick={() => setShowEditModal(true)}>
-                {t('clienti.dettaglio.modifica')}
-              </Button>
-              <Button
-                variant="primary"
-                onClick={() => setShowEmittiRicevuta(true)}
-                data-testid="btn-nuova-ricevuta"
-              >
-                <Icona nome="file-text" />
-                {t('ricevute.nuova')}
-              </Button>
-              <MenuAzioni
-                testo={t('clienti.dettaglio.altre_azioni')}
-                etichetta={t('clienti.dettaglio.altre_azioni')}
-                data-testid="btn-altre-azioni"
-                voci={[
-                  { label: t('clienti.dettaglio.anonimizza'), onClick: () => setShowAnonDialog(true), pericolosa: true },
-                ]}
-              />
-            </div>
-          )}
-        </div>
-
-        {!anonimizzato && (
-          <dl
-            className="mt-6 pt-4 border-t border-gray-100 dark:border-gray-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
-            data-testid="riepilogo-cliente"
-          >
-            <div>
-              <dt className="text-xs font-medium text-gray-500 dark:text-gray-400">
-                {t('clienti.dettaglio.riepilogo_iscrizione')}
-              </dt>
-              <dd className="mt-1 flex flex-wrap items-center gap-2 text-sm text-gray-900 dark:text-gray-100">
-                {isLoadingIscrizione ? (
-                  '…'
-                ) : iscrizioneAttiva ? (
-                  <>
-                    <Badge variant="success">{t('iscrizioni.stato.attiva')}</Badge>
-                    {t('clienti.dettaglio.fino_al', { data: formatData(iscrizioneAttiva.data_scadenza) })}
-                  </>
-                ) : (
-                  <Badge variant="warning">{t('iscrizioni.stato.assente')}</Badge>
-                )}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium text-gray-500 dark:text-gray-400">
-                {t('clienti.dettaglio.sezione_certificato')}
-              </dt>
-              <dd className="mt-1 flex flex-wrap items-center gap-2 text-sm text-gray-900 dark:text-gray-100">
-                <ClientBadge statoCert={statoCert} />
-                {certCorrente && t('clienti.dettaglio.fino_al', { data: formatData(certCorrente.data_scadenza) })}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium text-gray-500 dark:text-gray-400">
-                {t('clienti.dettaglio.riepilogo_abbonamenti')}
-              </dt>
-              <dd className="mt-1 text-sm text-gray-900 dark:text-gray-100" data-testid="riepilogo-abbonamenti">
-                {isLoadingAbbonamenti ? (
-                  '…'
-                ) : abbonamentiAttivi.length === 0 ? (
-                  <span className="text-gray-600 dark:text-gray-400">{t('clienti.dettaglio.riepilogo_nessun_abbonamento')}</span>
-                ) : (
-                  <ul className="space-y-1">
-                    {abbonamentiAttivi.map((abb) => {
-                      const tipo = tipoAbbonamento(abb.tipo_abbonamento_id)
-                      return (
-                        <li key={abb.id} className="flex items-center gap-2 min-w-0">
-                          <PallinoColore colore={tipo?.colore} />
-                          <span className="truncate">{tipo?.nome ?? `#${abb.tipo_abbonamento_id}`}</span>
-                        </li>
-                      )
-                    })}
-                  </ul>
-                )}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium text-gray-500 dark:text-gray-400">
-                {t('clienti.dettaglio.riepilogo_pagamenti')}
-              </dt>
-              <dd className="mt-1 flex flex-wrap items-center gap-2 text-sm text-gray-900 dark:text-gray-100">
-                {!riepilogoPronto ? (
-                  '…'
-                ) : daIncassare > 0 ? (
-                  <Badge variant="warning">
-                    {t('clienti.dettaglio.importo_da_incassare', { importo: formatValuta(daIncassare) })}
-                  </Badge>
-                ) : (
-                  <Badge variant="success">{t('clienti.dettaglio.tutto_saldato')}</Badge>
-                )}
-              </dd>
-            </div>
-          </dl>
-        )}
-      </header>
+      {!anonimizzato && (
+        <AzioniTestata>
+          <Button onClick={() => setShowEditModal(true)}>{t('clienti.dettaglio.modifica')}</Button>
+          <Button variant="primary" onClick={() => setShowEmittiRicevuta(true)} data-testid="btn-nuova-ricevuta">
+            {t('ricevute.nuova')}
+          </Button>
+          <MenuAzioni
+            testo={t('clienti.dettaglio.altre_azioni')}
+            etichetta={t('clienti.dettaglio.altre_azioni')}
+            data-testid="btn-altre-azioni"
+            voci={[
+              {
+                label: t('abbonamenti.assegna'),
+                onClick: () => setShowAssegnaAbbonamento(true),
+                disabled: !iscrizioneAttiva,
+                motivo: t('iscrizioni.assegna_prima'),
+              },
+              { label: t('clienti.dettaglio.anonimizza'), onClick: () => setShowAnonDialog(true), pericolosa: true },
+            ]}
+          />
+        </AzioniTestata>
+      )}
 
       {/* Errore di un'azione: mai ignorato in silenzio */}
       {erroreAzione && (
@@ -621,552 +535,70 @@ export default function ClientDetail({
         </div>
       )}
 
-      {/* Colonna operativa (sinistra) e dati di riferimento (destra) sugli schermi larghi */}
-      <div className="grid gap-6 items-start min-[1400px]:grid-cols-[minmax(0,1fr)_22rem]">
+      {!anonimizzato && (
+        <RiepilogoCliente
+          daIncassare={daIncassare}
+          iscrizione={isLoadingIscrizione ? undefined : iscrizioneAttiva}
+          certificato={{ stato: statoCert, scadenza: scadenzaCert }}
+          abbonamenti={
+            isLoadingAbbonamenti ? null : abbonamentiAttivi.map((a) => nomeTipoAbbonamento(a.tipo_abbonamento_id))
+          }
+        />
+      )}
+
+      {/* Colonna operativa a sinistra, dati di riferimento a destra */}
+      <div className="grid gap-6 items-start min-[1200px]:grid-cols-[minmax(0,1fr)_288px]">
         <div className="space-y-6 min-w-0">
-          {/* ── Iscrizione ─────────────────────────────────────────────── */}
-          <Section title={t('clienti.dettaglio.sezione_iscrizione')} data-testid="tab-iscrizioni">
-            {isLoadingIscrizione ? (
-              <Spinner />
-            ) : (
-              <div className="space-y-4">
-                {iscrizioneAttiva ? (
-                  <>
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                      <div className="flex flex-1 min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
-                        <p className="text-base font-medium text-gray-900 dark:text-gray-100">
-                          {nomeTipoIscrizione(iscrizioneAttiva.tipo_iscrizione_id)}
-                        </p>
-                        <Badge
-                          data-testid={iscrizioneAttiva.stato === 'attiva' ? 'badge-iscrizione-attiva' : undefined}
-                          variant={badgeStatoIscrizione(iscrizioneAttiva.stato)}
-                        >
-                          {t(`iscrizioni.stato.${iscrizioneAttiva.stato}`)}
-                        </Badge>
-                        <span className="text-sm text-gray-600 dark:text-gray-400 tabular-nums whitespace-nowrap">
-                          {formatData(iscrizioneAttiva.data_inizio)} → {formatData(iscrizioneAttiva.data_scadenza)}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-4">
-                        <span className="text-base font-medium tabular-nums text-gray-900 dark:text-gray-100">
-                          {formatValuta(iscrizioneAttiva.prezzo)}
-                        </span>
-                        <PagamentoBadge stato={iscrizioneAttiva.stato_pagamento} />
-                        {!anonimizzato && (
-                          <MenuAzioni
-                            etichetta={t('common.azioni_per', { nome: nomeTipoIscrizione(iscrizioneAttiva.tipo_iscrizione_id) })}
-                            data-testid="btn-azioni-iscrizione"
-                            voci={[
-                              {
-                                label:
-                                  iscrizioneAttiva.stato_pagamento === 'da_incassare'
-                                    ? t('iscrizioni.segna_pagato')
-                                    : t('iscrizioni.segna_da_incassare'),
-                                onClick: () => handleTogglePagamentoIscrizione(iscrizioneAttiva),
-                              },
-                              {
-                                label: t('iscrizioni.rinnova'),
-                                onClick: () => setShowAssegnaIscrizione(true),
-                                'data-testid': 'btn-nuova-iscrizione',
-                              },
-                              {
-                                label: t('iscrizioni.modifica_date'),
-                                onClick: () => {
-                                  setEditDataInizio(iscrizioneAttiva.data_inizio)
-                                  setEditDataScadenza(iscrizioneAttiva.data_scadenza)
-                                  setShowModificaDateIscrizione(true)
-                                },
-                              },
-                              {
-                                label: t('iscrizioni.invalida'),
-                                onClick: () => setInvalidaIscrizioneTarget(iscrizioneAttiva),
-                                pericolosa: true,
-                              },
-                            ]}
-                          />
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Modifica date inline */}
-                    {showModificaDateIscrizione && (
-                      <div className="rounded-lg border border-gray-200 dark:border-gray-700 p-4 space-y-4 bg-gray-50 dark:bg-gray-800/40">
-                        <div className="grid grid-cols-2 gap-4">
-                          <div>
-                            <label htmlFor="iscr-data-inizio" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                              {t('iscrizioni.form.data_inizio')}
-                            </label>
-                            <input
-                              id="iscr-data-inizio"
-                              type="date"
-                              value={editDataInizio}
-                              onChange={(e) => setEditDataInizio(e.target.value)}
-                              disabled={isSavingDate}
-                              className={inputDataClass}
-                            />
-                          </div>
-                          <div>
-                            <label htmlFor="iscr-data-scadenza" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                              {t('iscrizioni.form.data_scadenza')}
-                            </label>
-                            <input
-                              id="iscr-data-scadenza"
-                              type="date"
-                              value={editDataScadenza}
-                              onChange={(e) => setEditDataScadenza(e.target.value)}
-                              disabled={isSavingDate}
-                              className={inputDataClass}
-                            />
-                          </div>
-                        </div>
-                        <div className="flex justify-end gap-2">
-                          <Button size="sm" onClick={() => setShowModificaDateIscrizione(false)} disabled={isSavingDate}>
-                            {t('common.cancel')}
-                          </Button>
-                          <Button size="sm" variant="primary" onClick={() => void handleSalvaDateIscrizione()} disabled={isSavingDate}>
-                            {isSavingDate ? t('common.loading') : t('common.save')}
-                          </Button>
-                        </div>
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-                    <p className="text-sm text-gray-600 dark:text-gray-400 flex-1">{t('iscrizioni.nessuna')}</p>
-                    {!anonimizzato && (
-                      <Button variant="primary" onClick={() => setShowAssegnaIscrizione(true)} data-testid="btn-nuova-iscrizione">
-                        {t('iscrizioni.assegna')}
-                      </Button>
-                    )}
-                  </div>
-                )}
-
-                {/* Storico espandibile (anche senza iscrizione attiva) */}
-                {storicoIscrizioni.length > 0 && (
-                  <div>
-                    <StoricoToggle
-                      aperto={showStoricoIscrizioni}
-                      conteggio={storicoIscrizioni.length}
-                      onToggle={() => setShowStoricoIscrizioni((v) => !v)}
-                    />
-                    {showStoricoIscrizioni && (
-                      <div className="mt-4 rounded-lg border border-gray-200 dark:border-gray-700 overflow-x-auto">
-                        <table className="w-full text-sm">
-                          <caption className="sr-only">{t('common.tabella_iscrizioni')}</caption>
-                          <thead className="bg-gray-50 dark:bg-gray-800/60">
-                            <tr>
-                              <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-gray-600 dark:text-gray-300">{t('iscrizioni.tipo')}</th>
-                              <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-gray-600 dark:text-gray-300">{t('iscrizioni.periodo')}</th>
-                              <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-gray-600 dark:text-gray-300">{t('catalogo.colonne.stato')}</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-                            {storicoIscrizioni.map((iscr) => (
-                              <tr key={iscr.id}>
-                                <td className="px-3 py-2 text-gray-800 dark:text-gray-200">{nomeTipoIscrizione(iscr.tipo_iscrizione_id)}</td>
-                                <td className="px-3 py-2 text-gray-600 dark:text-gray-400 whitespace-nowrap">
-                                  {formatData(iscr.data_inizio)} → {formatData(iscr.data_scadenza)}
-                                </td>
-                                <td className="px-3 py-2">
-                                  <Badge variant={badgeStatoIscrizione(iscr.stato)}>{t(`iscrizioni.stato.${iscr.stato}`)}</Badge>
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-          </Section>
-
-          {/* ── Abbonamenti ────────────────────────────────────────────── */}
-          <Section
-            title={t('clienti.dettaglio.sezione_abbonamenti')}
-            data-testid="tab-abbonamenti"
-            flush
-            actions={
-              !anonimizzato && (
-                <Button
-                  size="sm"
-                  variant={iscrizioneAttiva ? 'primary' : 'secondary'}
-                  data-testid="btn-nuovo-abbonamento"
-                  onClick={() => { if (iscrizioneAttiva) setShowAssegnaAbbonamento(true) }}
-                  aria-disabled={!iscrizioneAttiva}
-                  aria-describedby={!iscrizioneAttiva ? 'errore-no-iscrizione-msg' : undefined}
-                  className={iscrizioneAttiva ? '' : 'cursor-not-allowed text-gray-500 dark:text-gray-400'}
-                >
-                  {t('abbonamenti.assegna')}
-                </Button>
-              )
-            }
-          >
-            {isLoadingAbbonamenti ? (
-              <div className="px-6 py-4"><Spinner /></div>
-            ) : (
-              <div>
-                {!iscrizioneAttiva && !isLoadingIscrizione && !anonimizzato && (
-                  <div className="px-6 pt-4">
-                    <div
-                      data-testid="errore-no-iscrizione"
-                      id="errore-no-iscrizione-msg"
-                      className="flex items-start gap-2 px-4 py-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 text-sm text-amber-800 dark:text-amber-300"
-                    >
-                      <Icona nome="alert-triangle" />
-                      {t('iscrizioni.assegna_prima')}
-                    </div>
-                  </div>
-                )}
-
-                {abbonamentiAttivi.length === 0 ? (
-                  <p className="px-6 py-4 text-sm text-gray-600 dark:text-gray-400">{t('abbonamenti.nessuno')}</p>
-                ) : (
-                  <ul
-                    data-testid="lista-abbonamenti"
-                    className="divide-y divide-gray-100 dark:divide-gray-800"
-                  >
-                    {abbonamentiAttivi.map((abb) => {
-                      const tipo = tipoAbbonamento(abb.tipo_abbonamento_id)
-                      const superaIscrizione =
-                        iscrizioneAttiva !== null && abb.data_scadenza > iscrizioneAttiva.data_scadenza
-                      return (
-                        <li key={abb.id} className="px-6 py-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-                          <div className="flex flex-1 min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
-                            <PallinoColore colore={tipo?.colore} />
-                            <span className="text-base font-medium text-gray-900 dark:text-gray-100">
-                              {tipo?.nome ?? `#${abb.tipo_abbonamento_id}`}
-                            </span>
-                            <span className="text-sm text-gray-600 dark:text-gray-400 tabular-nums whitespace-nowrap">
-                              {formatData(abb.data_inizio)} → {formatData(abb.data_scadenza)}
-                            </span>
-                            {superaIscrizione && (
-                              <Badge variant="warning">
-                                <Icona nome="alert-triangle" misura={16} className="mr-1" />
-                                {t('abbonamenti.warning_scadenza')}
-                              </Badge>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-4">
-                            <span className="text-base font-medium tabular-nums text-gray-900 dark:text-gray-100">
-                              {formatValuta(abb.prezzo)}
-                            </span>
-                            <PagamentoBadge stato={abb.stato_pagamento} />
-                            {!anonimizzato && (
-                              <MenuAzioni
-                                etichetta={t('common.azioni_per', { nome: tipo?.nome ?? `#${abb.tipo_abbonamento_id}` })}
-                                data-testid="btn-azioni-abbonamento"
-                                voci={[
-                                  {
-                                    label:
-                                      abb.stato_pagamento === 'da_incassare'
-                                        ? t('abbonamenti.segna_pagato')
-                                        : t('abbonamenti.segna_da_incassare'),
-                                    onClick: () => handleTogglePagamentoAbbonamento(abb),
-                                  },
-                                  {
-                                    label: t('abbonamenti.modifica_date'),
-                                    onClick: () => {
-                                      setEditAbbDataInizio(abb.data_inizio)
-                                      setEditAbbDataScadenza(abb.data_scadenza)
-                                      setModificaDateAbbTarget(abb)
-                                    },
-                                  },
-                                  {
-                                    label: t('abbonamenti.invalida'),
-                                    onClick: () => setInvalidaAbbonamentoTarget(abb),
-                                    pericolosa: true,
-                                  },
-                                ]}
-                              />
-                            )}
-                          </div>
-                        </li>
-                      )
-                    })}
-                  </ul>
-                )}
-
-                {/* Storico abbonamenti (scaduti e invalidati) */}
-                {storicoAbbonamenti.length > 0 && (
-                  <div className="px-6 py-4 border-t border-gray-100 dark:border-gray-800">
-                    <StoricoToggle
-                      aperto={showStoricoAbbonamenti}
-                      conteggio={storicoAbbonamenti.length}
-                      onToggle={() => setShowStoricoAbbonamenti((v) => !v)}
-                    />
-                    {showStoricoAbbonamenti && (
-                      <div className="mt-4 rounded-lg border border-gray-200 dark:border-gray-700 overflow-x-auto">
-                        <table className="w-full text-sm">
-                          <caption className="sr-only">{t('common.tabella_abbonamenti')}</caption>
-                          <thead className="bg-gray-50 dark:bg-gray-800/60">
-                            <tr>
-                              <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-gray-600 dark:text-gray-300">{t('abbonamenti.colonne.tipo')}</th>
-                              <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-gray-600 dark:text-gray-300">{t('abbonamenti.colonne.periodo')}</th>
-                              <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-gray-600 dark:text-gray-300">{t('abbonamenti.colonne.stato')}</th>
-                              <th scope="col" className="px-3 py-2 text-right text-xs font-medium text-gray-600 dark:text-gray-300">{t('abbonamenti.colonne.prezzo')}</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-                            {storicoAbbonamenti.map((abb) => (
-                              <tr key={abb.id}>
-                                <td className="px-3 py-2 text-gray-800 dark:text-gray-200">
-                                  <span className="flex items-center gap-2">
-                                    <PallinoColore colore={tipoAbbonamento(abb.tipo_abbonamento_id)?.colore} />
-                                    {tipoAbbonamento(abb.tipo_abbonamento_id)?.nome ?? `#${abb.tipo_abbonamento_id}`}
-                                  </span>
-                                </td>
-                                <td className="px-3 py-2 text-gray-600 dark:text-gray-400 whitespace-nowrap">
-                                  {formatData(abb.data_inizio)} → {formatData(abb.data_scadenza)}
-                                </td>
-                                <td className="px-3 py-2">
-                                  <Badge variant={badgeStatoAbbonamento(abb.stato)}>{t(`abbonamenti.stato.${abb.stato}`)}</Badge>
-                                </td>
-                                <td className="px-3 py-2 text-right tabular-nums text-gray-800 dark:text-gray-200">
-                                  {formatValuta(abb.prezzo)}
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-          </Section>
-
-          {/* ── Ricevute ───────────────────────────────────────────────── */}
-          <Section title={t('clienti.dettaglio.sezione_ricevute')} data-testid="tab-ricevute" flush>
-            {isLoadingRicevute ? (
-              <div className="px-6 py-4"><Spinner /></div>
-            ) : ricevute.length === 0 ? (
-              <p className="px-6 py-4 text-sm text-gray-600 dark:text-gray-400">{t('ricevute.nessuna')}</p>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[640px] text-sm">
-                  <caption className="sr-only">{t('common.tabella_ricevute')}</caption>
-                  <thead className="border-b border-gray-200 dark:border-gray-700">
-                    <tr>
-                      <th scope="col" className="pl-6 pr-3 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300">{t('ricevute.colonne.numero')}</th>
-                      <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300">{t('ricevute.colonne.data')}</th>
-                      <th scope="col" className="px-3 py-3 text-right text-xs font-medium text-gray-600 dark:text-gray-300">{t('ricevute.colonne.importo')}</th>
-                      <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300">{t('ricevute.colonne.metodo')}</th>
-                      <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-600 dark:text-gray-300">{t('ricevute.colonne.stato')}</th>
-                      <th scope="col" className="pl-3 pr-6 py-3 text-right text-xs font-medium text-gray-600 dark:text-gray-300"><span className="sr-only">{t('common.actions')}</span></th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-                    {ricevute.map((r) => {
-                      const annullata = r.stato === 'annullata'
-                      return (
-                        <tr key={r.id} data-testid="ricevuta-id" data-id={r.id}>
-                          <td className="pl-6 pr-3 py-3 tabular-nums font-medium text-gray-900 dark:text-gray-100">
-                            <span data-testid="numero-ricevuta">{r.anno}-{r.numero}</span>
-                          </td>
-                          <td className="px-3 py-3 text-gray-700 dark:text-gray-300">{formatData(r.data_emissione)}</td>
-                          <td
-                            className={[
-                              'px-3 py-3 text-right tabular-nums font-medium',
-                              annullata ? 'line-through text-gray-500 dark:text-gray-400' : 'text-gray-900 dark:text-gray-100',
-                            ].join(' ')}
-                          >
-                            {formatValuta(r.totale)}
-                          </td>
-                          <td className="px-3 py-3 text-gray-700 dark:text-gray-300">
-                            {t(`iscrizioni.metodo.${r.metodo_pagamento}`, { defaultValue: r.metodo_pagamento })}
-                          </td>
-                          <td className="px-3 py-3">
-                            <Badge variant={annullata ? 'danger' : 'neutral'}>{t(`ricevute.stato.${r.stato}`)}</Badge>
-                          </td>
-                          <td className="pl-3 pr-6 py-3">
-                            <div className="flex flex-wrap items-center justify-end gap-2">
-                              {pdfErrorId === r.id && (
-                                <span role="alert" className="text-xs text-red-700 dark:text-red-400">
-                                  {t('ricevute.errore_pdf')}
-                                </span>
-                              )}
-                              <MenuAzioni
-                                etichetta={t('common.azioni_per', { nome: `${t('ricevute.colonne.numero')} ${r.anno}-${r.numero}` })}
-                                data-testid="btn-azioni-ricevuta"
-                                voci={[
-                                  {
-                                    label: `${t('ricevute.azioni.visualizza')} ${t('common.apre_nuova_finestra')}`,
-                                    onClick: () => void handleVisualizzaPdf(r),
-                                    disabled: pdfLoadingId === r.id,
-                                    'data-testid': 'btn-scarica-pdf',
-                                  },
-                                  ...(!annullata && !anonimizzato
-                                    ? [{ label: t('ricevute.azioni.annulla'), onClick: () => setAnnullaRicevutaTarget(r), pericolosa: true }]
-                                    : []),
-                                ]}
-                              />
-                            </div>
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </Section>
+          <SezioneIscrizione
+            isLoading={isLoadingIscrizione}
+            attiva={iscrizioneAttiva}
+            storico={storicoIscrizioni.filter((i) => i.id !== iscrizioneAttiva?.id)}
+            nomeTipo={nomeTipoIscrizione}
+            anonimizzato={anonimizzato}
+            onAssegna={() => setShowAssegnaIscrizione(true)}
+            voci={vociIscrizione}
+            date={dateIscrizione}
+            salvataggioDate={isSavingDate}
+            onDate={setDateIscrizione}
+            onSalvaDate={() => void handleSalvaDateIscrizione()}
+          />
+          <SezioneAbbonamenti
+            isLoading={isLoadingAbbonamenti}
+            attivi={abbonamentiAttivi}
+            storico={abbonamenti.filter((a) => a.stato !== 'attivo')}
+            tipo={tipoAbbonamento}
+            nomeTipo={nomeTipoAbbonamento}
+            fineIscrizione={isLoadingIscrizione ? undefined : (iscrizioneAttiva?.data_scadenza ?? null)}
+            anonimizzato={anonimizzato}
+            onAssegna={() => setShowAssegnaAbbonamento(true)}
+            voci={vociAbbonamento}
+          />
+          <SezioneRicevute
+            isLoading={isLoadingRicevute}
+            ricevute={ricevute}
+            anonimizzato={anonimizzato}
+            pdfInCorso={pdfLoadingId}
+            pdfErrore={pdfErrorId}
+            onVisualizza={(r) => void conPdf(r, apriPdfBase64)}
+            onScarica={(r) => void conPdf(r, (b) => scaricaPdfBase64(b, `ricevuta-${numeroRicevuta(r)}.pdf`))}
+            onAnnulla={setAnnullaRicevutaTarget}
+          />
         </div>
 
-        {/* ── Colonna dati di riferimento ─────────────────────────────── */}
         <div className="space-y-6 min-w-0">
-          {/* Certificato medico */}
-          <Section
-            title={t('clienti.dettaglio.sezione_certificato')}
-            actions={
-              !anonimizzato && (
-                <Button size="sm" onClick={() => setShowCertModal(true)}>
-                  {t('clienti.dettaglio.aggiorna_certificato')}
-                </Button>
-              )
-            }
-          >
-            {certCorrente ? (
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                  {certCorrente.tipo === 'agonistico'
-                    ? t('clienti.certificato.tipo_agonistico')
-                    : t('clienti.certificato.tipo_non_agonistico')}
-                </p>
-                <ClientBadge statoCert={statoCert} />
-                <span className="text-sm text-gray-600 dark:text-gray-400 tabular-nums whitespace-nowrap">
-                  {t('clienti.dettaglio.fino_al', { data: formatData(certCorrente.data_scadenza) })}
-                </span>
-              </div>
-            ) : (
-              <p className="text-sm text-gray-600 dark:text-gray-400">{t('clienti.dettaglio.nessun_certificato')}</p>
-            )}
-          </Section>
-
-          {/* Anagrafica */}
-          <Section title={t('clienti.dettaglio.sezione_anagrafica')}>
-            <dl className="grid grid-cols-1 sm:grid-cols-2 min-[1400px]:grid-cols-1 gap-x-6 gap-y-4">
-              <InfoRow label={t('clienti.form.cf')} value={mascherato(cliente.codice_fiscale)} />
-              <InfoRow label={t('clienti.form.data_nascita')}>
-                {cliente.data_nascita ? (
-                  <>
-                    {formatData(cliente.data_nascita)}
-                    {eta !== null && (
-                      <span className="text-gray-600 dark:text-gray-400"> · {t('clienti.dettaglio.eta', { count: eta })}</span>
-                    )}
-                  </>
-                ) : (
-                  '—'
-                )}
-              </InfoRow>
-              <InfoRow
-                label={t('clienti.form.sesso')}
-                value={
-                  cliente.sesso === 'M'
-                    ? t('clienti.form.sesso_m')
-                    : cliente.sesso === 'F'
-                      ? t('clienti.form.sesso_f')
-                      : null
-                }
-              />
-              <InfoRow label={t('clienti.form.telefono')} value={mascherato(cliente.telefono)} />
-              <InfoRow label={t('clienti.form.email')} value={mascherato(cliente.email)} />
-              <div className="sm:col-span-2 min-[1400px]:col-span-1">
-                <InfoRow label={t('clienti.dettaglio.indirizzo')}>
-                  {mascherato(indirizzo) ?? '—'}
-                  {indirizzoRicevuteMancante && !(minorenne && haTutore) && (
-                    <span className="mt-1 flex items-center gap-2 text-xs text-amber-700 dark:text-amber-400">
-                      <Icona nome="alert-triangle" misura={16} />
-                      {t('clienti.dettaglio.indirizzo_per_ricevute')}
-                    </span>
-                  )}
-                </InfoRow>
-              </div>
-              {cliente.note && (
-                <div className="sm:col-span-2 min-[1400px]:col-span-1">
-                  <InfoRow label={t('clienti.form.note')} value={cliente.note} />
-                </div>
-              )}
-            </dl>
-            <p className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800 text-xs text-gray-600 dark:text-gray-400">
-              {t('clienti.dettaglio.cliente_dal', { data: formatData(cliente.data_inserimento) })}
-            </p>
-          </Section>
-
-          {/* Tutore legale: per i minori (collegato o da collegare) */}
-          {!anonimizzato && (minorenne || haTutore) && (
-            <Section title={t('clienti.dettaglio.sezione_tutore')} flush={haTutore} data-testid="sezione-tutore">
-              {haTutore && cliente.tutore_id != null ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => onOpenCliente(cliente.tutore_id as number)}
-                    className="group w-full flex items-center gap-4 px-6 py-3 text-left transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
-                    data-testid="link-tutore"
-                  >
-                    <span className="flex-1 min-w-0">
-                      <span className="block text-sm font-medium text-gray-900 dark:text-gray-100 transition-colors group-hover:text-primary-600 dark:group-hover:text-primary-400">
-                        {formatNomeCliente({ nome: cliente.tutore_nome ?? '', cognome: cliente.tutore_cognome ?? '' })}
-                      </span>
-                      <span className="block mt-1 text-xs tabular-nums text-gray-600 dark:text-gray-400 truncate">
-                        {cliente.tutore_cf}
-                      </span>
-                    </span>
-                    <Icona nome="chevron-right" misura={16} className="text-gray-400 transition motion-safe:group-hover:translate-x-0.5 group-hover:text-primary-600 dark:group-hover:text-primary-400" />
-                  </button>
-                  {minorenne && indirizzoRicevuteMancante && (
-                    <p className="flex items-center gap-2 px-6 pb-3 text-xs text-amber-700 dark:text-amber-400">
-                      <Icona nome="alert-triangle" misura={16} />
-                      {t('clienti.dettaglio.indirizzo_tutore_per_ricevute')}
-                    </p>
-                  )}
-                </>
-              ) : (
-                <div className="space-y-4">
-                  <div className="flex items-start gap-2 text-sm text-amber-800 dark:text-amber-300">
-                    <Icona nome="alert-triangle" />
-                    <div>
-                      <p className="font-medium">{t('clienti.form.tutore_nessuno')}</p>
-                      <p className="mt-1">{t('ricevute.form.blocco_tutore_mancante')}</p>
-                    </div>
-                  </div>
-                  <Button size="sm" onClick={() => setShowEditModal(true)} data-testid="btn-collega-tutore">
-                    {t('clienti.dettaglio.collega_tutore')}
-                  </Button>
-                </div>
-              )}
-            </Section>
-          )}
-
-          {/* Tutelati: clienti di cui questo cliente è tutore legale */}
-          {tutelati.length > 0 && (
-            <Section title={t('clienti.dettaglio.sezione_tutelati')} flush data-testid="sezione-tutelati">
-              <ul className="divide-y divide-gray-100 dark:divide-gray-800">
-                {tutelati.map((tutelato) => (
-                  <li key={tutelato.id}>
-                    <button
-                      type="button"
-                      onClick={() => onOpenCliente(tutelato.id)}
-                      className="group w-full flex items-center gap-4 px-6 py-3 text-left transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
-                      data-testid={`tutelato-${tutelato.id}`}
-                    >
-                      <span className="flex-1 min-w-0">
-                        <span className="block text-sm font-medium text-gray-900 dark:text-gray-100 transition-colors group-hover:text-primary-600 dark:group-hover:text-primary-400">
-                          {formatNomeCliente(tutelato)}
-                        </span>
-                        <span className="block mt-1 text-xs tabular-nums text-gray-600 dark:text-gray-400 truncate">
-                          {tutelato.codice_fiscale}
-                        </span>
-                      </span>
-                      <Icona nome="chevron-right" misura={16} className="text-gray-400 transition motion-safe:group-hover:translate-x-0.5 group-hover:text-primary-600 dark:group-hover:text-primary-400" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          )}
+          <SezioneCertificato
+            certificato={certCorrente}
+            stato={statoCert}
+            anonimizzato={anonimizzato}
+            onAggiorna={() => setShowCertModal(true)}
+            onRimuovi={() => setShowRimuoviCert(true)}
+          />
+          <SezioneAnagrafica
+            cliente={cliente}
+            tutelati={tutelati}
+            onOpenCliente={onOpenCliente}
+            onCollegaTutore={() => setShowEditModal(true)}
+          />
         </div>
       </div>
 
@@ -1185,11 +617,11 @@ export default function ClientDetail({
         />
       </Modal>
 
-      {/* Modal aggiorna certificato */}
+      {/* Modal aggiungi / aggiorna certificato */}
       <Modal
         isOpen={showCertModal}
         onClose={() => setShowCertModal(false)}
-        title={t('clienti.certificato.form_titolo')}
+        title={t(certCorrente ? 'clienti.certificato.form_titolo' : 'clienti.certificato.form_titolo_aggiungi')}
       >
         <CertificatoForm
           clienteId={cliente.id}
@@ -1197,6 +629,25 @@ export default function ClientDetail({
           onCancel={() => setShowCertModal(false)}
         />
       </Modal>
+
+      <ConfirmDialog
+        isOpen={showRimuoviCert}
+        onClose={chiudiRimuoviCert}
+        onConfirm={() => void handleRimuoviCert()}
+        title={t('clienti.certificato.rimuovi_titolo')}
+        message={
+          certCorrente
+            ? t('clienti.certificato.rimuovi_messaggio', {
+                tipo: t(`clienti.certificato.tipo_${certCorrente.tipo}`).toLowerCase(),
+                data: formatData(certCorrente.data_scadenza),
+              })
+            : ''
+        }
+        confirmLabel={t('clienti.certificato.rimuovi')}
+        variant="danger"
+        isLoading={isRimuovendoCert}
+        errorMessage={erroreRimuoviCert ? t('clienti.certificato.errore_rimozione') : null}
+      />
 
       {/* Dialog anonimizzazione */}
       <ConfirmDialog
@@ -1287,48 +738,20 @@ export default function ClientDetail({
         title={t('abbonamenti.modifica_date')}
         isDirty={
           !!modificaDateAbbTarget &&
-          (editAbbDataInizio !== modificaDateAbbTarget.data_inizio ||
-            editAbbDataScadenza !== modificaDateAbbTarget.data_scadenza)
+          (dateAbb.inizio !== modificaDateAbbTarget.data_inizio ||
+            dateAbb.scadenza !== modificaDateAbbTarget.data_scadenza)
         }
       >
-        <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="abb-data-inizio" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                {t('abbonamenti.form.data_inizio')}
-              </label>
-              <input
-                id="abb-data-inizio"
-                type="date"
-                value={editAbbDataInizio}
-                onChange={(e) => setEditAbbDataInizio(e.target.value)}
-                disabled={isSavingDateAbb}
-                className={inputDataClass}
-              />
-            </div>
-            <div>
-              <label htmlFor="abb-data-scadenza" className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                {t('abbonamenti.form.data_scadenza')}
-              </label>
-              <input
-                id="abb-data-scadenza"
-                type="date"
-                value={editAbbDataScadenza}
-                onChange={(e) => setEditAbbDataScadenza(e.target.value)}
-                disabled={isSavingDateAbb}
-                className={inputDataClass}
-              />
-            </div>
-          </div>
-          <div className="flex justify-end gap-2">
-            <Button size="sm" onClick={() => setModificaDateAbbTarget(null)} disabled={isSavingDateAbb}>
-              {t('common.cancel')}
-            </Button>
-            <Button size="sm" variant="primary" onClick={() => void handleSalvaDateAbbonamento()} disabled={isSavingDateAbb}>
-              {isSavingDateAbb ? t('common.loading') : t('common.save')}
-            </Button>
-          </div>
-        </div>
+        <CampiDate
+          id="abb"
+          etichettaInizio={t('abbonamenti.form.data_inizio')}
+          etichettaScadenza={t('abbonamenti.form.data_scadenza')}
+          valore={dateAbb}
+          onChange={setDateAbb}
+          salvataggio={isSavingDateAbb}
+          onAnnulla={() => setModificaDateAbbTarget(null)}
+          onSalva={() => void handleSalvaDateAbbonamento()}
+        />
       </Modal>
 
       {/* Modal emetti ricevuta */}

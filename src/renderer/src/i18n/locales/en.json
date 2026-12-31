@@ -94,8 +94,6 @@
     "campi_obbligatori": "Fields marked with * are required",
     "tabella_clienti": "Clients list",
     "tabella_ricevute": "Receipts list",
-    "tabella_iscrizioni": "Memberships list",
-    "tabella_abbonamenti": "Subscriptions list",
     "tabella_certificati": "Medical certificates list",
     "tabella_tipi_iscrizione": "Membership types",
     "tabella_tipi_abbonamento": "Subscription types",
@@ -135,7 +133,6 @@
       "sezione_abbonamenti": "Subscriptions",
       "sezione_ricevute": "Receipts",
       "nessun_certificato": "No certificate registered",
-      "aggiorna_certificato": "Update certificate",
       "vedi_dettaglio": "View detail",
       "data_inserimento": "Created on",
       "stato": "Status",
@@ -146,13 +143,10 @@
       "errore_caricamento": "Error loading client.",
       "errore_anonimizzazione": "Error anonymizing client.",
       "altre_azioni": "More actions",
-      "tessera": "Card no. {{numero}}",
       "riepilogo_iscrizione": "Membership",
-      "riepilogo_pagamenti": "Payments",
       "riepilogo_abbonamenti": "Active subscriptions",
       "riepilogo_nessun_abbonamento": "None",
       "fino_al": "until {{data}}",
-      "importo_da_incassare": "{{importo}} to collect",
       "tutto_saldato": "All paid",
       "indirizzo": "Address",
       "indirizzo_per_ricevute": "A complete address (street, postcode, city) is needed to issue receipts.",
@@ -160,7 +154,13 @@
       "eta_one": "{{count}} year old",
       "eta_other": "{{count}} years old",
       "cliente_dal": "Client since {{data}}",
-      "collega_tutore": "Link guardian"
+      "collega_tutore": "Link guardian",
+      "riepilogo_da_incassare": "To collect",
+      "voci_one": "{{count}} item",
+      "voci_other": "{{count}} items",
+      "rinnova": "Renew",
+      "serve_iscrizione": "An active membership is needed to assign subscriptions.",
+      "numero_tessera": "Card no."
     },
     "form": {
       "titolo_crea": "New client",
@@ -236,7 +236,7 @@
       "stato_in_scadenza": "Expiring soon",
       "stato_scaduto": "Expired",
       "stato_assente": "Missing",
-      "aggiorna": "Update certificate",
+      "aggiorna": "Update",
       "form_titolo": "Update medical certificate",
       "tipo_label": "Certificate type",
       "scadenza_label": "Expiry date",
@@ -244,7 +244,16 @@
       "errore_salvataggio": "Error during certificate save.",
       "descrizione_valido": "The certificate is valid.",
       "descrizione_in_scadenza": "The certificate is expiring soon.",
-      "descrizione_scaduto": "The certificate has expired."
+      "descrizione_scaduto": "The certificate has expired.",
+      "aggiungi": "Add",
+      "rimuovi": "Remove",
+      "azioni": "Medical certificate actions",
+      "scade_il": "Expires on {{data}}",
+      "scaduto_il": "Expired on {{data}}",
+      "form_titolo_aggiungi": "Add medical certificate",
+      "rimuovi_titolo": "Remove certificate",
+      "rimuovi_messaggio": "The {{tipo}} certificate (expiry {{data}}) will be removed and the client will have no medical certificate.",
+      "errore_rimozione": "The certificate could not be removed."
     },
     "import": {
       "pulsante": "Import CSV",
@@ -365,14 +374,12 @@
     "invalida": "Invalidate",
     "nessuna": "No active membership",
     "assegna_prima": "Assign a membership first to be able to add subscriptions",
-    "storico": "Membership history",
     "mostra_storico": "Show history",
     "nascondi_storico": "Hide history",
     "periodo": "Period",
     "prezzo": "Price",
     "stato_pagamento": "Payment status",
     "metodo_pagamento": "Method",
-    "tipo": "Membership type",
     "invalida_conferma_titolo": "Invalidate membership",
     "invalida_conferma_msg": "The membership will be invalidated. Confirm?",
     "errore_caricamento": "Error loading membership.",
@@ -850,17 +857,10 @@
     "invalida_conferma_msg": "The subscription will be invalidated. Confirm?",
     "errore_caricamento": "Error loading subscriptions.",
     "errore_salvataggio": "Error during save. Please try again.",
-    "warning_scadenza": "Expiry beyond membership",
     "stato": {
       "attivo": "Active",
       "scaduto": "Expired",
       "invalidato": "Invalidated"
-    },
-    "colonne": {
-      "tipo": "Type",
-      "periodo": "Period",
-      "stato": "Status",
-      "prezzo": "Price"
     },
     "form": {
       "tipo": "Subscription type",
@@ -871,7 +871,8 @@
       "stato_pagamento": "Payment status",
       "metodo_pagamento": "Payment method",
       "emetti_ricevuta": "Issue receipt now"
-    }
+    },
+    "avviso_oltre_iscrizione": "expires on {{scadenza}}, after the membership ends ({{fine}}). You can leave it as it is or renew the membership."
   },
   "sicurezza": {
     "password_label": "Master password",

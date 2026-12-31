@@ -130,21 +130,21 @@ export default function CertificatoForm({
       {/* Legenda stati */}
       <div className="rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 px-4 py-3 space-y-2">
         <p className="text-xs text-gray-500 dark:text-gray-400">
-          <span className="inline-block w-2 h-2 rounded-full bg-green-500 mr-2" />
+          <span className="inline-block w-2 h-2 rounded-sm bg-green-500 mr-2" />
           {t('clienti.certificato.descrizione_valido')}
         </p>
         <p className="text-xs text-gray-500 dark:text-gray-400">
-          <span className="inline-block w-2 h-2 rounded-full bg-yellow-500 mr-2" />
+          <span className="inline-block w-2 h-2 rounded-sm bg-yellow-500 mr-2" />
           {t('clienti.certificato.descrizione_in_scadenza')}
         </p>
         <p className="text-xs text-gray-500 dark:text-gray-400">
-          <span className="inline-block w-2 h-2 rounded-full bg-red-500 mr-2" />
+          <span className="inline-block w-2 h-2 rounded-sm bg-red-500 mr-2" />
           {t('clienti.certificato.descrizione_scaduto')}
         </p>
       </div>
 
       {/* Pulsanti */}
-      <div className="flex justify-end gap-4">
+      <div className="flex justify-end gap-2">
         <Button
           variant="secondary"
           onClick={onCancel}
