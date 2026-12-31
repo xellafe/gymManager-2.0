@@ -191,6 +191,7 @@ describe('Impostazioni: numerazione delle ricevute', () => {
     expect(q('[aria-label="Togli il 2025"]')).toBeNull()
     expect(q('[aria-label="Togli il 2026"]')).toBeNull()
     await clic(q('[aria-label="Togli il 2027"]'))
+    expect(document.activeElement).toBe(testid('btn-numerazione-aggiungi'))
     expect(anni()).toEqual(['2026', '2025'])
   })
 

@@ -8,6 +8,7 @@ import RestoreDialog from '../../src/renderer/src/components/backup/RestoreDialo
 import DriveRestoreDialog from '../../src/renderer/src/components/backup/DriveRestoreDialog'
 import ResetPasswordDialog from '../../src/renderer/src/components/backup/ResetPasswordDialog'
 import EmittiRicevutaForm from '../../src/renderer/src/components/receipts/EmittiRicevutaForm'
+import ChiaveRecuperoModal from '../../src/renderer/src/components/sicurezza/ChiaveRecuperoModal'
 import type { ClienteRow } from '../../src/types/shared'
 import '../../src/renderer/src/i18n'
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -290,5 +291,152 @@ describe('Emetti ricevuta: si può uscire anche senza dati', () => {
     expect(attivo().textContent).toBe('Annulla')
     await act(async () => arriva([]))
     expect(attivo().id).toBe('ricevuta-data')
+  })
+})
+
+/** Invio come nel browser: su un pulsante è un clic, in un campo invia il form (jsdom non lo fa). */
+async function premiInvio(): Promise<void> {
+  await act(async () => {
+    const el = attivo()
+    if (el instanceof HTMLButtonElement) el.click()
+    else el.closest('form')?.requestSubmit()
+  })
+}
+
+const conTesto = (testo: string): HTMLButtonElement =>
+  Array.from(container.querySelectorAll('button')).find((b) => b.textContent?.includes(testo))!
+
+/** Il form vero di «Emetti ricevuta», con una voce spuntata e tutto il necessario per emettere. */
+async function montaEmetti(crea: () => Promise<unknown>): Promise<void> {
+  const voce = {
+    tipo: 'abbonamento',
+    riferimentoId: 1,
+    descrizione: 'Sala pesi',
+    dataInizio: '2099-01-01',
+    dataFine: '2099-12-31',
+    prezzo: 45,
+    stato_pagamento: 'pagato'
+  }
+  Object.assign(window, {
+    api: {
+      ricevute: { vociPagabili: () => Promise.resolve([voce]), crea },
+      settings: { get: () => Promise.resolve({}) }
+    }
+  })
+  await monta(
+    finestra(
+      React.createElement(EmittiRicevutaForm, {
+        clienteId: 1,
+        cliente: {
+          id: 1,
+          nome: 'Mario',
+          cognome: 'Greco',
+          data_nascita: '1980-01-01',
+          via: 'Via Roma',
+          civico: '1',
+          cap: '10100',
+          citta: 'Torino',
+          provincia: 'TO'
+        } as ClienteRow,
+        onSuccess: nulla,
+        onCancel: nulla
+      }),
+      { senzaPulsanteChiudi: true }
+    )
+  )
+}
+
+describe('Modal: la domanda sulle modifiche non salvate', () => {
+  let spia: ReturnType<typeof vi.spyOn>
+  beforeEach(() => {
+    spia = vi.spyOn(HTMLElement.prototype, 'offsetParent', 'get').mockReturnValue(document.body)
+  })
+  afterEach(() => spia.mockRestore())
+
+  const chiusure: [string, () => void][] = [
+    [
+      'clic sullo sfondo',
+      () => {
+        // Nel browser il clic su un'area non attivabile toglie il focus dal campo
+        attivo().blur()
+        container.querySelector<HTMLElement>('[aria-hidden="true"].absolute')!.click()
+      }
+    ],
+    ['Esc', () => void document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))]
+  ]
+
+  it.each(chiusure)('%s: Invio non emette la ricevuta', async (_nome, chiudi) => {
+    const crea = vi.fn(() => new Promise<never>(() => {}))
+    await montaEmetti(crea)
+    const data = document.getElementById('ricevuta-data')!
+    act(() => container.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click())
+    act(() => container.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click())
+    act(() => data.focus())
+
+    await act(async () => chiudi())
+    expect(attivo().textContent).toBe('Continua modifica')
+    expect(data.closest('[inert]')).not.toBeNull()
+    premiTab()
+    expect(attivo().textContent).toBe('Scarta')
+    premiTab()
+    expect(attivo().textContent).toBe('Continua modifica')
+    premiTab(true)
+    expect(attivo().textContent).toBe('Scarta')
+    premiTab(true)
+
+    await premiInvio()
+    expect(crea).not.toHaveBeenCalled()
+    expect(container.querySelector('[role="alertdialog"]')).toBeNull()
+    expect(data.closest('[inert]')).toBeNull()
+    expect(attivo()).toBe(data)
+
+    await act(async () => chiudi())
+    await act(async () => tasto('Escape'))
+    expect(container.querySelector('[role="alertdialog"]')).toBeNull()
+    expect(attivo()).toBe(data)
+  })
+
+  it('emissione fallita: il focus torna su «Emetti», senza scorrere', async () => {
+    await montaEmetti(() => {
+      // Nel browser il pulsante disabilitato perde il focus
+      attivo().blur()
+      return Promise.reject(new Error('X'))
+    })
+    const emetti = container.querySelector<HTMLElement>('[data-testid="btn-emetti-ricevuta"]')!
+    act(() => emetti.focus())
+    const fuoco = vi.spyOn(HTMLElement.prototype, 'focus')
+    await act(async () => emetti.click())
+    expect(attivo()).toBe(emetti)
+    expect(fuoco.mock.calls.length).toBeGreaterThan(0)
+    for (const chiamata of fuoco.mock.calls) expect(chiamata[0]).toEqual({ preventScroll: true })
+    fuoco.mockRestore()
+  })
+
+  it('tolta una riga libera, il focus va su «Riga libera»', async () => {
+    await montaEmetti(() => new Promise<never>(() => {}))
+    await act(async () => conTesto('riga libera').click())
+    const togli = container.querySelector<HTMLElement>('button[aria-label="Elimina"]')!
+    act(() => togli.focus())
+    await act(async () => togli.click())
+    expect(attivo()).toBe(conTesto('riga libera'))
+  })
+})
+
+describe('Chiave di recupero: il Tab non esce', () => {
+  it('gira tra i suoi controlli', async () => {
+    const spia = vi.spyOn(HTMLElement.prototype, 'offsetParent', 'get').mockReturnValue(document.body)
+    await monta(
+      React.createElement(
+        React.Fragment,
+        null,
+        pulsante('barra'),
+        React.createElement(ChiaveRecuperoModal, { chiave: 'ABCD', onClose: nulla })
+      )
+    )
+    for (const shift of [false, false, false, false, true, true, true, true]) {
+      premiTab(shift)
+      expect(attivo().closest('[role="dialog"]')).not.toBeNull()
+    }
+    spia.mockRestore()
   })
 })

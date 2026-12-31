@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Button from '../ui/Button'
+import { useTastieraFinestra } from '../ui/finestre'
 import { alertErrorClass, checkboxClass, piedeFinestraClass } from '../ui/form-classes'
 
 interface ChiaveRecuperoModalProps {
@@ -28,6 +29,9 @@ export default function ChiaveRecuperoModal({
   useEffect(() => {
     panelRef.current?.focus()
   }, [])
+
+  // La chiave si vede una volta sola: il Tab non deve portare altrove (Esc non chiude)
+  useTastieraFinestra(true, panelRef)
 
   async function copia(): Promise<void> {
     setErroreCopia(false)

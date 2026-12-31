@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useModalDirty } from '../ui/Modal'
 import type {
@@ -82,6 +82,7 @@ export default function EmittiRicevutaForm({
   const [validationError, setValidationError] = useState('')
   const [touched, setTouched] = useState(false)
 
+  const aggiungiRigaRef = useRef<HTMLButtonElement>(null)
   const intestatario = calcolaIntestatario(cliente)
   const tutoreMancante = minoreSenzaTutore(cliente)
   const indirizzoOk = indirizzoIntestatarioCompleto(cliente)
@@ -145,6 +146,8 @@ export default function EmittiRicevutaForm({
   }
 
   function rimuoviRigaLibera(id: number): void {
+    // Il cestino sta per sparire: il focus resta lì vicino
+    aggiungiRigaRef.current?.focus({ preventScroll: true })
     setRigheLibere((prev) => prev.filter((r) => r.id !== id))
     setTouched(true)
   }
@@ -441,7 +444,7 @@ export default function EmittiRicevutaForm({
             </Button>
           </div>
         ))}
-        <Button type="button" variant="ghost" onClick={aggiungiRigaLibera} disabled={inInvio}>
+        <Button ref={aggiungiRigaRef} type="button" variant="ghost" onClick={aggiungiRigaLibera} disabled={inInvio}>
           <Icona nome="plus" />
           {t('ricevute.form.riga_libera')}
         </Button>

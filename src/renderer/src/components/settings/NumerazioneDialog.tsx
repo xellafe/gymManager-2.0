@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import type { NumerazioneAnno } from '../../../../types/shared'
@@ -54,6 +54,7 @@ export default function NumerazioneDialog({
   onSalvato
 }: Props): React.JSX.Element {
   const { t } = useTranslation()
+  const aggiungiRef = useRef<HTMLButtonElement>(null)
   const [iniziali] = useState<Riga[]>(() => {
     const righe = voci.map((v) => ({
       anno: v.anno,
@@ -268,6 +269,8 @@ export default function NumerazioneDialog({
                             type="button"
                             aria-label={t('numerazione.togli', { anno: r.anno })}
                             onClick={() => {
+                              // Il cestino sta per sparire: il focus passa ad «Aggiungi»
+                              aggiungiRef.current?.focus({ preventScroll: true })
                               setRighe((prima) => prima.filter((x) => x.anno !== r.anno))
                               setErrore(null)
                             }}
@@ -333,7 +336,7 @@ export default function NumerazioneDialog({
                 className={`${inputClass} ${campoErratoClass}`}
               />
             </div>
-            <Button data-testid="btn-numerazione-aggiungi" onClick={aggiungi}>
+            <Button ref={aggiungiRef} data-testid="btn-numerazione-aggiungi" onClick={aggiungi}>
               <Icona nome="plus" />
               {t('numerazione.aggiungi')}
             </Button>

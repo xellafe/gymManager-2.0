@@ -1,7 +1,8 @@
-import React, { createContext, useContext, useEffect, useId, useRef, useState } from 'react'
+import React, { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Button from './Button'
 import Icona from './Icona'
+import { FOCUSABLE_SELECTOR, inCima, useTastieraFinestra } from './finestre'
 
 interface ModalDirtyContextValue {
   setDirty: (dirty: boolean) => void
@@ -32,15 +33,6 @@ interface ModalProps {
   senzaPulsanteChiudi?: boolean
 }
 
-const FOCUSABLE_SELECTOR = [
-  'a[href]',
-  'button:not([disabled])',
-  'textarea:not([disabled])',
-  'input:not([disabled])',
-  'select:not([disabled])',
-  '[tabindex]:not([tabindex="-1"])',
-].join(',')
-
 /** Campi da cui far partire il focus (le tendine sono pulsanti con ruolo combobox). */
 const CAMPO_SELECTOR = [
   'input:not([type="hidden"]):not([disabled]):not([readonly])',
@@ -54,33 +46,41 @@ const CAMPO_SELECTOR = [
  * conferme distruttive), quello che React ha già messo a fuoco con `autoFocus`, il primo campo,
  * infine il primo pulsante che non è la «×».
  */
-function focusIniziale(panel: HTMLElement): void {
+function focusIniziale(panel: HTMLElement, opzioni?: FocusOptions): void {
   const marcato = panel.querySelector<HTMLElement>('[data-autofocus]')
-  if (!marcato && panel.contains(document.activeElement)) return
+  const attivo = document.activeElement
+  if (!marcato && attivo !== panel && panel.contains(attivo)) return
   const scelto =
     marcato ??
     panel.querySelector<HTMLElement>(CAMPO_SELECTOR) ??
     Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).find(
       (el) => !el.hasAttribute('data-chiudi'),
     )
-  ;(scelto ?? panel).focus()
+  ;(scelto ?? panel).focus(opzioni)
+}
+
+/** La domanda «modifiche non salvate», quando è aperta. */
+function domandaAperta(panel: HTMLElement | null): HTMLElement | null {
+  return panel?.querySelector<HTMLElement>('[role="alertdialog"]') ?? null
 }
 
 /**
- * La finestra che sta sopra alle altre: `data-finestra` più alto (lo z-index), a parità l'ultima
- * nel documento. Solo lei gestisce tastiera e focus. Il marcatore va su ogni finestra, anche su
- * quelle che non usano questo componente.
+ * Il focus si è perso (cambio di passo, pulsante disabilitato durante il salvataggio): lo si
+ * riporta nella finestra senza far scorrere nulla, per non nascondere l'errore appena comparso.
+ * `premuto` è l'ultimo controllo usato: se c'è ancora, si torna lì appena è di nuovo abilitato.
  */
-function inCima(panel: HTMLElement): boolean {
-  let cima: HTMLElement | null = null
-  for (const f of document.querySelectorAll<HTMLElement>('[data-finestra]')) {
-    if (!cima || Number(f.dataset.finestra) >= Number(cima.dataset.finestra)) cima = f
+function recuperaFocus(panel: HTMLElement, premuto: HTMLElement | null): void {
+  const senzaScorrere = { preventScroll: true }
+  const domanda = domandaAperta(panel)
+  // Nelle conferme vince il pulsante sicuro, non quello appena premuto
+  if (domanda || panel.querySelector('[data-autofocus]') || !premuto || !panel.contains(premuto)) {
+    focusIniziale(domanda ?? panel, senzaScorrere)
+  } else if (!premuto.matches(':disabled')) {
+    premuto.focus(senzaScorrere)
+  } else if (document.activeElement !== panel) {
+    panel.focus(senzaScorrere)
   }
-  return cima === panel.closest('[data-finestra]')
 }
-
-/** Tasti già gestiti: chiusa la finestra in cima, quella sotto non deve reagire allo stesso Esc. */
-const gestiti = new WeakSet<KeyboardEvent>()
 
 export default function Modal({
   isOpen,
@@ -95,6 +95,9 @@ export default function Modal({
   const { t } = useTranslation()
   const titleId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
+  const contenutoRef = useRef<HTMLDivElement>(null)
+  /** Ultimo controllo a fuoco nel contenuto (un clic sullo sfondo il focus lo ha già tolto). */
+  const ultimoFocus = useRef<HTMLElement | null>(null)
   const previouslyFocused = useRef<HTMLElement | null>(null)
   // Si legge durante il render: dopo, un `autoFocus` dentro la finestra l'ha già spostato
   const eraAperto = useRef(false)
@@ -110,42 +113,31 @@ export default function Modal({
     else onClose()
   }
 
-  // Escape per chiudere + focus-trap sul Tab
-  useEffect(() => {
-    if (!isOpen) return
-    const handleKeyDown = (e: KeyboardEvent): void => {
-      const panel = panelRef.current
-      if (!panel || gestiti.has(e) || !inCima(panel)) return
-      gestiti.add(e)
-      if (e.key === 'Escape') {
-        requestClose.current()
-        return
-      }
-      if (e.key !== 'Tab') return
-      const focusables = Array.from(
-        panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-      ).filter((el) => el.offsetParent !== null || el === document.activeElement)
-      if (focusables.length === 0) {
-        e.preventDefault()
-        panel.focus()
-        return
-      }
-      const first = focusables[0]
-      const last = focusables[focusables.length - 1]
-      const active = document.activeElement as HTMLElement | null
-      // Fuori dal pannello o sul pannello (es. il pulsante premuto è sparito): si rientra
-      const fuori = active === panel || !panel.contains(active)
-      if (e.shiftKey && (active === first || fuori)) {
-        e.preventDefault()
-        last.focus()
-      } else if (!e.shiftKey && (active === last || fuori)) {
-        e.preventDefault()
-        first.focus()
-      }
+  // Escape per chiudere (o per tornare a modificare) + focus-trap sul Tab
+  useTastieraFinestra(
+    isOpen,
+    panelRef,
+    () => {
+      if (domandaAperta(panelRef.current)) setShowDiscard(false)
+      else requestClose.current()
+    },
+    () => domandaAperta(panelRef.current),
+  )
+
+  // Con la domanda aperta ciò che sta sotto è fuori dalla tastiera: un Invio non deve inviare il
+  // form. Tornando a modificare il focus riprende da dov'era
+  useLayoutEffect(() => {
+    if (!showDiscard) return
+    const contenuto = contenutoRef.current
+    const precedente = ultimoFocus.current
+    // `inert` come attributo: React 18 non lo conosce ancora come proprietà
+    contenuto?.setAttribute('inert', '')
+    domandaAperta(panelRef.current)?.querySelector<HTMLElement>('[data-autofocus]')?.focus()
+    return () => {
+      contenuto?.removeAttribute('inert')
+      precedente?.focus({ preventScroll: true })
     }
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen])
+  }, [showDiscard])
 
   // Sposta il focus nel dialog all'apertura, lo ripristina alla chiusura
   useEffect(() => {
@@ -156,9 +148,16 @@ export default function Modal({
     // pannello, quando durante il salvataggio era tutto disabilitato)
     const osservatore = new MutationObserver(() => {
       const attivo = document.activeElement
-      if ((attivo === document.body || attivo === panel) && inCima(panel)) focusIniziale(panel)
+      if ((attivo === document.body || attivo === panel) && inCima(panel)) {
+        recuperaFocus(panel, ultimoFocus.current)
+      }
     })
-    osservatore.observe(panel, { childList: true, subtree: true })
+    osservatore.observe(panel, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['disabled'],
+    })
     return () => {
       osservatore.disconnect()
       previouslyFocused.current?.focus?.()
@@ -195,6 +194,8 @@ export default function Modal({
       <div
         className="absolute inset-0 bg-[#0B0F19]/50 dark:bg-black/60"
         onClick={() => requestClose.current()}
+        // Il clic sullo sfondo non toglie il focus al campo
+        onMouseDown={(e) => e.preventDefault()}
         aria-hidden="true"
       />
 
@@ -208,34 +209,42 @@ export default function Modal({
           maxWidth,
         ].join(' ')}
       >
-        {/* Header */}
         <div
-          className={`flex items-center justify-between gap-4 px-6 pb-2 shrink-0 ${senzaPulsanteChiudi ? 'pt-6' : 'pt-4'}`}
+          ref={contenutoRef}
+          className="flex flex-col min-h-0 flex-1"
+          onFocus={(e) => {
+            ultimoFocus.current = e.target as HTMLElement
+          }}
         >
-          <h2
-            id={titleId}
-            className="text-lg font-semibold tracking-tight text-gray-900 dark:text-gray-100"
+          {/* Header */}
+          <div
+            className={`flex items-center justify-between gap-4 px-6 pb-2 shrink-0 ${senzaPulsanteChiudi ? 'pt-6' : 'pt-4'}`}
           >
-            {title}
-          </h2>
-          {!senzaPulsanteChiudi && (
-            <button
-              type="button"
-              data-chiudi
-              onClick={() => requestClose.current()}
-              aria-label={t('common.close')}
-              className="shrink-0 flex items-center justify-center w-10 h-10 -mr-2 rounded-lg text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+            <h2
+              id={titleId}
+              className="text-lg font-semibold tracking-tight text-gray-900 dark:text-gray-100"
             >
-              <Icona nome="x" />
-            </button>
-          )}
-        </div>
+              {title}
+            </h2>
+            {!senzaPulsanteChiudi && (
+              <button
+                type="button"
+                data-chiudi
+                onClick={() => requestClose.current()}
+                aria-label={t('common.close')}
+                className="shrink-0 flex items-center justify-center w-10 h-10 -mr-2 rounded-lg text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+              >
+                <Icona nome="x" />
+              </button>
+            )}
+          </div>
 
-        {/* Corpo scrollabile */}
-        <div className="overflow-y-auto flex-1 px-6 pt-4 pb-6">
-          <ModalDirtyContext.Provider value={{ setDirty: setChildDirty }}>
-            {children}
-          </ModalDirtyContext.Provider>
+          {/* Corpo scrollabile */}
+          <div className="overflow-y-auto flex-1 px-6 pt-4 pb-6">
+            <ModalDirtyContext.Provider value={{ setDirty: setChildDirty }}>
+              {children}
+            </ModalDirtyContext.Provider>
+          </div>
         </div>
 
         {showDiscard && (
@@ -244,7 +253,7 @@ export default function Modal({
               <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t('common.modifiche_non_salvate')}</h3>
               <p className="text-sm text-gray-600 dark:text-gray-300">{t('common.scarta_modifiche_msg')}</p>
               <div className="flex justify-end gap-2">
-                <Button variant="secondary" onClick={() => setShowDiscard(false)}>
+                <Button data-autofocus variant="secondary" onClick={() => setShowDiscard(false)}>
                   {t('common.continua_modifica')}
                 </Button>
                 <Button variant="dangerSolid" onClick={() => { setShowDiscard(false); onClose() }}>
