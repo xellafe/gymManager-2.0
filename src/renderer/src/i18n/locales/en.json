@@ -1,23 +1,23 @@
 {
   "app": {
-    "name": "GymManager",
+    "name": "Gym Manager",
     "loading": "Loading...",
     "error": "Error",
     "db_apertura_fallita": "Unable to decrypt the data due to an internal error"
   },
   "setup": {
-    "title": "Welcome to GymManager",
+    "title": "Welcome to Gym Manager",
     "subtitle": "Set the master password to protect your data",
     "password_label": "Master password",
     "confirm_label": "Confirm password",
-    "submit": "Configure GymManager",
+    "submit": "Configure Gym Manager",
     "password_hint": "Minimum 8 characters. Do not forget it: without it your data cannot be recovered.",
     "mismatch": "Passwords do not match",
     "too_short": "Password must be at least 8 characters",
     "error": "Error during configuration. Please try again."
   },
   "unlock": {
-    "title": "GymManager",
+    "title": "Gym Manager",
     "subtitle": "Enter the master password to access",
     "password_label": "Master password",
     "submit": "Sign in",
@@ -866,7 +866,7 @@
     "chiave_file_salvato": "File saved.",
     "chiave_file_errore": "Unable to save the file. Try again or copy the key.",
     "chiave_conferma": "I have saved the key",
-    "file_riga1": "GymManager recovery key. Keep it in a safe place.",
+    "file_riga1": "Gym Manager recovery key. Keep it in a safe place.",
     "file_riga2": "It unlocks your data if you forget the master password; anyone who has it can access the data.",
     "chiave_sezione_descrizione": "Lets you regain access if you forget the master password, also from backups created from now on.",
     "chiave_stato_attiva": "Recovery key generated.",

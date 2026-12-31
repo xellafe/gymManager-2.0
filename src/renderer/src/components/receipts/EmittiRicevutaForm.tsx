@@ -18,6 +18,7 @@ import Badge from '../ui/Badge'
 import Spinner from '../ui/Spinner'
 import { inputClass, labelClass, alertErrorClass, checkboxClass, selectClass } from '../ui/form-classes'
 import Tendina from '../ui/Tendina'
+import Icona from '../ui/Icona'
 
 interface EmittiRicevutaFormProps {
   clienteId: number
@@ -417,16 +418,12 @@ export default function EmittiRicevutaForm({
               aria-label={t('common.delete')}
               className="mt-1"
             >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <Icona nome="x" />
             </Button>
           </div>
         ))}
         <Button type="button" variant="ghost" onClick={aggiungiRigaLibera} disabled={inInvio}>
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-          </svg>
+          <Icona nome="plus" />
           {t('ricevute.form.riga_libera')}
         </Button>
       </div>

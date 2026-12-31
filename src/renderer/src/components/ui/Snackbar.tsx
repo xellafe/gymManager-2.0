@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react'
+import Icona from './Icona'
 
 export type SnackbarVariant = 'info' | 'success' | 'neutral' | 'error'
 
@@ -62,7 +63,7 @@ export default function Snackbar({
           aria-label={closeLabel}
           className="shrink-0 opacity-80 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded"
         >
-          ✕
+          <Icona nome="x" misura={16} />
         </button>
       </div>
     </div>

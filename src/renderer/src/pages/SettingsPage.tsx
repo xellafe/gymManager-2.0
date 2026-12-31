@@ -18,6 +18,7 @@ import Button from '../components/ui/Button'
 import Snackbar from '../components/ui/Snackbar'
 import { inputClass, inputBase, labelClass, checkboxClass, alertErrorClass, selectClass, selectBase } from '../components/ui/form-classes'
 import Tendina from '../components/ui/Tendina'
+import Icona from '../components/ui/Icona'
 
 // ── Colori preset ─────────────────────────────────────────────────────────────
 
@@ -109,23 +110,6 @@ interface FormErrors {
   expiry_warning_days_certificates?: string
   expiry_warning_days_memberships?: string
   expiry_warning_days_subscriptions?: string
-}
-
-// ── Icone ─────────────────────────────────────────────────────────────────────
-
-function CheckIcon(): React.JSX.Element {
-  return (
-    <svg
-      className="w-5 h-5"
-      fill="none"
-      viewBox="0 0 24 24"
-      strokeWidth={2}
-      stroke="currentColor"
-      aria-hidden="true"
-    >
-      <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-    </svg>
-  )
 }
 
 // ── Componente principale ──────────────────────────────────────────────────────
@@ -820,7 +804,7 @@ export default function SettingsPage(): React.JSX.Element {
                     >
                       {isSelected && (
                         <span className="flex items-center justify-center text-white">
-                          <CheckIcon />
+                          <Icona nome="check" misura={16} />
                         </span>
                       )}
                       <span className="sr-only">{presetLabel}</span>
@@ -1343,7 +1327,7 @@ export default function SettingsPage(): React.JSX.Element {
                     aria-label={t('common.close')}
                     className="shrink-0 text-red-400 hover:text-red-700 dark:hover:text-red-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded"
                   >
-                    ✕
+                    <Icona nome="x" misura={16} />
                   </button>
                 </div>
               )}
@@ -1521,7 +1505,7 @@ export default function SettingsPage(): React.JSX.Element {
               aria-label={t('common.close')}
               className="shrink-0 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded"
             >
-              ✕
+              <Icona nome="x" misura={16} />
             </button>
           </div>
         )}

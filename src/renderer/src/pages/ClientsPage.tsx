@@ -11,6 +11,7 @@ import SearchInput from '../components/ui/SearchInput'
 import Spinner from '../components/ui/Spinner'
 import { alertErrorClass, selectBase } from '../components/ui/form-classes'
 import Tendina from '../components/ui/Tendina'
+import Icona from '../components/ui/Icona'
 
 type View = 'list' | 'detail'
 
@@ -274,16 +275,7 @@ export default function ClientsPage({
             data-testid="btn-nuovo-cliente"
             onClick={() => apriNuovoCliente()}
           >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={2}
-              stroke="currentColor"
-              aria-hidden="true"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-            </svg>
+            <Icona nome="plus" />
             {t('clienti.nuovo')}
           </Button>
         </div>

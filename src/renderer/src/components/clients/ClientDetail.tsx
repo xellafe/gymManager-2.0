@@ -36,6 +36,7 @@ import AssegnaAbbonamentoForm from '../memberships/AssegnaAbbonamentoForm'
 import EmittiRicevutaForm from '../receipts/EmittiRicevutaForm'
 import { parametriAnnullamento } from '../../utils/ricevute'
 import { apriPdfBase64 } from '../../utils/pdf'
+import Icona from '../ui/Icona'
 
 interface ClientDetailProps {
   clienteId: number
@@ -44,24 +45,6 @@ interface ClientDetailProps {
   /** Apre il dettaglio di un altro cliente (tutore o tutelato). */
   onOpenCliente: (id: number) => void
 }
-
-// ── Icone (stroke 1.5, famiglia unica) ───────────────────────────────────────
-
-function Icona({ d, className = 'w-4 h-4' }: { d: string; className?: string }): React.JSX.Element {
-  return (
-    <svg className={className} fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
-      <path strokeLinecap="round" strokeLinejoin="round" d={d} />
-    </svg>
-  )
-}
-
-const ICONA_INDIETRO = 'M15.75 19.5L8.25 12l7.5-7.5'
-const ICONA_AVANTI = 'M8.25 4.5l7.5 7.5-7.5 7.5'
-const ICONA_GIU = 'M19.5 8.25l-7.5 7.5-7.5-7.5'
-const ICONA_AVVISO =
-  'M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z'
-const ICONA_DOCUMENTO =
-  'M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z'
 
 // ── Componenti di presentazione ──────────────────────────────────────────────
 
@@ -100,7 +83,7 @@ function StoricoToggle({ aperto, conteggio, onToggle }: { aperto: boolean; conte
       aria-expanded={aperto}
       className="inline-flex items-center gap-1 text-sm font-medium text-primary-600 dark:text-primary-400 hover:underline underline-offset-2 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
     >
-      <Icona d={ICONA_GIU} className={`w-4 h-4 transition-transform ${aperto ? 'rotate-180' : ''}`} />
+      <Icona nome="chevron-down" misura={16} className={`transition-transform ${aperto ? 'rotate-180' : ''}`} />
       {aperto ? t('iscrizioni.nascondi_storico') : t('iscrizioni.mostra_storico')} ({conteggio})
     </button>
   )
@@ -493,7 +476,7 @@ export default function ClientDetail({
           onClick={onBack}
           className="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
         >
-          <Icona d={ICONA_INDIETRO} />
+          <Icona nome="chevron-left" misura={16} />
           {t('clienti.titolo')}
         </button>
       </div>
@@ -530,7 +513,7 @@ export default function ClientDetail({
                 onClick={() => setShowEmittiRicevuta(true)}
                 data-testid="btn-nuova-ricevuta"
               >
-                <Icona d={ICONA_DOCUMENTO} />
+                <Icona nome="file-text" />
                 {t('ricevute.nuova')}
               </Button>
               <MenuAzioni
@@ -626,7 +609,7 @@ export default function ClientDetail({
           role="alert"
           className="flex items-start gap-4 rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 px-4 py-3 text-sm text-red-800 dark:text-red-300"
         >
-          <Icona d={ICONA_AVVISO} className="w-5 h-5 shrink-0" />
+          <Icona nome="alert-triangle" />
           <p className="flex-1">{t('common.error_generic')}</p>
           <button
             type="button"
@@ -831,7 +814,7 @@ export default function ClientDetail({
                       id="errore-no-iscrizione-msg"
                       className="flex items-start gap-2 px-4 py-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 text-sm text-amber-800 dark:text-amber-300"
                     >
-                      <Icona d={ICONA_AVVISO} className="w-5 h-5 shrink-0" />
+                      <Icona nome="alert-triangle" />
                       {t('iscrizioni.assegna_prima')}
                     </div>
                   </div>
@@ -860,7 +843,7 @@ export default function ClientDetail({
                             </span>
                             {superaIscrizione && (
                               <Badge variant="warning">
-                                <Icona d={ICONA_AVVISO} className="w-3.5 h-3.5 mr-1" />
+                                <Icona nome="alert-triangle" misura={16} className="mr-1" />
                                 {t('abbonamenti.warning_scadenza')}
                               </Badge>
                             )}
@@ -1095,7 +1078,7 @@ export default function ClientDetail({
                   {mascherato(indirizzo) ?? '—'}
                   {indirizzoRicevuteMancante && !(minorenne && haTutore) && (
                     <span className="mt-1 flex items-center gap-2 text-xs text-amber-700 dark:text-amber-400">
-                      <Icona d={ICONA_AVVISO} className="w-4 h-4 shrink-0" />
+                      <Icona nome="alert-triangle" misura={16} />
                       {t('clienti.dettaglio.indirizzo_per_ricevute')}
                     </span>
                   )}
@@ -1131,14 +1114,11 @@ export default function ClientDetail({
                         {cliente.tutore_cf}
                       </span>
                     </span>
-                    <Icona
-                      d={ICONA_AVANTI}
-                      className="w-4 h-4 shrink-0 text-gray-400 transition motion-safe:group-hover:translate-x-0.5 group-hover:text-primary-600 dark:group-hover:text-primary-400"
-                    />
+                    <Icona nome="chevron-right" misura={16} className="text-gray-400 transition motion-safe:group-hover:translate-x-0.5 group-hover:text-primary-600 dark:group-hover:text-primary-400" />
                   </button>
                   {minorenne && indirizzoRicevuteMancante && (
                     <p className="flex items-center gap-2 px-6 pb-3 text-xs text-amber-700 dark:text-amber-400">
-                      <Icona d={ICONA_AVVISO} className="w-4 h-4 shrink-0" />
+                      <Icona nome="alert-triangle" misura={16} />
                       {t('clienti.dettaglio.indirizzo_tutore_per_ricevute')}
                     </p>
                   )}
@@ -1146,7 +1126,7 @@ export default function ClientDetail({
               ) : (
                 <div className="space-y-4">
                   <div className="flex items-start gap-2 text-sm text-amber-800 dark:text-amber-300">
-                    <Icona d={ICONA_AVVISO} className="w-5 h-5 shrink-0" />
+                    <Icona nome="alert-triangle" />
                     <div>
                       <p className="font-medium">{t('clienti.form.tutore_nessuno')}</p>
                       <p className="mt-1">{t('ricevute.form.blocco_tutore_mancante')}</p>
@@ -1180,10 +1160,7 @@ export default function ClientDetail({
                           {tutelato.codice_fiscale}
                         </span>
                       </span>
-                      <Icona
-                        d={ICONA_AVANTI}
-                        className="w-4 h-4 shrink-0 text-gray-400 transition motion-safe:group-hover:translate-x-0.5 group-hover:text-primary-600 dark:group-hover:text-primary-400"
-                      />
+                      <Icona nome="chevron-right" misura={16} className="text-gray-400 transition motion-safe:group-hover:translate-x-0.5 group-hover:text-primary-600 dark:group-hover:text-primary-400" />
                     </button>
                   </li>
                 ))}

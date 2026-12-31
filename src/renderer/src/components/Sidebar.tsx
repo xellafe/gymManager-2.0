@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Tooltip from './ui/Tooltip'
+import Icona from './ui/Icona'
 
 export interface VoceSidebar<Id extends string> {
   id: Id
@@ -102,13 +103,7 @@ export default function Sidebar<Id extends string>({
             aria-label={etichettaComando}
             className="shrink-0 flex items-center justify-center w-10 h-10 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
           >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M6 4.5h12A2.25 2.25 0 0120.25 6.75v10.5A2.25 2.25 0 0118 19.5H6a2.25 2.25 0 01-2.25-2.25V6.75A2.25 2.25 0 016 4.5zM9 4.5v15"
-              />
-            </svg>
+            <Icona nome="layout-sidebar" />
           </button>
         </Tooltip>
       </div>

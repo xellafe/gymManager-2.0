@@ -5,6 +5,7 @@ import Section from '../ui/Section'
 import Badge, { type BadgeVariant } from '../ui/Badge'
 import Chevron from './Chevron'
 import { formatValuta } from '../../utils/formato'
+import Icona from '../ui/Icona'
 
 interface DaGestireWidgetProps {
   data: WidgetIndicatori
@@ -111,9 +112,7 @@ export default function DaGestireWidget({
     <Section title={t('dashboard.da_gestire.titolo')} flush data-testid="widget-da-gestire">
       {tuttoInRegola ? (
         <p className="flex items-center gap-2 px-6 py-6 text-sm text-green-800 dark:text-green-300">
-          <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
+          <Icona nome="circle-check" />
           {t('dashboard.da_gestire.tutto_in_regola')}
         </p>
       ) : (

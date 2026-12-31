@@ -10,6 +10,7 @@ import { thClass } from '../ui/form-classes'
 import ClientBadge, { getStatoCert } from './ClientBadge'
 import { formatNomeCliente, isMinorenne } from '../../utils/dominio'
 import { formatData } from '../../utils/formato'
+import Icona from '../ui/Icona'
 
 /** Perché l'elenco è vuoto: decide messaggio e azioni proposte. */
 export type MotivoVuoto = 'nessun_cliente' | 'ricerca' | 'filtri'
@@ -75,21 +76,6 @@ function IscrizioneBadge({ stato, scadenza, giorniPreavviso }: IscrizioneBadgePr
   }
 
   return <Badge variant="danger" className={badgeGrande}>{t('iscrizioni.stato.invalidata')}</Badge>
-}
-
-function ChevronRightIcon(): React.JSX.Element {
-  return (
-    <svg
-      className="w-4 h-4"
-      fill="none"
-      viewBox="0 0 24 24"
-      strokeWidth={2}
-      stroke="currentColor"
-      aria-hidden="true"
-    >
-      <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-    </svg>
-  )
 }
 
 function ElencoVuoto({
@@ -261,7 +247,7 @@ export default function ClientList(props: ClientListProps): React.JSX.Element {
                 <td className="px-4 py-3 text-right whitespace-nowrap" aria-hidden="true">
                   <span className="inline-flex items-center gap-1 text-sm font-medium text-gray-600 dark:text-gray-400 group-hover:text-primary-700 dark:group-hover:text-primary-300">
                     {t('clienti.lista.apri')}
-                    <ChevronRightIcon />
+                    <Icona nome="chevron-right" misura={16} />
                   </span>
                 </td>
               </tr>

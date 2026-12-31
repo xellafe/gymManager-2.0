@@ -44,7 +44,7 @@
 
   /* Superfici tema scuro */
   --color-surface: 17 24 39;
-  --color-surface-raised: 31 41 55;
+  --color-surface-raised: 27 37 55;
   --color-surface-overlay: 55 65 81;
 
   --color-canvas: 11 15 25;
@@ -108,26 +108,66 @@ body {
 
 /* ── Luce ambientale ────────────────────────────────────────────────── */
 @layer components {
-  /* Area di lavoro: alone tenue del colore primario dall'alto (segue il colore scelto nelle Impostazioni). */
+  /* Area di lavoro: alone del colore primario dall'alto (segue il colore scelto nelle Impostazioni). */
   .ambient-canvas {
     background:
-      radial-gradient(1000px 360px at 15% 0, rgb(var(--color-primary-500) / 0.07), transparent 70%),
+      radial-gradient(
+        1200px 560px at 16% -96px,
+        rgb(var(--color-primary-600) / 0.15),
+        rgb(var(--color-primary-600) / 0.05) 48%,
+        transparent 76%
+      ),
       rgb(var(--color-canvas));
   }
 
+  /* Nel tema scuro la scala primaria predefinita è invertita: il tono chiaro è il 500. */
   .dark .ambient-canvas {
     background:
-      radial-gradient(1000px 360px at 15% 0, rgb(var(--color-primary-500) / 0.1), transparent 70%),
+      radial-gradient(
+        1200px 560px at 16% -96px,
+        rgb(var(--color-primary-500) / 0.17),
+        rgb(var(--color-primary-500) / 0.05) 48%,
+        transparent 76%
+      ),
       rgb(var(--color-canvas));
   }
 
-  /* Scheda: superficie in rilievo con ombra morbida; nel tema scuro un riflesso sul bordo alto. */
+  /* Scheda: superficie in rilievo con ombra bluastra; nel tema scuro un riflesso sul bordo alto. */
   .card {
-    @apply rounded-xl bg-white border border-gray-900/5 shadow-card;
+    @apply rounded-md bg-white border;
+    border-color: rgb(var(--color-primary-900) / 0.08);
+    box-shadow:
+      inset 0 1px 0 #fff,
+      0 1px 2px rgb(var(--color-primary-900) / 0.05),
+      0 8px 24px -12px rgb(var(--color-primary-900) / 0.18);
   }
 
   .dark .card {
-    @apply bg-gray-900 border-white/5;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.5);
+    @apply bg-gray-900;
+    border-color: rgb(255 255 255 / 0.07);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.05),
+      0 8px 24px -12px rgb(0 0 0 / 0.6);
+  }
+
+  /* Riepilogo in cima alla pagina: più staccato, con una leggera sfumatura in basso. */
+  .card-riepilogo {
+    @apply rounded-md border;
+    border-color: rgb(var(--color-primary-900) / 0.08);
+    background: linear-gradient(180deg, #fff 40%, rgb(var(--color-primary-50) / 0.6)), #fff;
+    box-shadow:
+      inset 0 1px 0 #fff,
+      0 2px 4px rgb(var(--color-primary-900) / 0.06),
+      0 24px 48px -24px rgb(var(--color-primary-900) / 0.38);
+  }
+
+  .dark .card-riepilogo {
+    border-color: rgb(var(--color-primary-500) / 0.16);
+    background:
+      linear-gradient(180deg, rgb(var(--color-primary-500) / 0.11), rgb(var(--color-primary-500) / 0.03)),
+      rgb(var(--color-surface));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.08),
+      0 24px 48px -24px rgb(0 0 0 / 0.8);
   }
 }

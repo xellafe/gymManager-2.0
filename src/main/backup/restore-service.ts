@@ -32,7 +32,7 @@ export async function verificaBackup(backupPath: string): Promise<BackupManifest
   if (!existsSync(manifestPath)) {
     throw new Error(
       `Manifest del backup non trovato: ${manifestPath}. ` +
-        'Il file potrebbe non essere un backup valido di GymManager.'
+        'Il file potrebbe non essere un backup valido di Gym Manager.'
     )
   }
 

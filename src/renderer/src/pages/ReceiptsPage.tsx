@@ -15,6 +15,7 @@ import { numeroRicevuta, parametriAnnullamento } from '../utils/ricevute'
 import { formatNomeCliente } from '../utils/dominio'
 import { inputClass, labelClass, theadClass, thClass, selectBase, alertErrorClass } from '../components/ui/form-classes'
 import Tendina from '../components/ui/Tendina'
+import Icona from '../components/ui/Icona'
 
 /** Periodo di emissione da mostrare (arriva dalla dashboard, "Vedi le ricevute"). */
 export interface ReceiptsFilter {
@@ -338,9 +339,7 @@ export default function ReceiptsPage({ initialFilter }: ReceiptsPageProps = {}):
                   onClick={() => setClienteSelezionato(null)}
                   aria-label={t('ricevute.filtri.cliente_rimuovi')}
                 >
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                  </svg>
+                  <Icona nome="x" />
                 </Button>
               </div>
             </>

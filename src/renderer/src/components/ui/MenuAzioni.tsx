@@ -2,6 +2,7 @@ import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'reac
 import { createPortal } from 'react-dom'
 import Button from './Button'
 import Tooltip from './Tooltip'
+import Icona from './Icona'
 
 export interface VoceMenu {
   label: string
@@ -150,9 +151,7 @@ export default function MenuAzioni({ voci, etichetta, testo, 'data-testid': data
           data-testid={dataTestId}
         >
           {testo}
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-          </svg>
+          <Icona nome="chevron-down" misura={16} />
         </Button>
       ) : (
         <Tooltip testo={etichetta}>
@@ -168,11 +167,7 @@ export default function MenuAzioni({ voci, etichetta, testo, 'data-testid': data
             data-testid={dataTestId}
             className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-              <circle cx="4" cy="10" r="1.6" />
-              <circle cx="10" cy="10" r="1.6" />
-              <circle cx="16" cy="10" r="1.6" />
-            </svg>
+            <Icona nome="dots" />
           </button>
         </Tooltip>
       )}

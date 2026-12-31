@@ -1,23 +1,23 @@
 {
   "app": {
-    "name": "GymManager",
+    "name": "Gym Manager",
     "loading": "Caricamento...",
     "error": "Errore",
     "db_apertura_fallita": "Impossibile decodificare i dati a causa di un errore interno"
   },
   "setup": {
-    "title": "Benvenuto in GymManager",
+    "title": "Benvenuto in Gym Manager",
     "subtitle": "Imposta la master password per proteggere i tuoi dati",
     "password_label": "Master password",
     "confirm_label": "Conferma password",
-    "submit": "Configura GymManager",
+    "submit": "Configura Gym Manager",
     "password_hint": "Minimo 8 caratteri. Non dimenticarla: senza di essa i dati non sono recuperabili.",
     "mismatch": "Le password non corrispondono",
     "too_short": "La password deve essere di almeno 8 caratteri",
     "error": "Errore durante la configurazione. Riprova."
   },
   "unlock": {
-    "title": "GymManager",
+    "title": "Gym Manager",
     "subtitle": "Inserisci la master password per accedere",
     "password_label": "Master password",
     "submit": "Accedi",
@@ -866,7 +866,7 @@
     "chiave_file_salvato": "File salvato.",
     "chiave_file_errore": "Impossibile salvare il file. Riprova o copia la chiave.",
     "chiave_conferma": "Ho salvato la chiave",
-    "file_riga1": "Chiave di recupero di GymManager. Conservala in un luogo sicuro.",
+    "file_riga1": "Chiave di recupero di Gym Manager. Conservala in un luogo sicuro.",
     "file_riga2": "Serve per sbloccare i dati se dimentichi la master password; chi la possiede può accedere ai dati.",
     "chiave_sezione_descrizione": "Permette di recuperare l'accesso se dimentichi la master password, anche dai backup creati da ora in poi.",
     "chiave_stato_attiva": "Chiave di recupero generata.",

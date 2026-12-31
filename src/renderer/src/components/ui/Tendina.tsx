@@ -2,6 +2,7 @@ import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'reac
 import { createPortal } from 'react-dom'
 import PallinoColore from './PallinoColore'
 import { selectClass } from './form-classes'
+import Icona from './Icona'
 
 export interface OpzioneTendina {
   value: string
@@ -235,16 +236,7 @@ export default function Tendina({
           ))}
           {!scelta && <span className="[grid-area:1/1]">&nbsp;</span>}
         </span>
-        <svg
-          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 dark:text-gray-400"
-          fill="none"
-          viewBox="0 0 24 24"
-          strokeWidth={2}
-          stroke="currentColor"
-          aria-hidden="true"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-        </svg>
+        <Icona nome="chevron-down" misura={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
       </button>
       {aperta &&
         posizione &&
@@ -288,16 +280,7 @@ export default function Tendina({
                 >
                   <PallinoColore colore={o.colore} />
                   <span className="flex-1">{o.label}</span>
-                  <svg
-                    className={`w-4 h-4 shrink-0 ${selezionata ? '' : 'invisible'}`}
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    strokeWidth={2}
-                    stroke="currentColor"
-                    aria-hidden="true"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                  </svg>
+                  <Icona nome="check" misura={16} className={selezionata ? '' : 'invisible'} />
                 </li>
               )
             })}

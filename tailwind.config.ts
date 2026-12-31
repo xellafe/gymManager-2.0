@@ -5,6 +5,17 @@ const config: Config = {
   content: ['./src/renderer/index.html', './src/renderer/src/**/*.{ts,tsx}'],
   darkMode: 'class',
   theme: {
+    /* Angoli squadrati: 4 px ovunque, 2 px nei dettagli interni. Sostituisce la scala di Tailwind. */
+    borderRadius: {
+      none: '0',
+      sm: '2px',
+      DEFAULT: '2px',
+      md: '4px',
+      lg: '4px',
+      xl: '4px',
+      '2xl': '4px',
+      full: '9999px'
+    },
     extend: {
       colors: {
         primary: {
@@ -39,9 +50,8 @@ const config: Config = {
         lg: ['1.25rem', { lineHeight: '1.75rem' }],
         '3xl': ['2rem', { lineHeight: '2.5rem' }]
       },
-      /* Luce ambientale: ombre morbide a due strati (contatto + diffusa), luce dall'alto. */
+      /* Ombra di finestre e menu; quelle delle schede stanno in globals.css. */
       boxShadow: {
-        card: '0 1px 2px rgb(17 24 39 / 0.04), 0 8px 24px -12px rgb(17 24 39 / 0.14)',
         raised: '0 4px 8px rgb(17 24 39 / 0.06), 0 24px 48px -16px rgb(17 24 39 / 0.24)'
       }
     }
