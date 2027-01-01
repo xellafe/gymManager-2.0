@@ -75,6 +75,9 @@ jobs:
           # GITHUB_TOKEN è fornito automaticamente da Actions con i permessi
           # dichiarati sopra (contents: write). Non serve un PAT manuale.
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Senza questa opzione electron-builder salta il caricamento, senza errori, se la
+          # release esiste da più di 2 ore (l'altro sistema può restare a lungo in coda).
+          EP_GH_IGNORE_TIME: 'true'
 
   release-macos:
     name: Build & Release (macOS universal)
@@ -125,5 +128,25 @@ jobs:
       # Fase 3 — Packaging DMG universale + pubblicazione sulla stessa release.
       - name: Package & Publish to GitHub Releases
         run: npx electron-builder --mac --universal --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Senza questa opzione electron-builder salta il caricamento, senza errori, se la
+          # release esiste da più di 2 ore (l'altro sistema può restare a lungo in coda).
+          EP_GH_IGNORE_TIME: 'true'
+
+      # electron-builder può saltare il caricamento e uscire comunque con successo:
+      # senza questi file i Mac non ricevono l'aggiornamento.
+      - name: Verify macOS assets on the release
+        run: |
+          versione="${GITHUB_REF_NAME#v}"
+          presenti="$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.state == "uploaded") | .name')"
+          mancanti=0
+          for file in "GymManager-$versione-universal.dmg" "GymManager-$versione-universal-mac.zip" latest-mac.yml; do
+            if ! grep -Fxq "$file" <<< "$presenti"; then
+              echo "::error::Manca $file nella release $GITHUB_REF_NAME"
+              mancanti=1
+            fi
+          done
+          exit "$mancanti"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
