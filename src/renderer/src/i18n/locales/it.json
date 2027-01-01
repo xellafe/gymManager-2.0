@@ -423,6 +423,7 @@
       "stato_pagamento": "Stato pagamento",
       "metodo_pagamento": "Metodo di pagamento",
       "nota_rinnovo": "Rinnovo: la nuova iscrizione sostituirà quella attiva al salvataggio",
+      "nota_rinnovo_non_pagata": "L’iscrizione attuale non è pagata: {{importo}} restano da incassare anche dopo il rinnovo.",
       "emetti_ricevuta": "Emetti ricevuta ora"
     }
   },

@@ -21,6 +21,7 @@ Tutte le modifiche rilevanti di GymManager 2.0. Formato ispirato a [Keep a Chang
 
 ### Corretto
 - **Emissione ricevuta**: dopo l'emissione la finestra si chiude senza chiedere di scartare le modifiche.
+- **Rinnovo dell'iscrizione**: rinnovando prima della scadenza, l'importo della vecchia iscrizione non sparisce più da «Da incassare» e dall'«Incassato». Se non è pagata, il rinnovo lo segnala. Le iscrizioni rinnovate con le versioni precedenti restano «Invalidata».
 
 ## [0.1.17] — 2026-12-30
 

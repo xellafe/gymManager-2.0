@@ -240,6 +240,20 @@ describe('Dettaglio cliente', () => {
     expect(finestra()!.textContent).toContain('Rinnova iscrizione')
   })
 
+  it('il rinnovo avvisa se l’iscrizione attuale non è pagata', async () => {
+    await monta({ iscrizione: { ...ISC, stato_pagamento: 'da_incassare' } })
+    await clic(q('btn-nuova-iscrizione'))
+    expect(finestra()!.textContent!.replace(/\u00a0/g, ' ')).toContain(
+      'L’iscrizione attuale non è pagata: 50,00 € restano da incassare anche dopo il rinnovo.',
+    )
+  })
+
+  it('il rinnovo di un’iscrizione pagata non avvisa', async () => {
+    await monta()
+    await clic(q('btn-nuova-iscrizione'))
+    expect(finestra()!.textContent).not.toContain('non è pagata')
+  })
+
   it('il menu dell’iscrizione segna il pagamento e invalida dopo conferma', async () => {
     await monta()
     await clic(q('btn-azioni-iscrizione'))

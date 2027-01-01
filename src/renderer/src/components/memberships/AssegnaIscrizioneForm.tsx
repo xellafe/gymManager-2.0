@@ -2,11 +2,12 @@ import React, { useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { IscrizioneClienteRow, TipoIscrizioneRow } from '../../../../types/shared'
 import { useModalDirty } from '../ui/Modal'
-import { formatData } from '../../utils/formato'
+import { formatData, formatValuta } from '../../utils/formato'
 import Button from '../ui/Button'
 import { inputClass, labelClass, checkboxClass, alertErrorClass, alertWarningClass, selectClass, erroreCampoClass, piedeFinestraClass } from '../ui/form-classes'
 import Tendina from '../ui/Tendina'
 import { aggiungiMesiIso, oggiIso } from '../../utils/date'
+import { totaleDaIncassare } from '../../utils/dominio'
 
 interface AssegnaIscrizioneFormProps {
   clienteId: number
@@ -33,6 +34,9 @@ export default function AssegnaIscrizioneForm({
   const dataInizioErrId = useId()
   const dataScadenzaErrId = useId()
   const prezzoErrId = useId()
+
+  /** Importo della vecchia iscrizione non ancora pagato: resta dovuto dopo il rinnovo. */
+  const sospeso = iscrizioneAttiva ? totaleDaIncassare([iscrizioneAttiva]) : 0
 
   const tipiAttivi = tipiDisponibili.filter((t) => t.stato === 'attivo')
 
@@ -115,7 +119,12 @@ export default function AssegnaIscrizioneForm({
           role="status"
           className={alertWarningClass}
         >
-          {t('iscrizioni.form.nota_rinnovo')}
+          <p>{t('iscrizioni.form.nota_rinnovo')}</p>
+          {sospeso > 0 && (
+            <p className="mt-1 font-semibold">
+              {t('iscrizioni.form.nota_rinnovo_non_pagata', { importo: formatValuta(sospeso) })}
+            </p>
+          )}
         </div>
       )}
 

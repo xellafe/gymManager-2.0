@@ -147,9 +147,10 @@ export function updateIscrizioneDate(
 }
 
 /**
- * Rinnova un'iscrizione in modo atomico: invalida l'iscrizione attiva corrente (se presente)
- * e crea la nuova, in un'unica transazione immediate. Invariante 1 garantita: se al momento
- * dell'inserimento esiste ancora un'altra iscrizione attiva, l'intera operazione fallisce.
+ * Rinnova un'iscrizione in modo atomico: chiude l'iscrizione attiva corrente (se presente)
+ * e crea la nuova, in un'unica transazione immediate. La vecchia diventa 'scaduta' anche se la
+ * data di fine è futura, e non 'invalidata': il suo importo resta dovuto (o incassato).
+ * Invariante 1 garantita: se al momento dell'inserimento esiste ancora un'altra iscrizione attiva, l'intera operazione fallisce.
  */
 export function rinnovaIscrizione(
   vecchiaId: number | null,
@@ -161,7 +162,7 @@ export function rinnovaIscrizione(
   const esegui = db.transaction((): IscrizioneClienteRow => {
     if (vecchiaId !== null) {
       const upd = db
-        .prepare("UPDATE iscrizioni_cliente SET stato = 'invalidata' WHERE id = ? AND cliente_id = ? AND stato = 'attiva'")
+        .prepare("UPDATE iscrizioni_cliente SET stato = 'scaduta', data_modifica = datetime('now') WHERE id = ? AND cliente_id = ? AND stato = 'attiva'")
         .run(vecchiaId, data.cliente_id)
       if (upd.changes === 0) {
         throw new Error('ISCRIZIONE_NON_ATTIVA')

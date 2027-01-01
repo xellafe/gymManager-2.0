@@ -268,7 +268,7 @@ export function getClientiInScadenza(
     )
     .all({ oggi, giorni: giorniPreavvisoCert }) as ClienteInScadenza[]
 
-  // Iscrizioni in scadenza (escluse le invalidate)
+  // Iscrizioni in scadenza: solo le attive. Una già rinnovata è 'scaduta' anche con la data futura.
   const iscRows = db
     .prepare(
       `SELECT
@@ -283,7 +283,7 @@ export function getClientiInScadenza(
        JOIN clienti c ON c.id = ic.cliente_id
        JOIN tipi_iscrizione ti ON ti.id = ic.tipo_iscrizione_id
        WHERE c.stato = 'attivo'
-         AND ic.stato != 'invalidata'
+         AND ic.stato = 'attiva'
          AND julianday(ic.data_scadenza) - julianday(:oggi) BETWEEN 0 AND :giorni
        ORDER BY ic.data_scadenza ASC`
     )

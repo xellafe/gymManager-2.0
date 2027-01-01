@@ -423,6 +423,7 @@
       "stato_pagamento": "Payment status",
       "metodo_pagamento": "Payment method",
       "nota_rinnovo": "Renewal: the new membership will replace the active one upon saving",
+      "nota_rinnovo_non_pagata": "The current membership is unpaid: {{importo}} will still be due after the renewal.",
       "emetti_ricevuta": "Issue receipt now"
     }
   },

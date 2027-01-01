@@ -6,7 +6,7 @@
 - **CertificatoMedico**: appartiene a un Cliente; tipo, data di scadenza. Stato derivato: valido / in scadenza / scaduto. Si può rimuovere: la rimozione elimina tutti i certificati registrati del cliente, che risulta senza certificato.
 - **TipoIscrizione** (catalogo): es. tesseramento annuale; descrizione, durata (mesi) e prezzo di default; invalidabile; non eliminabile se assegnato.
 - **TipoAbbonamento** (catalogo): es. sala pesi, yoga; descrizione, durata (mesi) e prezzo di default, categoria/colore (per la dashboard); invalidabile; non eliminabile se assegnato.
-- **IscrizioneCliente**: associazione Cliente–TipoIscrizione con periodo (inizio/scadenza), prezzo e stato pagamento copiati all'assegnazione, stato (attiva / scaduta / invalidata). Storico dei rinnovi.
+- **IscrizioneCliente**: associazione Cliente–TipoIscrizione con periodo (inizio/scadenza), prezzo e stato pagamento copiati all'assegnazione, stato (attiva / scaduta / invalidata). Storico dei rinnovi: il rinnovo porta la vecchia iscrizione a scaduta, anche prima della sua data di fine, e non ne cambia il pagamento; solo l'invalidazione manuale la rende non più dovuta.
 - **AbbonamentoCliente**: associazione Cliente–TipoAbbonamento con periodo, prezzo e stato pagamento, stato.
 - **Ricevuta**: documento immutabile; numero (progressivo per anno della data di emissione, scelta dall'utente), data emissione, destinatario (snapshot dati cliente, o tutore se minore), righe, totale, metodo/stato pagamento, stato (emessa / annullata).
 - **NumerazioneRicevute**: per ciascun anno (anche futuro) l'ultimo numero di ricevuta raggiunto; non può scendere sotto l'ultima ricevuta emessa in quell'anno (annullate comprese). Gli anni non impostati partono da 1.

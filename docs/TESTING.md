@@ -45,7 +45,7 @@ Da eseguire prima della release pubblica (vedi BLOCKERS.md per prerequisiti).
 - [x] Assegna abbonamento con iscrizione attiva → verificato (test F2)
 - [x] Tentativo abbonamento senza iscrizione → bloccato con messaggio → verificato (test F2 invariante 2)
 - [x] Abbonamento oltre scadenza iscrizione → warning visibile non bloccante → verificato (test F2 invariante 3)
-- [ ] Rinnovo iscrizione: vecchia invalida, nuova attiva
+- [ ] Rinnovo iscrizione: vecchia scaduta, nuova attiva; se la vecchia non è pagata, avviso nel form e importo ancora da incassare
 
 ### Ricevute
 - [x] Emetti ricevuta multi-riga con voci pagabili + riga libera → verificato (test F3)

@@ -629,7 +629,7 @@ describe('aggiornaStatoIscrizioni / aggiornaStatoAbbonamenti (WP1: A2)', () => {
 // ---------------------------------------------------------------------------
 
 describe('rinnovaIscrizione (C12: rinnovo atomico)', () => {
-  it('invalida la vecchia e crea la nuova atomicamente', () => {
+  it('chiude la vecchia come scaduta e crea la nuova atomicamente', () => {
     const db = _testDb!
     const clienteId = creaCliente(db)
     const tipoId = creaTipoIscrizione(db)
@@ -655,7 +655,7 @@ describe('rinnovaIscrizione (C12: rinnovo atomico)', () => {
     expect(nuova.stato).toBe('attiva')
     expect(getIscrizioneAttiva(clienteId)?.id).toBe(nuova.id)
     const tutte = listIscrizioni(clienteId)
-    expect(tutte.find((i) => i.id === vecchia.id)?.stato).toBe('invalidata')
+    expect(tutte.find((i) => i.id === vecchia.id)?.stato).toBe('scaduta')
   })
 
   it('rinnovaIscrizione(null, ...) su cliente senza iscrizione attiva crea la nuova', () => {
