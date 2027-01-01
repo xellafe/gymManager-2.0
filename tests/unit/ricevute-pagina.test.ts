@@ -148,6 +148,28 @@ describe('Ricevute', () => {
     expect(container.textContent).toContain('Greco Mario')
   })
 
+  it('mentre il PDF si genera il pulsante «⋯» resta al suo posto, occupato, e non apre il menu', async () => {
+    await monta()
+    let fallisci: (e: Error) => void = () => {}
+    const genera = vi.fn(() => new Promise<string>((_, reject) => (fallisci = reject)))
+    Object.assign((window as unknown as { api: object }).api, { pdf: { genera } })
+    const menu = container.querySelector<HTMLButtonElement>('[data-testid="btn-azioni-ricevuta-elenco"]')!
+    await clic(menu)
+    await clic(document.querySelector<HTMLButtonElement>('[role="menuitem"]')!)
+    expect(genera).toHaveBeenCalledTimes(1)
+    // Stesso elemento: la riga non cambia altezza e il focus non si perde
+    expect(menu.isConnected).toBe(true)
+    expect(document.activeElement).toBe(menu)
+    expect(menu.getAttribute('aria-busy')).toBe('true')
+    expect(menu.querySelector('[role="status"]')).not.toBeNull()
+    await clic(menu)
+    expect(document.querySelector('[role="menu"]')).toBeNull()
+    await act(async () => fallisci(new Error('x')))
+    expect(menu.querySelector('[role="status"]')).toBeNull()
+    await clic(menu)
+    expect(document.querySelector('[role="menu"]')).not.toBeNull()
+  })
+
   it('senza pagamenti scoperti: 0,00 € e nessun collegamento', async () => {
     await monta(0)
     expect(riepilogo()).toContain('0,00 €0 pagamenti')

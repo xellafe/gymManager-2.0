@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import Button from './Button'
 import Tooltip from './Tooltip'
 import Icona from './Icona'
+import Spinner from './Spinner'
 
 export interface VoceMenu {
   label: string
@@ -23,6 +24,8 @@ interface MenuAzioniProps {
    * Testo visibile sul pulsante. Senza testo il pulsante è l'icona "⋯", adatta alla fine di una riga.
    */
   testo?: string
+  /** Azione in corso: la rotella copre l'icona "⋯" e il menu non si apre. */
+  inCorso?: boolean
   'data-testid'?: string
 }
 
@@ -41,7 +44,7 @@ interface Posizione {
  * non c'è spazio, è disegnato fuori dai contenitori (non viene tagliato da tabelle e riquadri),
  * e si usa da tastiera: frecce per scorrere, Esc per chiudere tornando al pulsante.
  */
-export default function MenuAzioni({ voci, etichetta, testo, 'data-testid': dataTestId }: MenuAzioniProps): React.JSX.Element {
+export default function MenuAzioni({ voci, etichetta, testo, inCorso = false, 'data-testid': dataTestId }: MenuAzioniProps): React.JSX.Element {
   const menuId = useId()
   const [aperto, setAperto] = useState(false)
   const [posizione, setPosizione] = useState<Posizione | null>(null)
@@ -194,16 +197,29 @@ export default function MenuAzioni({ voci, etichetta, testo, 'data-testid': data
           <button
             ref={pulsante}
             type="button"
-            onClick={() => setAperto((v) => !v)}
+            onClick={() => {
+              if (!inCorso) setAperto((v) => !v)
+            }}
+            // Non disabled: il pulsante perderebbe il focus appena restituito dal menu
+            aria-disabled={inCorso || undefined}
+            aria-busy={inCorso || undefined}
             aria-haspopup="menu"
             aria-expanded={aperto}
             aria-controls={aperto ? menuId : undefined}
             aria-label={etichetta}
             disabled={inutile}
             data-testid={dataTestId}
-            className="inline-flex items-center justify-center w-10 h-10 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="relative inline-flex items-center justify-center w-10 h-10 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:opacity-40 disabled:cursor-not-allowed aria-disabled:cursor-not-allowed"
           >
-            <Icona nome="dots" />
+            {/* L'icona resta al suo posto, invisibile: la riga non cambia altezza */}
+            <span className={`inline-flex ${inCorso ? 'opacity-0' : ''}`}>
+              <Icona nome="dots" />
+            </span>
+            {inCorso && (
+              <span className="absolute inset-0 flex items-center justify-center">
+                <Spinner label={null} />
+              </span>
+            )}
           </button>
         </Tooltip>
       )}

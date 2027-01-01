@@ -302,27 +302,24 @@ export default function ReceiptsPage({ initialFilter, initialCliente, onApriClie
                     {formatValuta(r.totale)}
                   </td>
                   <td className={`${tdDestraClass} whitespace-nowrap`}>
-                    {pdfLoading === r.id ? (
-                      <Spinner label={null} className="justify-end" />
-                    ) : (
-                      <MenuAzioni
-                        etichetta={t('ricevute.azioni_per', { numero })}
-                        data-testid="btn-azioni-ricevuta-elenco"
-                        voci={[
-                          {
-                            label: `${t('ricevute.azioni.visualizza')} ${t('common.apre_nuova_finestra')}`,
-                            onClick: () => void conPdf(r, apriPdfBase64),
-                          },
-                          {
-                            label: t('ricevute.azioni.scarica'),
-                            onClick: () => void conPdf(r, (b) => scaricaPdfBase64(b, `ricevuta-${numero}.pdf`)),
-                          },
-                          ...(annullata
-                            ? []
-                            : [{ label: t('ricevute.azioni.annulla'), onClick: () => setAnnullaTarget(r), pericolosa: true }]),
-                        ]}
-                      />
-                    )}
+                    <MenuAzioni
+                      etichetta={t('ricevute.azioni_per', { numero })}
+                      inCorso={pdfLoading === r.id}
+                      data-testid="btn-azioni-ricevuta-elenco"
+                      voci={[
+                        {
+                          label: `${t('ricevute.azioni.visualizza')} ${t('common.apre_nuova_finestra')}`,
+                          onClick: () => void conPdf(r, apriPdfBase64),
+                        },
+                        {
+                          label: t('ricevute.azioni.scarica'),
+                          onClick: () => void conPdf(r, (b) => scaricaPdfBase64(b, `ricevuta-${numero}.pdf`)),
+                        },
+                        ...(annullata
+                          ? []
+                          : [{ label: t('ricevute.azioni.annulla'), onClick: () => setAnnullaTarget(r), pericolosa: true }]),
+                      ]}
+                    />
                   </td>
                 </tr>
               )
