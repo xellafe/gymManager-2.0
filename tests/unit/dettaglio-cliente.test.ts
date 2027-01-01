@@ -213,7 +213,7 @@ describe('Dettaglio cliente', () => {
       '10 ingressi scade il 14/12/2999, dopo la fine dell’iscrizione (31/08/2999). Puoi lasciarlo così o rinnovare l’iscrizione.',
     )
     await clic(q('btn-azioni-abbonamento'))
-    expect(voci()).toEqual(['Segna come pagato', 'Modifica date', 'Invalida'])
+    expect(voci()).toEqual(['Segna pagato', 'Modifica date', 'Invalida'])
   })
 
   it('senza iscrizione attiva «Assegna abbonamento» non assegna e lo spiega', async () => {
@@ -266,7 +266,7 @@ describe('Dettaglio cliente', () => {
   it('il menu dell’abbonamento segna il pagamento, modifica le date e invalida', async () => {
     await monta()
     await clic(q('btn-azioni-abbonamento'))
-    await voce('Segna come pagato')
+    await voce('Segna pagato')
     expect(api.abbonamenti.setPagamento).toHaveBeenCalledWith({ id: 11, stato: 'pagato' })
     await clic(q('btn-azioni-abbonamento'))
     await voce('Modifica date')
@@ -282,7 +282,7 @@ describe('Dettaglio cliente', () => {
     await monta()
     api.abbonamenti.setPagamento.mockRejectedValueOnce(new Error('boom'))
     await clic(q('btn-azioni-abbonamento'))
-    await voce('Segna come pagato')
+    await voce('Segna pagato')
     expect(container.querySelector('[role="alert"]')!.textContent).toContain('Si è verificato un errore')
     await clic(pulsante('Chiudi'))
     expect(container.querySelector('[role="alert"]')).toBeNull()
@@ -299,15 +299,104 @@ describe('Dettaglio cliente', () => {
     expect(pulsante('Nascondi storico (1)', q('tab-abbonamenti')!)!.getAttribute('aria-expanded')).toBe('true')
   })
 
+  // ── Voci scadute e «Da incassare» ─────────────────────────────────────────
+
+  const SCADUTO = abbonamento(12, 2, '2026-12-31', 'da_incassare', 'scaduto')
+  const apriStorico = async (sezione: string): Promise<void> =>
+    clic(Array.from(q(sezione)!.querySelectorAll('button')).find((b) => b.textContent!.startsWith('Mostra storico')))
+
+  it('un abbonamento scaduto si segna pagato dallo storico, che resta aperto', async () => {
+    await monta({ abbonamenti: [SCADUTO] })
+    await apriStorico('tab-abbonamenti')
+    expect(q('tab-abbonamenti')!.textContent).toContain('ScadutoDa incassare')
+    const menu = q('btn-azioni-storico')!
+    expect(menu.getAttribute('aria-label')).toBe('Azioni: Sala pesi, dal 01/12/2026')
+    await clic(menu)
+    expect(voci()).toEqual(['Segna pagato'])
+    api.abbonamenti.list.mockResolvedValue([{ ...SCADUTO, stato_pagamento: 'pagato' }])
+    await voce('Segna pagato')
+    expect(api.abbonamenti.setPagamento).toHaveBeenCalledWith({ id: 12, stato: 'pagato' })
+    expect(q('tab-abbonamenti')!.textContent).toContain('ScadutoPagato')
+    expect(q('riepilogo-cliente')!.textContent).toContain('Tutto saldato')
+    expect(document.activeElement).toBe(q('btn-azioni-storico'))
+  })
+
+  it('anche un’iscrizione scaduta: pagamento, e ricevuta solo se non c’è già', async () => {
+    await monta({ libere: [{ tipo: 'iscrizione', riferimentoId: 2 }] })
+    await apriStorico('tab-iscrizioni')
+    await clic(q('btn-azioni-storico'))
+    expect(voci()).toEqual(['Segna da incassare', 'Emetti ricevuta'])
+    await voce('Segna da incassare')
+    expect(api.iscrizioni.setPagamento).toHaveBeenCalledWith({ id: 2, stato: 'da_incassare' })
+  })
+
+  it('nello storico una voce invalidata, o di un anonimizzato, non ha azioni', async () => {
+    await monta({ abbonamenti: [abbonamento(12, 2, '2026-12-31', 'da_incassare', 'invalidato')] })
+    await apriStorico('tab-abbonamenti')
+    expect(q('tab-abbonamenti')!.textContent).toContain('Invalidato')
+    expect(q('tab-abbonamenti')!.textContent).not.toContain('Da incassare')
+    expect(q('btn-azioni-storico')).toBeNull()
+    act(() => root.unmount())
+    root = createRoot(container)
+    await monta({ cliente: { stato: 'anonimizzato' }, abbonamenti: [SCADUTO] })
+    await apriStorico('tab-abbonamenti')
+    expect(q('btn-azioni-storico')).toBeNull()
+  })
+
+  it('«Vedi quali» elenca anche le voci scadute; si segnano pagate e si può annullare', async () => {
+    const attivo = { ...abbonamento(11, 1, '2999-02-01', 'da_incassare'), data_inizio: '2026-12-15' }
+    await monta({ abbonamenti: [attivo, SCADUTO] })
+    expect(q('riepilogo-cliente')!.textContent).toContain('2 voci · Vedi quali')
+    await clic(q('btn-vedi-voci'))
+    const righe = (): string[] => Array.from(finestra()!.querySelectorAll('tbody tr')).map((r) => r.textContent!.replace(/\s/g, ' '))
+    expect(finestra()!.textContent!.replace(/\s/g, ' ')).toContain('2 voci non pagate, per un totale di 160,00 €.')
+    expect(righe()).toEqual([
+      'Sala pesi01/12/2026 – 31/12/2026Scaduto80,00 €Segna pagato',
+      '10 ingressi15/12/2026 – 01/02/2999Attivo80,00 €Segna pagato',
+    ])
+    api.abbonamenti.list.mockResolvedValue([attivo, { ...SCADUTO, stato_pagamento: 'pagato' }])
+    await clic(pulsante('Segna pagato: Sala pesi, dal 01/12/2026'))
+    expect(api.abbonamenti.setPagamento).toHaveBeenLastCalledWith({ id: 12, stato: 'pagato' })
+    expect(righe()).toHaveLength(1)
+    expect(finestra()!.textContent).toContain('Pagamento registrato: Sala pesi')
+    api.abbonamenti.list.mockResolvedValue([attivo, SCADUTO])
+    await clic(pulsante('Annulla', finestra()!))
+    expect(api.abbonamenti.setPagamento).toHaveBeenLastCalledWith({ id: 12, stato: 'da_incassare' })
+    expect(righe()).toHaveLength(2)
+    expect(finestra()!.textContent).not.toContain('Pagamento registrato')
+  })
+
+  it('pagata l’ultima voce la finestra dice «Tutto saldato»; un errore si vede lì', async () => {
+    await monta({ abbonamenti: [SCADUTO] })
+    await clic(q('btn-vedi-voci'))
+    api.abbonamenti.setPagamento.mockRejectedValueOnce(new Error('boom'))
+    await clic(pulsante('Segna pagato', finestra()!) ?? finestra()!.querySelector('tbody button'))
+    expect(finestra()!.querySelector('[role="alert"]')).not.toBeNull()
+    expect(finestra()!.textContent).not.toContain('Pagamento registrato')
+    api.abbonamenti.list.mockResolvedValue([{ ...SCADUTO, stato_pagamento: 'pagato' }])
+    await clic(finestra()!.querySelector('tbody button'))
+    expect(finestra()!.querySelector('[role="alert"]')).toBeNull()
+    expect(finestra()!.textContent).toContain('Tutto saldato: non ci sono voci da incassare.')
+  })
+
+  it('sotto gli abbonamenti attivi: «scade il» con uno, «Nessuno» senza', async () => {
+    await monta({ abbonamenti: [abbonamento(11, 1, '2999-12-14')] })
+    expect(q('riepilogo-abbonamenti')!.textContent).toBe('Abbonamenti attivi1scade il 14/12/2999')
+    act(() => root.unmount())
+    root = createRoot(container)
+    await monta({ abbonamenti: [SCADUTO] })
+    expect(q('riepilogo-abbonamenti')!.textContent).toBe('Abbonamenti attivi0Nessuno')
+  })
+
   // ── Riepilogo, ricevute, testata ──────────────────────────────────────────
 
   it('il riepilogo dice quanto incassare, iscrizione, certificato e abbonamenti', async () => {
-    await monta({ abbonamenti: [abbonamento(11, 1, '2999-01-01', 'da_incassare'), abbonamento(12, 2, '2999-01-01')] })
+    await monta({ abbonamenti: [abbonamento(11, 1, '2999-02-01', 'da_incassare'), abbonamento(12, 2, '2999-01-01')] })
     const r = q('riepilogo-cliente')!.textContent!.replace(/\s/g, ' ')
-    expect(r).toContain('Da incassare80,00 €10 ingressi')
+    expect(r).toContain('Da incassare80,00 €10 ingressi · Vedi')
     expect(r).toContain('IscrizioneAttivafino al 31/08/2999')
     expect(r).toContain('Certificato medicoValidofino al 20/05/2999')
-    expect(r).toContain('Abbonamenti attivi210 ingressi, Sala pesi')
+    expect(r).toContain('Abbonamenti attivi2il primo scade il 01/01/2999')
   })
 
   it('la ricevuta si visualizza e si annulla dopo conferma', async () => {

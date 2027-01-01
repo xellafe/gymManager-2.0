@@ -104,7 +104,8 @@
     "modifiche_non_salvate": "Modifiche non salvate",
     "scarta_modifiche_msg": "Ci sono modifiche non salvate. Vuoi scartarle?",
     "continua_modifica": "Continua modifica",
-    "azioni_per": "Azioni: {{nome}}"
+    "azioni_per": "Azioni: {{nome}}",
+    "azioni_per_dal": "Azioni: {{nome}}, dal {{data}}"
   },
   "clienti": {
     "titolo": "Clienti",
@@ -159,6 +160,16 @@
       "riepilogo_da_incassare": "Da incassare",
       "voci_one": "{{count}} voce",
       "voci_other": "{{count}} voci",
+      "vedi_voci_one": "Vedi",
+      "vedi_voci_other": "Vedi quali",
+      "riepilogo_scade_one": "scade il {{data}}",
+      "riepilogo_scade_other": "il primo scade il {{data}}",
+      "da_incassare": {
+        "vuoto": "Tutto saldato: non ci sono voci da incassare.",
+        "tabella": "Voci da incassare del cliente",
+        "segna_pagato_aria": "Segna pagato: {{nome}}, dal {{data}}",
+        "segnata": "Pagamento registrato: {{nome}}"
+      },
       "rinnova": "Rinnova",
       "serve_iscrizione": "Serve un’iscrizione attiva per assegnare abbonamenti.",
       "numero_tessera": "N° tessera",
@@ -319,8 +330,7 @@
       "minore": "Minore",
       "mai_iscritto": "Mai iscritto",
       "in_scadenza": "In scadenza",
-      "il_data": "il {{data}}",
-      "nessun_abbonamento": "Nessuno"
+      "il_data": "il {{data}}"
     }
   },
   "catalogo": {
@@ -372,7 +382,7 @@
   },
   "iscrizioni": {
     "assegna": "Assegna iscrizione",
-    "segna_pagato": "Segna come pagato",
+    "segna_pagato": "Segna pagato",
     "segna_da_incassare": "Segna da incassare",
     "rinnova": "Rinnova iscrizione",
     "modifica_date": "Modifica date",
@@ -516,10 +526,8 @@
       "titolo": "Riepilogo",
       "totale_anno": "Totale delle emesse nel {{anno}}",
       "totale": "Totale delle emesse",
-      "annullate_escluse": "ricevute annullate escluse",
+      "annullate_escluse": "escluse quelle annullate",
       "emesse": "Ricevute emesse",
-      "annullate_one": "{{count}} annullata",
-      "annullate_other": "{{count}} annullate",
       "senza_ricevuta": "Senza ricevuta questo mese",
       "pagamenti_one": "{{count}} pagamento",
       "pagamenti_other": "{{count}} pagamenti",
@@ -863,7 +871,7 @@
   },
   "abbonamenti": {
     "assegna": "Assegna abbonamento",
-    "segna_pagato": "Segna come pagato",
+    "segna_pagato": "Segna pagato",
     "segna_da_incassare": "Segna da incassare",
     "modifica_date": "Modifica date",
     "invalida": "Invalida",

@@ -8,13 +8,15 @@ Tutte le modifiche rilevanti di GymManager 2.0. Formato ispirato a [Keep a Chang
 
 ### Aggiunto
 - **Numerazione delle ricevute per anno**: in Impostazioni › Ricevute si vede l'ultimo numero raggiunto e la prossima ricevuta; «Modifica» permette di impostarlo per ogni anno, anche futuro. Il numero iniziale già impostato viene conservato.
+- **Voci scadute da incassare**: nella scheda cliente anche iscrizioni e abbonamenti scaduti si segnano pagati, dal menu «⋯» dello storico o da «Vedi quali» accanto a «Da incassare».
 - **Rimuovi certificato**: dal menu del certificato medico, nella scheda del cliente.
 
 ### Modificato
 - **Nuovo aspetto** di tutta l'app, chiaro e scuro: angoli squadrati, nuove icone, spazi e testi più regolari, azioni di pagina nella barra in alto. Il nome mostrato è «Gym Manager».
 - **Dashboard**: riepilogo in cima con il periodo in un menu; scadenze filtrabili per tipo; «Nuovi Iscritti» al posto della vecchia voce.
 - **Elenchi**: in Ricevute, Catalogo e scheda cliente le azioni di riga sono nel menu «⋯»; il Catalogo ha una sola ricerca per le due tabelle.
-- **Scheda cliente**: riepilogo in alto e due colonne.
+- **Scheda cliente**: riepilogo in alto, con la prossima scadenza degli abbonamenti, e due colonne.
+- **Elenco clienti**: dell'iscrizione si vede lo stato, degli abbonamenti attivi il numero; date e nomi sono nella scheda.
 - **Impostazioni**: indice delle sezioni a sinistra.
 
 ### Corretto

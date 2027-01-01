@@ -12,6 +12,8 @@ interface SnackbarProps {
   onClose: () => void
   /** aria-label del pulsante di chiusura (localizzato). */
   closeLabel: string
+  /** Azione facoltativa accanto al testo (es. «Annulla»), già localizzata. */
+  azione?: { testo: string; onClick: () => void }
   /** Se > 0, lo snackbar si chiude da solo dopo N ms. */
   autoDismissMs?: number
 }
@@ -35,6 +37,7 @@ export default function Snackbar({
   variant = 'neutral',
   onClose,
   closeLabel,
+  azione,
   autoDismissMs,
 }: SnackbarProps): React.JSX.Element {
   useEffect(() => {
@@ -57,6 +60,15 @@ export default function Snackbar({
         ].join(' ')}
       >
         <span className="min-w-0 flex-1">{message}</span>
+        {azione && (
+          <button
+            type="button"
+            onClick={azione.onClick}
+            className="shrink-0 min-h-10 font-medium underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded"
+          >
+            {azione.testo}
+          </button>
+        )}
         <button
           type="button"
           onClick={onClose}

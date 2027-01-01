@@ -29,6 +29,7 @@ import { numeroRicevuta, parametriAnnullamento } from '../../utils/ricevute'
 import { apriPdfBase64, scaricaPdfBase64 } from '../../utils/pdf'
 import Icona from '../ui/Icona'
 import { CampiDate, type Date2 } from './dettaglio/comuni'
+import DaIncassareDialog, { type VoceSospesa } from './dettaglio/DaIncassareDialog'
 import RiepilogoCliente from './dettaglio/RiepilogoCliente'
 import SezioneIscrizione from './dettaglio/SezioneIscrizione'
 import SezioneAbbonamenti from './dettaglio/SezioneAbbonamenti'
@@ -72,6 +73,8 @@ export default function ClientDetail({
   const [erroreRimuoviCert, setErroreRimuoviCert] = useState(false)
   const [showAnonDialog, setShowAnonDialog] = useState(false)
   const [isAnonimizzando, setIsAnonimizzando] = useState(false)
+
+  const [showDaIncassare, setShowDaIncassare] = useState(false)
 
   // ── Stato iscrizione ───────────────────────────────────────────────────────
   const [iscrizioneAttiva, setIscrizioneAttiva] = useState<IscrizioneClienteRow | null>(null)
@@ -137,8 +140,8 @@ export default function ClientDetail({
     }
   }, [clienteId])
 
+  // Le riletture dopo un'azione sono silenziose: lo storico aperto e il focus restano dove sono
   const loadIscrizione = useCallback(async (): Promise<void> => {
-    setIsLoadingIscrizione(true)
     try {
       const [attiva, storico, tipi] = await Promise.all([
         window.api.iscrizioni.getAttiva(clienteId),
@@ -156,7 +159,6 @@ export default function ClientDetail({
   }, [clienteId])
 
   const loadAbbonamenti = useCallback(async (): Promise<void> => {
-    setIsLoadingAbbonamenti(true)
     try {
       const [abbs, tipi] = await Promise.all([
         window.api.abbonamenti.list(clienteId),
@@ -217,20 +219,18 @@ export default function ClientDetail({
     }
   }
 
-  function handleTogglePagamentoIscrizione(iscrizione: IscrizioneClienteRow): void {
-    const stato = iscrizione.stato_pagamento === 'da_incassare' ? 'pagato' : 'da_incassare'
-    void eseguiAzione(async () => {
-      await window.api.iscrizioni.setPagamento({ id: iscrizione.id, stato })
+  async function salvaPagamento(
+    tipo: 'iscrizione' | 'abbonamento',
+    id: number,
+    stato: 'pagato' | 'da_incassare',
+  ): Promise<void> {
+    if (tipo === 'iscrizione') {
+      await window.api.iscrizioni.setPagamento({ id, stato })
       await loadIscrizione()
-    })
-  }
-
-  function handleTogglePagamentoAbbonamento(abb: AbbonamentoClienteRow): void {
-    const stato = abb.stato_pagamento === 'da_incassare' ? 'pagato' : 'da_incassare'
-    void eseguiAzione(async () => {
-      await window.api.abbonamenti.setPagamento({ id: abb.id, stato })
+    } else {
+      await window.api.abbonamenti.setPagamento({ id, stato })
       await loadAbbonamenti()
-    })
+    }
   }
 
   async function handleInvalidaIscrizione(): Promise<void> {
@@ -402,16 +402,24 @@ export default function ClientDetail({
       : []
   }
 
-  function vociIscrizione(iscrizione: IscrizioneClienteRow): VoceMenu[] {
+  /** Pagamento e ricevuta: valgono anche per le voci scadute. */
+  function vociPagamento(
+    tipo: 'iscrizione' | 'abbonamento',
+    { id, stato_pagamento }: { id: number; stato_pagamento: 'pagato' | 'da_incassare' },
+  ): VoceMenu[] {
+    const daPagare = stato_pagamento === 'da_incassare'
     return [
       {
-        label:
-          iscrizione.stato_pagamento === 'da_incassare'
-            ? t('iscrizioni.segna_pagato')
-            : t('iscrizioni.segna_da_incassare'),
-        onClick: () => handleTogglePagamentoIscrizione(iscrizione),
+        label: daPagare ? t('abbonamenti.segna_pagato') : t('abbonamenti.segna_da_incassare'),
+        onClick: () => void eseguiAzione(() => salvaPagamento(tipo, id, daPagare ? 'pagato' : 'da_incassare')),
       },
-      ...voceEmetti('iscrizione', iscrizione.id),
+      ...voceEmetti(tipo, id),
+    ]
+  }
+
+  function vociIscrizione(iscrizione: IscrizioneClienteRow): VoceMenu[] {
+    return [
+      ...vociPagamento('iscrizione', iscrizione),
       {
         label: t('iscrizioni.modifica_date'),
         onClick: () => setDateIscrizione({ inizio: iscrizione.data_inizio, scadenza: iscrizione.data_scadenza }),
@@ -422,14 +430,7 @@ export default function ClientDetail({
 
   function vociAbbonamento(abb: AbbonamentoClienteRow): VoceMenu[] {
     return [
-      {
-        label:
-          abb.stato_pagamento === 'da_incassare'
-            ? t('abbonamenti.segna_pagato')
-            : t('abbonamenti.segna_da_incassare'),
-        onClick: () => handleTogglePagamentoAbbonamento(abb),
-      },
-      ...voceEmetti('abbonamento', abb.id),
+      ...vociPagamento('abbonamento', abb),
       {
         label: t('abbonamenti.modifica_date'),
         onClick: () => {
@@ -490,15 +491,32 @@ export default function ClientDetail({
 
   const abbonamentiAttivi = abbonamenti.filter((a) => a.stato === 'attivo')
 
-  // Voci con un importo ancora da incassare, per la fascia in cima
-  const sospesi = [
-    ...storicoIscrizioni.map((i) => ({ ...i, nome: nomeTipoIscrizione(i.tipo_iscrizione_id) })),
-    ...abbonamenti.map((a) => ({ ...a, nome: nomeTipoAbbonamento(a.tipo_abbonamento_id) })),
-  ].filter((v) => totaleDaIncassare([v]) > 0)
+  // Voci con un importo ancora da incassare, anche scadute, dalla più vecchia
+  const sospesi: VoceSospesa[] = [
+    ...storicoIscrizioni
+      .filter((i) => totaleDaIncassare([i]) > 0)
+      .map((i) => ({
+        ...i,
+        tipo: 'iscrizione' as const,
+        nome: nomeTipoIscrizione(i.tipo_iscrizione_id),
+        inCorso: i.stato === 'attiva',
+        stato: t(`iscrizioni.stato.${i.stato}`),
+      })),
+    ...abbonamenti
+      .filter((a) => totaleDaIncassare([a]) > 0)
+      .map((a) => ({
+        ...a,
+        tipo: 'abbonamento' as const,
+        nome: nomeTipoAbbonamento(a.tipo_abbonamento_id),
+        inCorso: a.stato === 'attivo',
+        stato: t(`abbonamenti.stato.${a.stato}`),
+      })),
+  ].sort((a, b) => a.data_inizio.localeCompare(b.data_inizio))
+  const totaleSospesi = sospesi.reduce((somma, v) => somma + v.prezzo, 0)
   const daIncassare =
     isLoadingIscrizione || isLoadingAbbonamenti
       ? null
-      : { totale: totaleDaIncassare(sospesi), voci: sospesi.map((v) => v.nome) }
+      : { totale: totaleSospesi, voci: sospesi.map((v) => v.nome) }
 
   const nome = anonimizzato ? '*** ***' : formatNomeCliente(cliente)
 
@@ -568,8 +586,14 @@ export default function ClientDetail({
           iscrizione={isLoadingIscrizione ? undefined : iscrizioneAttiva}
           certificato={{ stato: statoCert, scadenza: scadenzaCert }}
           abbonamenti={
-            isLoadingAbbonamenti ? null : abbonamentiAttivi.map((a) => nomeTipoAbbonamento(a.tipo_abbonamento_id))
+            isLoadingAbbonamenti
+              ? null
+              : {
+                  numero: abbonamentiAttivi.length,
+                  prossimaScadenza: abbonamentiAttivi.map((a) => a.data_scadenza).sort()[0] ?? null,
+                }
           }
+          onVediVoci={() => setShowDaIncassare(true)}
         />
       )}
 
@@ -584,6 +608,7 @@ export default function ClientDetail({
             anonimizzato={anonimizzato}
             onAssegna={() => setShowAssegnaIscrizione(true)}
             voci={vociIscrizione}
+            vociStorico={(i) => vociPagamento('iscrizione', i)}
             date={dateIscrizione}
             salvataggioDate={isSavingDate}
             onDate={setDateIscrizione}
@@ -599,6 +624,7 @@ export default function ClientDetail({
             anonimizzato={anonimizzato}
             onAssegna={() => setShowAssegnaAbbonamento(true)}
             voci={vociAbbonamento}
+            vociStorico={(a) => vociPagamento('abbonamento', a)}
           />
           <SezioneRicevute
             isLoading={isLoadingRicevute}
@@ -629,6 +655,14 @@ export default function ClientDetail({
           />
         </div>
       </div>
+
+      <DaIncassareDialog
+        isOpen={showDaIncassare}
+        voci={sospesi}
+        totale={totaleSospesi}
+        onClose={() => setShowDaIncassare(false)}
+        onPagamento={(voce, stato) => salvaPagamento(voce.tipo, voce.id, stato)}
+      />
 
       {/* Modal modifica cliente */}
       <Modal

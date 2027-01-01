@@ -6,7 +6,7 @@ import Button from '../../ui/Button'
 import MenuAzioni, { type VoceMenu } from '../../ui/MenuAzioni'
 import Section from '../../ui/Section'
 import Spinner from '../../ui/Spinner'
-import { CampiDate, PagamentoBadge, RigaVoce, Storico, variantIscrizione, type Date2 } from './comuni'
+import { CampiDate, PagamentoBadge, RigaStorico, RigaVoce, Storico, variantIscrizione, type Date2 } from './comuni'
 
 interface SezioneIscrizioneProps {
   isLoading: boolean
@@ -18,6 +18,7 @@ interface SezioneIscrizioneProps {
   /** Assegna (senza iscrizione) o rinnova. */
   onAssegna: () => void
   voci: (iscrizione: IscrizioneClienteRow) => VoceMenu[]
+  vociStorico: (iscrizione: IscrizioneClienteRow) => VoceMenu[]
   /** Date in modifica; null se chiusa. */
   date: Date2 | null
   salvataggioDate: boolean
@@ -33,6 +34,7 @@ export default function SezioneIscrizione({
   anonimizzato,
   onAssegna,
   voci,
+  vociStorico,
   date,
   salvataggioDate,
   onDate,
@@ -116,17 +118,14 @@ export default function SezioneIscrizione({
           {/* Storico (anche senza iscrizione attiva) */}
           <Storico conteggio={storico.length}>
             {storico.map((iscr) => (
-              <li key={iscr.id} className="px-6 py-2">
-                <RigaVoce
-                  storica
-                  nome={nomeTipo(iscr.tipo_iscrizione_id)}
-                  dal={iscr.data_inizio}
-                  al={iscr.data_scadenza}
-                  prezzo={iscr.prezzo}
-                >
-                  <Badge variant={variantIscrizione(iscr.stato)}>{t(`iscrizioni.stato.${iscr.stato}`)}</Badge>
-                </RigaVoce>
-              </li>
+              <RigaStorico
+                key={iscr.id}
+                nome={nomeTipo(iscr.tipo_iscrizione_id)}
+                voce={iscr}
+                stato={t(`iscrizioni.stato.${iscr.stato}`)}
+                invalidata={iscr.stato === 'invalidata'}
+                azioni={anonimizzato ? undefined : vociStorico(iscr)}
+              />
             ))}
           </Storico>
         </>

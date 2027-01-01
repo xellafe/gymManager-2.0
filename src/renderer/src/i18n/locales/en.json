@@ -104,7 +104,8 @@
     "modifiche_non_salvate": "Unsaved changes",
     "scarta_modifiche_msg": "You have unsaved changes. Discard them?",
     "continua_modifica": "Keep editing",
-    "azioni_per": "Actions: {{nome}}"
+    "azioni_per": "Actions: {{nome}}",
+    "azioni_per_dal": "Actions: {{nome}}, from {{data}}"
   },
   "clienti": {
     "titolo": "Clients",
@@ -159,6 +160,16 @@
       "riepilogo_da_incassare": "To collect",
       "voci_one": "{{count}} item",
       "voci_other": "{{count}} items",
+      "vedi_voci_one": "See",
+      "vedi_voci_other": "See which",
+      "riepilogo_scade_one": "expires on {{data}}",
+      "riepilogo_scade_other": "the first expires on {{data}}",
+      "da_incassare": {
+        "vuoto": "All settled: nothing to collect.",
+        "tabella": "Client's items to collect",
+        "segna_pagato_aria": "Mark as paid: {{nome}}, from {{data}}",
+        "segnata": "Payment recorded: {{nome}}"
+      },
       "rinnova": "Renew",
       "serve_iscrizione": "An active membership is needed to assign subscriptions.",
       "numero_tessera": "Card no.",
@@ -319,8 +330,7 @@
       "minore": "Minor",
       "mai_iscritto": "Never enrolled",
       "in_scadenza": "Expiring soon",
-      "il_data": "on {{data}}",
-      "nessun_abbonamento": "None"
+      "il_data": "on {{data}}"
     }
   },
   "catalogo": {
@@ -516,10 +526,8 @@
       "titolo": "Summary",
       "totale_anno": "Total issued in {{anno}}",
       "totale": "Total issued",
-      "annullate_escluse": "voided receipts excluded",
+      "annullate_escluse": "excluding voided ones",
       "emesse": "Receipts issued",
-      "annullate_one": "{{count}} voided",
-      "annullate_other": "{{count}} voided",
       "senza_ricevuta": "Without receipt this month",
       "pagamenti_one": "{{count}} payment",
       "pagamenti_other": "{{count}} payments",

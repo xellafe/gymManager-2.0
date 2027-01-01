@@ -181,7 +181,7 @@ export default function ShellPage(): React.JSX.Element {
           <BarraTestata titolo={[...vociPrincipali, ...vociInFondo].find((n) => n.id === activeNav)?.label ?? ''} />
 
           {/* Corpo */}
-          <div className="ambient-canvas flex-1 overflow-y-auto p-8 max-[1199px]:p-4">{renderContent()}</div>
+          <div className="ambient-canvas flex-1 overflow-y-auto [scrollbar-gutter:stable] p-8 max-[1199px]:p-4">{renderContent()}</div>
         </TestataProvider>
       </main>
 

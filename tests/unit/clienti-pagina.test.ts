@@ -57,15 +57,21 @@ describe('Clienti: ritorno dalla scheda', () => {
 
   it('rilegge l’elenco con gli stessi filtri', async () => {
     expect(container.textContent).toContain('Mai iscritto')
+    expect(container.querySelectorAll('tbody td')[4].textContent).toBe('0')
     await act(async () => container.querySelector<HTMLElement>('tbody tr')!.click())
 
     // Nella scheda è stata assegnata un'iscrizione
-    list.mockResolvedValue([cliente('attiva')])
+    const nomi = ['Sala pesi', 'Corsi', '10 ingressi'].map((nome) => ({ nome, colore: '#2563EB' }))
+    list.mockResolvedValue([{ ...cliente('attiva'), abbonamenti_attivi: nomi }])
     await act(async () =>
       container.querySelector<HTMLElement>('[data-testid="finto-indietro"]')!.click()
     )
 
     expect(container.textContent).not.toContain('Mai iscritto')
+    // Solo lo stato e il numero: date e nomi si leggono nella scheda
+    const celle = container.querySelectorAll('tbody td')
+    expect(celle[2].textContent).toBe('Attiva')
+    expect(celle[4].textContent).toBe('3')
     expect(list).toHaveBeenLastCalledWith({ eta: 'maggiorenne' })
   })
 })

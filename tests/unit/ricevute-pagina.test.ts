@@ -99,7 +99,9 @@ describe('Ricevute', () => {
     await monta()
     const atteso = riepilogo()
     expect(atteso).toContain(`Totale delle emesse nel ${ANNO}100.050,00 €`)
-    expect(atteso).toContain('Ricevute emesse21 annullata')
+    expect(atteso).toContain('escluse quelle annullate')
+    // Ultimo valore a destra, senza il conto delle annullate
+    expect(atteso).toMatch(/Vedi quali *Ricevute emesse2$/)
 
     await clic(pulsante('Annullate'))
     expect(riepilogo()).toBe(atteso)

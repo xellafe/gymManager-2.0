@@ -2,14 +2,13 @@ import React from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AbbonamentoClienteRow, TipoAbbonamentoRow } from '../../../../../types/shared'
 import { formatData } from '../../../utils/formato'
-import Badge from '../../ui/Badge'
 import Button from '../../ui/Button'
 import Icona from '../../ui/Icona'
 import MenuAzioni, { type VoceMenu } from '../../ui/MenuAzioni'
 import PallinoColore from '../../ui/PallinoColore'
 import Section from '../../ui/Section'
 import Spinner from '../../ui/Spinner'
-import { PagamentoBadge, RigaVoce, Storico, variantAbbonamento } from './comuni'
+import { PagamentoBadge, RigaStorico, RigaVoce, Storico } from './comuni'
 
 interface SezioneAbbonamentiProps {
   isLoading: boolean
@@ -22,6 +21,7 @@ interface SezioneAbbonamentiProps {
   anonimizzato: boolean
   onAssegna: () => void
   voci: (abbonamento: AbbonamentoClienteRow) => VoceMenu[]
+  vociStorico: (abbonamento: AbbonamentoClienteRow) => VoceMenu[]
 }
 
 const avvisoClass =
@@ -37,6 +37,7 @@ export default function SezioneAbbonamenti({
   anonimizzato,
   onAssegna,
   voci,
+  vociStorico,
 }: SezioneAbbonamentiProps): React.JSX.Element {
   const { t } = useTranslation()
   const pallino = (id: number): React.JSX.Element => <PallinoColore colore={tipo(id)?.colore} />
@@ -125,18 +126,15 @@ export default function SezioneAbbonamenti({
           {/* Scaduti e invalidati */}
           <Storico conteggio={storico.length}>
             {storico.map((abb) => (
-              <li key={abb.id} className="px-6 py-2">
-                <RigaVoce
-                  storica
-                  nome={nomeTipo(abb.tipo_abbonamento_id)}
-                  prima={pallino(abb.tipo_abbonamento_id)}
-                  dal={abb.data_inizio}
-                  al={abb.data_scadenza}
-                  prezzo={abb.prezzo}
-                >
-                  <Badge variant={variantAbbonamento(abb.stato)}>{t(`abbonamenti.stato.${abb.stato}`)}</Badge>
-                </RigaVoce>
-              </li>
+              <RigaStorico
+                key={abb.id}
+                nome={nomeTipo(abb.tipo_abbonamento_id)}
+                prima={pallino(abb.tipo_abbonamento_id)}
+                voce={abb}
+                stato={t(`abbonamenti.stato.${abb.stato}`)}
+                invalidata={abb.stato === 'invalidato'}
+                azioni={anonimizzato ? undefined : vociStorico(abb)}
+              />
             ))}
           </Storico>
         </>

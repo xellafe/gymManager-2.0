@@ -359,9 +359,6 @@ export default function ReceiptsPage({ initialFilter, initialCliente, onApriClie
         >
           {t('ricevute.riepilogo.annullate_escluse')}
         </Numero>
-        <Numero etichetta={t('ricevute.riepilogo.emesse')} valore={righeAnno ? String(emesse) : '—'}>
-          {righeAnno ? t('ricevute.riepilogo.annullate', { count: righeAnno.length - emesse }) : null}
-        </Numero>
         <Numero
           etichetta={t('ricevute.riepilogo.senza_ricevuta')}
           valore={delMese ? formatValuta(delMese.senza_ricevuta_totale) : '—'}
@@ -381,6 +378,7 @@ export default function ReceiptsPage({ initialFilter, initialCliente, onApriClie
             </>
           )}
         </Numero>
+        <Numero etichetta={t('ricevute.riepilogo.emesse')} valore={righeAnno ? String(emesse) : '—'} />
       </section>
 
       {/* Filtri */}
@@ -540,15 +538,15 @@ function Numero({
   etichetta: string
   valore: string
   colore?: string
-  children: React.ReactNode
+  children?: React.ReactNode
 }): React.JSX.Element {
   return (
-    <div className="min-w-0 text-sm text-gray-600 dark:text-gray-400">
+    <div className="min-w-0 text-center text-sm text-gray-600 dark:text-gray-400">
       <p>{etichetta}</p>
       <p className={`text-3xl max-[1199px]:text-2xl font-semibold tracking-tight tabular-nums whitespace-nowrap ${colore}`}>
         {valore}
       </p>
-      <p>{children}</p>
+      {children && <p>{children}</p>}
     </div>
   )
 }

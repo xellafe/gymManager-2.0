@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { formatData, formatValuta } from '../../../utils/formato'
 import Badge, { type BadgeVariant } from '../../ui/Badge'
 import Button from '../../ui/Button'
+import MenuAzioni, { type VoceMenu } from '../../ui/MenuAzioni'
 import { inputClass, labelClass, linkClass, piedeFinestraClass } from '../../ui/form-classes'
 
 /** Pezzi condivisi dalle sezioni della scheda cliente. */
@@ -14,10 +15,6 @@ export interface Date2 {
 
 export function variantIscrizione(stato: string): BadgeVariant {
   return stato === 'attiva' ? 'success' : stato === 'scaduta' ? 'danger' : 'neutral'
-}
-
-export function variantAbbonamento(stato: string): BadgeVariant {
-  return stato === 'attivo' ? 'success' : stato === 'scaduto' ? 'warning' : 'neutral'
 }
 
 export function PagamentoBadge({ stato }: { stato: 'pagato' | 'da_incassare' }): React.JSX.Element {
@@ -59,6 +56,45 @@ export function RigaVoce({ nome, prima, dal, al, prezzo, storica = false, childr
       </span>
       {children}
     </div>
+  )
+}
+
+interface RigaStoricoProps {
+  nome: string
+  prima?: React.ReactNode
+  voce: { data_inizio: string; data_scadenza: string; prezzo: number; stato_pagamento: 'pagato' | 'da_incassare' }
+  /** Stato già tradotto («Scaduto», «Invalidata»). */
+  stato: string
+  /** Una voce invalidata non è più dovuta: niente pagamento né azioni. */
+  invalidata: boolean
+  /** Assenti per un cliente anonimizzato. */
+  azioni?: VoceMenu[]
+}
+
+/** Voce dello storico: stato, pagamento e menu per segnarla pagata anche dopo la scadenza. */
+export function RigaStorico({ nome, prima, voce, stato, invalidata, azioni }: RigaStoricoProps): React.JSX.Element {
+  const { t } = useTranslation()
+  return (
+    <li className="px-6 py-2">
+      <RigaVoce
+        storica
+        nome={nome}
+        prima={prima}
+        dal={voce.data_inizio}
+        al={voce.data_scadenza}
+        prezzo={voce.prezzo}
+      >
+        <Badge variant="neutral">{stato}</Badge>
+        {!invalidata && <PagamentoBadge stato={voce.stato_pagamento} />}
+        {!invalidata && azioni && (
+          <MenuAzioni
+            etichetta={t('common.azioni_per_dal', { nome, data: formatData(voce.data_inizio) })}
+            data-testid="btn-azioni-storico"
+            voci={azioni}
+          />
+        )}
+      </RigaVoce>
+    </li>
   )
 }
 

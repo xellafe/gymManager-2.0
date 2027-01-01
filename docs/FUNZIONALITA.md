@@ -16,7 +16,7 @@ Obbligatori: **nome**, **cognome**, **codice fiscale**.
 - Nessun consenso privacy nella v1.
 
 ### Lista clienti
-Tabella con ricerca (nome/cognome/CF) e filtri: stato iscrizione (attiva / scaduta / assente), certificato (valido / in scadenza / scaduto), tipo di abbonamento attivo. Colonne: nome, iscrizione (badge + scadenza), certificato (badge), numero di abbonamenti attivi. Azioni: nuovo cliente, apri dettaglio.
+Tabella con ricerca (nome/cognome/CF) e filtri: stato iscrizione (attiva / scaduta / assente), certificato (valido / in scadenza / scaduto), tipo di abbonamento attivo. Colonne: nome, iscrizione (badge), certificato (badge), numero di abbonamenti attivi. Azioni: nuovo cliente, apri dettaglio.
 
 ### Dettaglio cliente
 Intestazione: nome, badge stato, badge "minorenne" se applicabile; azioni Modifica, Emetti ricevuta, menu altre azioni (incl. anonimizza).
@@ -26,7 +26,7 @@ Sezioni:
 - **Abbonamenti**: tabella (tipo, periodo, stato, azioni per riga) + "Assegna abbonamento"; segnalazione visibile per abbonamenti con scadenza oltre l'iscrizione.
 - **Certificato medico**: tipo, scadenza, badge; dal menu «⋯» le azioni «Aggiorna» e «Rimuovi» (senza certificato solo «Aggiungi»). «Rimuovi» chiede conferma ed elimina tutti i certificati registrati del cliente, che risulta senza certificato medico.
 - **Ricevute**: numero, data, importo, stato pagamento, stato (emessa/annullata); visualizza/scarica PDF, annulla; "Emetti ricevuta".
-Storico: di default solo gli elementi attivi; storico di iscrizioni e abbonamenti espandibile.
+Storico: di default solo gli elementi attivi; storico di iscrizioni e abbonamenti espandibile. Anche le voci scadute si segnano pagate o da incassare e, se non sono già su una ricevuta emessa, si fatturano dal menu «⋯» dello storico; quelle invalidate no (non sono più dovute). Nel riepilogo, «Vedi quali» accanto a «Da incassare» elenca tutte le voci non pagate, anche scadute, e permette di segnarle pagate.
 
 ### Assegnamento iscrizioni/abbonamenti
 - Iscrizione: scegli il tipo (catalogo, solo attivi), data inizio (default oggi), scadenza (da durata del tipo, modificabile), prezzo (default dal tipo, modificabile), pagamento + metodo, opzione "emetti ricevuta ora". Se esiste già un'iscrizione attiva, il comando diventa "Rinnova" (nuovo periodo, storico preservato). Mai due iscrizioni attive (invariante).

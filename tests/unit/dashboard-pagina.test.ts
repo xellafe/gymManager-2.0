@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import React, { act, useState } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import '../../src/renderer/src/i18n'
@@ -298,6 +298,9 @@ describe('Dashboard', () => {
     })
 
     it('mentre il periodo si ricarica il riepilogo è aria-busy', async () => {
+      // A gennaio «quest'anno» e «questo mese» coincidono e non si ricarica nulla
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 5, 15) })
+      onTestFinished(() => void vi.useRealTimers())
       await monta()
       const riepilogo = q('widget-andamento')!
       expect(riepilogo.getAttribute('aria-busy')).toBe('false')

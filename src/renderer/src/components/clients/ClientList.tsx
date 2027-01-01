@@ -3,14 +3,12 @@ import { useTranslation } from 'react-i18next'
 import type { ClienteRow } from '../../../../types/shared'
 import { useSettings } from '../../context/SettingsContext'
 import Badge from '../ui/Badge'
-import PallinoColore from '../ui/PallinoColore'
 import Section from '../ui/Section'
 import Button from '../ui/Button'
 import Spinner from '../ui/Spinner'
 import { tdCentroClass, tdClass, thCentroClass, theadClass, thClass } from '../ui/form-classes'
 import ClientBadge, { getStatoCert } from './ClientBadge'
 import { formatNomeCliente, isMinorenne } from '../../utils/dominio'
-import { formatData } from '../../utils/formato'
 import Icona from '../ui/Icona'
 
 /** Perché l'elenco è vuoto: decide messaggio e azioni proposte. */
@@ -46,21 +44,12 @@ function IscrizioneBadge({ stato, scadenza, giorniPreavviso }: IscrizioneBadgePr
 
   if (!stato) return <Badge variant="neutral">{t('clienti.lista.mai_iscritto')}</Badge>
 
-  const data = scadenza ? formatData(scadenza) : null
   const inScadenza = stato === 'attiva' && getStatoCert(scadenza, giorniPreavviso) === 'in_scadenza'
 
-  // Stato e data su due righe
   return (
-    <>
-      <Badge variant={inScadenza ? 'warning' : stato === 'attiva' ? 'success' : 'danger'}>
-        {inScadenza ? t('clienti.lista.in_scadenza') : t(`iscrizioni.stato.${stato}`)}
-      </Badge>
-      {data && stato !== 'invalidata' && (
-        <span className="mt-1 block text-gray-600 dark:text-gray-400 tabular-nums whitespace-nowrap">
-          {stato === 'attiva' ? t('clienti.dettaglio.fino_al', { data }) : t('clienti.lista.il_data', { data })}
-        </span>
-      )}
-    </>
+    <Badge variant={inScadenza ? 'warning' : stato === 'attiva' ? 'success' : 'danger'}>
+      {inScadenza ? t('clienti.lista.in_scadenza') : t(`iscrizioni.stato.${stato}`)}
+    </Badge>
   )
 }
 
@@ -140,7 +129,7 @@ export default function ClientList(props: ClientListProps): React.JSX.Element {
             <th scope="col" className={thClass}>{t('clienti.colonne.nome')}</th>
             <th scope="col" className={thCentroClass}>{t('clienti.colonne.iscrizione')}</th>
             <th scope="col" className={thCentroClass}>{t('clienti.colonne.certificato')}</th>
-            <th scope="col" className={`${thClass} w-[26%]`}>{t('clienti.colonne.abbonamenti')}</th>
+            <th scope="col" className={thCentroClass}>{t('clienti.colonne.abbonamenti')}</th>
             <th scope="col" className={thClass}>
               <span className="sr-only">{t('clienti.colonne.azioni')}</span>
             </th>
@@ -150,7 +139,7 @@ export default function ClientList(props: ClientListProps): React.JSX.Element {
           {clienti.map((cliente) => {
             const nome = formatNomeCliente(cliente)
             const statoCert = getStatoCert(cliente.cert_scadenza, expiryWarningDaysCertificates)
-            const abbonamenti = cliente.abbonamenti_attivi ?? []
+            const abbonamenti = cliente.abbonamenti_attivi?.length ?? 0
             return (
               <tr
                 key={cliente.id}
@@ -189,19 +178,10 @@ export default function ClientList(props: ClientListProps): React.JSX.Element {
                 <td className={tdCentroClass}>
                   <ClientBadge statoCert={statoCert} />
                 </td>
-                <td className={tdClass}>
-                  {abbonamenti.length > 0 ? (
-                    <ul className="space-y-1">
-                      {abbonamenti.map((a, i) => (
-                        <li key={i} className="flex items-center gap-2">
-                          <PallinoColore colore={a.colore} />
-                          <span className="min-w-0 [overflow-wrap:anywhere]">{a.nome}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <span className="text-gray-600 dark:text-gray-400">{t('clienti.lista.nessun_abbonamento')}</span>
-                  )}
+                <td className={`${tdCentroClass} tabular-nums`}>
+                  <span className={abbonamenti > 0 ? 'font-semibold' : 'text-gray-600 dark:text-gray-400'}>
+                    {abbonamenti}
+                  </span>
                 </td>
                 <td className={`${tdClass} whitespace-nowrap`} aria-hidden="true">
                   <span className="inline-flex items-center gap-1 font-medium group-hover:text-primary-700 dark:group-hover:text-primary-300">
