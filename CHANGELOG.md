@@ -2,7 +2,7 @@
 
 Tutte le modifiche rilevanti di GymManager 2.0. Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/); versionamento [SemVer](https://semver.org/lang/it/) (pre-1.0).
 
-## [Non rilasciato]
+## [0.1.18] — 2027-01-01
 
 **Prima di emettere ricevute:** se più PC condividono lo stesso database sincronizzato, **aggiornali tutti** a questa versione. La numerazione è cambiata e una versione precedente non la legge: potrebbe assegnare un numero sbagliato.
 
