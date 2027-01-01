@@ -2,6 +2,15 @@
 
 Tutte le modifiche rilevanti di GymManager 2.0. Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/); versionamento [SemVer](https://semver.org/lang/it/) (pre-1.0).
 
+## [0.1.20] — 2027-01-01
+
+### Modificato
+- **Nuova icona** dell'applicazione, su Windows e su Mac.
+- **Nome dell'app** sotto l'icona: «Gym Manager», staccato. Su Mac la nuova app si affianca alla vecchia «GymManager»: dopo averla trascinata in Applicazioni, sposta la vecchia nel Cestino. I dati restano gli stessi.
+
+### Corretto
+- **Ricevute**: mentre si prepara il PDF la riga non si sposta più.
+
 ## [0.1.19] — 2027-01-01
 
 ### Corretto
