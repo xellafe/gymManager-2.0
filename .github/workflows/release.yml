@@ -66,8 +66,6 @@ jobs:
           # Credenziali OAuth Google Drive iniettate nella build tramite Vite define
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
-          # PAT GitHub read-only per l'auto-update da repo privato
-          GITHUB_UPDATE_TOKEN: ${{ secrets.UPDATE_TOKEN }}
 
       - name: Package & Publish to GitHub Releases
         run: npx electron-builder --publish always
@@ -123,7 +121,6 @@ jobs:
         env:
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
-          GITHUB_UPDATE_TOKEN: ${{ secrets.UPDATE_TOKEN }}
 
       # Fase 3 — Packaging DMG universale + pubblicazione sulla stessa release.
       - name: Package & Publish to GitHub Releases

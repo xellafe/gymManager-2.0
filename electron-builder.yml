@@ -59,7 +59,7 @@ mac:
 
 publish:
   provider: github
-  owner: federicoxella-space
+  owner: xellafe
   repo: gymManager-2.0
   releaseType: release
 

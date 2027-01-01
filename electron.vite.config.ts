@@ -9,9 +9,7 @@ export default defineConfig({
       // Credenziali OAuth Google Drive iniettate dai secrets CI a build time.
       // In sviluppo locale si possono impostare tramite variabili d'ambiente.
       __GOOGLE_CLIENT_ID__: JSON.stringify(process.env.GOOGLE_CLIENT_ID ?? ''),
-      __GOOGLE_CLIENT_SECRET__: JSON.stringify(process.env.GOOGLE_CLIENT_SECRET ?? ''),
-      // PAT GitHub read-only per l'auto-update da repo privato.
-      __GITHUB_UPDATE_TOKEN__: JSON.stringify(process.env.GITHUB_UPDATE_TOKEN ?? '')
+      __GOOGLE_CLIENT_SECRET__: JSON.stringify(process.env.GOOGLE_CLIENT_SECRET ?? '')
     },
     build: {
       rollupOptions: {

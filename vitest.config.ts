@@ -7,8 +7,7 @@ export default defineConfig({
     // Stessa sostituzione usata da electron-vite; in test sono stringhe vuote
     // salvo che la variabile d'ambiente sia impostata manualmente.
     __GOOGLE_CLIENT_ID__: JSON.stringify(process.env.GOOGLE_CLIENT_ID ?? ''),
-    __GOOGLE_CLIENT_SECRET__: JSON.stringify(process.env.GOOGLE_CLIENT_SECRET ?? ''),
-    __GITHUB_UPDATE_TOKEN__: JSON.stringify(process.env.GITHUB_UPDATE_TOKEN ?? '')
+    __GOOGLE_CLIENT_SECRET__: JSON.stringify(process.env.GOOGLE_CLIENT_SECRET ?? '')
   },
   test: {
     environment: 'node',

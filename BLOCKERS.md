@@ -75,15 +75,10 @@ Per attivare il backup su Drive:
 
 ---
 
-## B3 — GitHub Release: token PAT per auto-update (F6/F7)
+## B3 — GitHub Release: token per auto-update (F6/F7) — RISOLTO
 
-**Cosa serve**: Personal Access Token GitHub con permesso `repo` (write) per
-pubblicare le release su cui punta `electron-updater`.
-
-**Come ottenere**: GitHub → Settings → Developer settings → Personal access tokens →
-Generate new token (classic) con scope `repo`.
-
-**Dove inserire**: segreto `GH_TOKEN` nel repository GitHub (Settings → Secrets → Actions).
+Non serve alcun token personale: il repository è pubblico e l'app legge le release senza
+autenticazione (D22). Per pubblicarle basta il `GITHUB_TOKEN` fornito da GitHub Actions.
 
 ---
 
