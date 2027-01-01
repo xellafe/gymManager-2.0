@@ -741,7 +741,7 @@
     "trovato": "Aggiornamento {{version}} disponibile",
     "scaricamento": "Download aggiornamento: {{percent}}%",
     "pronto": "Aggiornamento {{version}} pronto. Riavvia per installare.",
-    "pronto_mac": "Aggiornamento {{version}} scaricato. Aprilo e trascina GymManager nella cartella Applicazioni.",
+    "pronto_mac": "Aggiornamento {{version}} scaricato. Aprilo e trascina Gym Manager nella cartella Applicazioni.",
     "installa": "Riavvia e installa",
     "apri_finder": "Apri in Finder",
     "errore": "Errore aggiornamento (non bloccante)",

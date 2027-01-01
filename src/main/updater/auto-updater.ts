@@ -119,7 +119,7 @@ export function installUpdate(): void {
 
 /**
  * Rivela in Finder il pacchetto di aggiornamento scaricato (macOS).
- * L'utente lo apre, estrae GymManager.app e la trascina nella cartella Applicazioni.
+ * L'utente lo apre, estrae «Gym Manager.app» e la trascina nella cartella Applicazioni.
  * Se per qualche motivo il percorso non è noto, apre la cartella dei download
  * dell'updater come fallback.
  */

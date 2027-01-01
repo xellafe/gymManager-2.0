@@ -1,6 +1,8 @@
 appId: it.gymmanager.app
-productName: GymManager
-copyright: Copyright © 2024 GymManager
+# Nome mostrato sotto l'icona, nell'installer e tra le app installate. NON aggiungere productName a
+# package.json: cambierebbe la cartella dei dati (userData), e con essa il database.
+productName: Gym Manager
+copyright: Copyright © 2024 Gym Manager
 
 directories:
   output: dist
@@ -26,8 +28,12 @@ win:
       arch:
         - x64
   icon: resources/icon.ico
+  # Eseguibile e cartella di installazione restano quelli delle versioni già installate
+  executableName: GymManager
 
 nsis:
+  # Nomi dei file di rilascio senza spazi e invariati: li usano aggiornamenti e workflow
+  artifactName: GymManager-Setup-${version}.${ext}
   oneClick: false
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
@@ -50,12 +56,15 @@ mac:
       arch:
         - universal
   category: public.app-category.business
+  icon: resources/icon.icns
+  artifactName: GymManager-${version}-${arch}-mac.${ext}
   # Build NON firmata: nessun certificato Apple Developer ID.
   # Gli utenti alla prima apertura dovranno usare clic destro → Apri
   # per superare l'avviso Gatekeeper ("sviluppatore non identificato").
   identity: null
-  # TODO: aggiungere resources/icon.icns (ora esiste solo icon.ico placeholder).
-  # Senza .icns viene usata l'icona Electron di default.
+
+dmg:
+  artifactName: GymManager-${version}-${arch}.${ext}
 
 publish:
   provider: github

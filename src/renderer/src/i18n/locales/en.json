@@ -741,7 +741,7 @@
     "trovato": "Update {{version}} available",
     "scaricamento": "Downloading update: {{percent}}%",
     "pronto": "Update {{version}} ready. Restart to install.",
-    "pronto_mac": "Update {{version}} downloaded. Open it and drag GymManager into the Applications folder.",
+    "pronto_mac": "Update {{version}} downloaded. Open it and drag Gym Manager into the Applications folder.",
     "installa": "Restart and install",
     "apri_finder": "Reveal in Finder",
     "errore": "Update error (non-blocking)",
