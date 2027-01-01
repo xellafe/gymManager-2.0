@@ -2,6 +2,11 @@
 
 Tutte le modifiche rilevanti di GymManager 2.0. Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/); versionamento [SemVer](https://semver.org/lang/it/) (pre-1.0).
 
+## [0.1.19] — 2027-01-01
+
+### Corretto
+- **Aggiornamenti automatici**: il controllo degli aggiornamenti dava errore perché l'autorizzazione inclusa nell'app non era più valida. Ora non ne serve alcuna. Chi ha una versione precedente deve scaricare e installare questa a mano, una sola volta.
+
 ## [0.1.18] — 2027-01-01
 
 **Prima di emettere ricevute:** se più PC condividono lo stesso database sincronizzato, **aggiornali tutti** a questa versione. La numerazione è cambiata e una versione precedente non la legge: potrebbe assegnare un numero sbagliato.
